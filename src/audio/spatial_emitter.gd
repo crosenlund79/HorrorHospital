@@ -5,7 +5,9 @@ extends Node3D
 ## STEAM_AUDIO: a Nexus Resonance [code]ResonancePlayer[/code] (Steam Audio HRTF, distance,
 ## air absorption, occlusion/transmission and listener reverb send).
 ## NATIVE: a plain [AudioStreamPlayer3D] (Godot panning + distance attenuation, Area3D reverb).
-## Only one backend plays at a time; looping sounds keep their playback position across switches.
+## Loops run on both players in sync and the inactive one is muted, so F2 switches
+## instantly without restarting a Steam source (a restarted source briefly plays before its
+## first occlusion result settles). One-shots play only on the active backend.
 ## Sounds are requested by logical name through [AssetResolver] (dry mono assets).
 
 enum Backend { STEAM_AUDIO, NATIVE }
@@ -14,6 +16,8 @@ const GROUP := &"spatial_emitters"
 const STEAM_PLAYER_CLASS := "ResonancePlayer"
 ## Physics layer used by native-mode Area3D reverb zones (layer 20).
 const NATIVE_AREA_MASK := 1 << 19
+## Level of the inactive (muted) player of a looping sound.
+const MUTED_DB := -80.0
 
 static var current_backend: int = Backend.STEAM_AUDIO
 
@@ -39,6 +43,10 @@ var _native: AudioStreamPlayer3D
 var _streams: Array[AudioStream] = []
 var _rng := RandomNumberGenerator.new()
 var _backend: int = -1
+var _loop_offset := 0.0
+var _loop_started_ms := 0
+var _loop_pitch := 1.0
+var _loop_vary_db := 0.0
 
 
 ## Switches every emitter in the tree (F2). Emitters created later pick it up in _ready.
@@ -85,27 +93,63 @@ func set_sounds(names: PackedStringArray) -> void:
 func play(from_position := -1.0) -> void:
 	if _streams.is_empty():
 		return
-	var player := _active_player()
 	var stream: AudioStream = _streams[0] if looping else _streams[_rng.randi_range(0, _streams.size() - 1)]
-	if looping:
-		_set_loop(stream, true)
-	player.stream = stream
-	player.volume_db = _effective_volume_db(player) + _rng.randf_range(-volume_variation_db, volume_variation_db)
-	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_variation, pitch_variation)
 	var start := from_position
 	if start < 0.0:
 		start = _rng.randf_range(0.0, stream.get_length()) if (looping and random_loop_offset) else 0.0
-	player.play(start)
+	var vary := _rng.randf_range(-volume_variation_db, volume_variation_db)
+	var pitch := 1.0 + _rng.randf_range(-pitch_variation, pitch_variation)
+	if looping:
+		_set_loop(stream, true)
+		_loop_vary_db = vary
+		for player in _players():
+			_start(player, stream, start, _level_db(player), pitch)
+		_loop_offset = start
+		_loop_started_ms = Time.get_ticks_msec()
+		_loop_pitch = pitch
+	else:
+		var player := _active_player()
+		_start(player, stream, start, _effective_volume_db(player) + vary, pitch)
+
+
+## Starts a player through dynamic dispatch. ResonancePlayer overrides play()/stream in its
+## GDExtension class; a call through a variable typed AudioStreamPlayer3D would bind to the
+## base-class method and bypass Steam Audio, so the player is deliberately untyped here.
+func _start(player: Object, stream: AudioStream, from_position: float, vol_db: float, pitch: float) -> void:
+	var p: Variant = player
+	p.stream = stream
+	p.volume_db = vol_db
+	p.pitch_scale = pitch
+	p.play(from_position)
+
+
+## Current position of a looping sound (tracked here: the Steam Audio wrapper playback
+## does not report a playback position).
+func get_loop_position() -> float:
+	if _current_stream() == null:
+		return 0.0
+	var length := _current_stream().get_length()
+	var elapsed := (Time.get_ticks_msec() - _loop_started_ms) / 1000.0 * _loop_pitch
+	return fmod(_loop_offset + elapsed, length) if length > 0.0 else 0.0
+
+
+## True when [param player] is the one currently heard.
+func is_audible(player: AudioStreamPlayer3D) -> bool:
+	return player == _active_player() and bool((player as Object).get("playing"))
+
+
+func _current_stream() -> AudioStream:
+	return _streams[0] if looping and not _streams.is_empty() else null
 
 
 func stop() -> void:
 	_native.stop()
 	if _steam:
-		_steam.stop()
+		(_steam as Object).call("stop")
 
 
 func is_playing() -> bool:
-	return _native.playing or (_steam != null and _steam.playing)
+	return _native.playing or (_steam != null and (_steam as Object).get("playing"))
 
 
 ## Which backend this emitter actually uses (NATIVE when Steam Audio is unavailable/unconfigured).
@@ -124,20 +168,23 @@ func get_native_player() -> AudioStreamPlayer3D:
 func set_backend(backend: int) -> void:
 	if backend == _backend:
 		return
-	var was := _active_player()
-	var was_playing := was.playing
-	var pos := was.get_playback_position() if was_playing else 0.0
 	_backend = backend
-	var now := _active_player()
-	if now == was:
-		return
-	if looping and was_playing:
-		was.stop()
-		now.stream = was.stream
-		now.pitch_scale = was.pitch_scale
-		now.volume_db = _effective_volume_db(now)
-		now.play(pos)
-	# One-shots: let a playing tail finish on the old backend; next play uses the new one.
+	if looping:
+		for player in _players():
+			(player as Object).set("volume_db", _level_db(player))
+	# One-shots: a playing tail finishes on the old backend; the next play uses the new one.
+
+
+func _players() -> Array[AudioStreamPlayer3D]:
+	var out: Array[AudioStreamPlayer3D] = [_native]
+	if _steam != null:
+		out.append(_steam)
+	return out
+
+
+## Loop level for a player: its effective level when active, muted otherwise.
+func _level_db(player: AudioStreamPlayer3D) -> float:
+	return _effective_volume_db(player) + _loop_vary_db if player == _active_player() else MUTED_DB
 
 
 func _active_player() -> AudioStreamPlayer3D:

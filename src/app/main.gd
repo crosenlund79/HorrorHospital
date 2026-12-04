@@ -15,6 +15,17 @@ func _ready() -> void:
 	else:
 		push_warning("[Operation000] Steam Audio extension NOT loaded: all sources use native Godot stereo panning.")
 	SpatialEmitter.set_global_backend(get_tree(), SpatialEmitter.Backend.STEAM_AUDIO)
+	_fade_in_audio()
+
+
+## Steam sources start before their first occlusion result has settled; a short fade-in of
+## the master bus hides that start-up transient.
+func _fade_in_audio() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(bus, -60.0)
+	var tw := create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_method(func(v: float): AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(v, 0.001))), 0.0, 1.0, 2.4)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,37 +1,85 @@
-# Godot / Claude Starter Pack — v1.2
+# Operation 000 — The Room
 
-Reusable **development instructions and design conventions** for future Godot 4 projects; this is **not a game, a functioning asset loader, or an implemented test framework**. We improve this pack with the user, ChatGPT and Claude before promoting a reviewed version to `main`.
+A standalone first-person **audiovisual prototype**, not a game: one hospital room at night,
+built to find out what audiovisual quality is achievable before further development.
+Priority order: **audio > graphics > everything else.**
 
-## Contents
+- **Engine:** Godot **4.6.3-stable**, Forward+ renderer.
+- **Spatial audio:** [Nexus Resonance](https://github.com/MichaelKulzer/nexus-resonance) **1.2.0**
+  (GDExtension, MIT), bundling Valve **Steam Audio 4.8.1** (Apache-2.0). Binaural HRTF, raycast
+  occlusion, frequency-dependent transmission, realtime 2nd-order ambisonic convolution
+  reverb from ray-traced reflections (Embree).
+- **Target:** Windows x86-64 (64-bit). A Linux build of the extension is included for development.
 
-| File | Responsibility |
+## Controls
+
+| Key | Action |
 | --- | --- |
-| `CLAUDE.md` | Claude's entry point, preflight and work modes |
-| `docs/GODOT_CLAUDE_GUIDELINES.md` | Single authority for engineering, source control, scope and delivery rules |
-| `docs/DESIGN_WORKFLOW.md` | User / ChatGPT / Claude decision and handoff process |
-| `docs/PROJECT_BRIEF.md` | Single record for each game's design and approved current objective |
-| `docs/BACKLOG.md` | Deferred observations, never implicit authorization |
-| `assets/README.md` | Runtime art/audio override contract (`template_` fallbacks) |
-| `custom/` | User-owned override folder (`graphics/`, `audio/`); `.gdignore` keeps Godot from importing/packing it |
-| `tests/README.md` | Module, integration, manual and environment test expectations |
-| `.gitignore` | Editor-generated, local and binary artifacts ignored by default |
+| W A S D | Walk |
+| Mouse | Look |
+| F1 | Toggle clean / found-footage rendering |
+| F2 | Toggle Steam Audio / native Godot spatialisation |
+| Esc | Quit |
 
-## Pilot this master pack
+The game starts straight in the room (fullscreen). **Use headphones**: binaural rendering is
+designed for headphones, not speakers. There is no HUD; mode changes are printed to the
+console (run the `*.console.exe` wrapper to see them).
 
-1. Review the rules and check for gaps or needless complexity with Claude Code in **review-only mode**.
-2. Approve changes explicitly. Keep review edits on a working branch, then inspect and merge to `main` only after approval.
-3. When stable, optionally mark `_StarterGodotPack` as a **GitHub template repository**.
-4. For a new project, choose **Use this template**, then complete `docs/PROJECT_BRIEF.md` and hold a design review **before any game code**.
+## Running
 
-### Starter review prompt
+- **Windows build:** unzip and run `Operation000.exe`. Keep the DLLs (`phonon.dll`,
+  `GPUUtilities.dll`, `TrueAudioNext.dll`, `nexus_resonance.dll`) and `Operation000.pck` in the
+  same folder.
+- **From source:** open the folder in Godot 4.6.3 and press F5. The Nexus Resonance editor
+  plugin must stay enabled: its export plugin copies the Steam Audio DLLs next to the exported
+  executable.
+- **Export (Windows):** `godot --headless --path . --export-release "Windows Desktop" build/windows/Operation000.exe`
+  with the 4.6.3 export templates installed.
 
-> This is the `_StarterGodotPack` reusable template, not a game. Read `CLAUDE.md` and all referenced guidance. Review for contradictory rules, real Godot 4 pitfalls, unnecessary complexity and scope creep. Propose minimal improvements with trade-offs. Do not edit files, create branches, generate game code or export a build without my explicit approval.
+## Replacing graphics and audio
 
-## Reuse in a game repository
+Drop files into a `custom/` folder next to the executable (or the project's `custom/` folder
+when running from source) and restart the game. No rebuild is needed.
 
-- **Replace this README with the game's README.** Preserve `CLAUDE.md`, the rules and relevant conventions; fill out `docs/PROJECT_BRIEF.md` only with user-confirmed decisions.
-- `src/<module>/`, automated tests and the minimal asset resolver are introduced when an approved game objective needs them—not prebuilt speculatively in this template.
-- The runtime override behavior (Windows/Linux, effective after restarting the game) is required in games that use replaceable assets. This documentation **does not itself implement that loader**; the first relevant implementation must test it.
-- Template updates do **not** automatically flow into existing games. Review changes case by case.
+```
+custom/audio/<name>.ogg       replaces assets/audio/template_<name>.ogg   (Ogg Vorbis)
+custom/graphics/<name>.png    replaces assets/graphics/template_<name>.jpg (PNG)
+```
 
-**Operating principle:** Build what's needed. Test it. Preserve what works. Report what was discovered. Then stop.
+Examples: `custom/audio/rain_glass.ogg`, `custom/audio/scratch_3.ogg`,
+`custom/graphics/wall_albedo.png`. A missing or undecodable file falls back to the bundled
+template with a warning. Positional sounds should be **dry mono**; Steam Audio adds
+direction, distance, occlusion and room acoustics. The full contract is in `assets/README.md`.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/app/` | Entry scene, global toggles (F1/F2/Esc) |
+| `src/environment/` | Room wiring (acoustic geometry, wet glass), glass shader, wall clock |
+| `src/weather/` | Lightning and distance-dependent thunder |
+| `src/audio/` | `SpatialEmitter` (Steam Audio / native per source), glass scratching events |
+| `src/player/` | First-person walker and footsteps |
+| `src/perception/` | Found-footage camera pipeline; independent of the environment |
+| `src/core/` | Runtime asset resolver and texture overrides |
+| `assets/` | `template_` audio/graphics, materials, models, Steam Audio configs and acoustic materials |
+| `tools/` | Blender model builder, material/import helpers, capture and audio probes |
+| `tests/` | GUT unit and integration tests |
+| `docs/ASSETS_AND_LICENSES.md` | Every external asset and its licence |
+
+## Tests
+
+```
+godot --headless --path . --import
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
+godot --path . --script tools/verify_steam_audio.gd     # runtime Steam Audio readback (needs a display)
+```
+
+The tests check behaviour and contracts only. **They do not, and cannot, validate how the room
+sounds or looks**; that needs a listening/viewing session with headphones (see the manual
+checklist in `tests/README.md`).
+
+## Project rules
+
+Development follows `CLAUDE.md` and `docs/GODOT_CLAUDE_GUIDELINES.md`; decisions and approvals
+are recorded in `docs/PROJECT_BRIEF.md`, deferred observations in `docs/BACKLOG.md`.

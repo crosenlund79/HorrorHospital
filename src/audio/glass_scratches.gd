@@ -1,13 +1,15 @@
 class_name GlassScratches
 extends Node3D
 ## Irregular fingernail scratching on the outside of the window glass.
-## Each event moves the emitter to a new point on the exterior face of one of the panes
-## and plays a random scratch take; occasionally a short burst of 2-3 nearby scratches.
+## Each event moves the emitter to a new point on one of the panes and plays a random
+## scratch take; occasionally a short burst of 2-3 nearby scratches. The nails are outside,
+## but what reaches the room is the pane itself vibrating, so the emitter sits just inside
+## the glass (unfiltered, sharply localisable) rather than behind it.
 
 ## Exterior pane rectangles in this node's local space: Rect2(x0, y0, width, height).
 @export var panes: Array[Rect2] = []
-## Local z of the exterior glass face (emitter sits just outside it).
-@export var surface_z := -0.03
+## Local z of the radiating point relative to the pane (positive = into the room).
+@export var surface_z := 0.04
 @export var first_delay_range := Vector2(7.0, 14.0)
 @export var gap_range := Vector2(9.0, 32.0)
 @export var burst_chance := 0.35

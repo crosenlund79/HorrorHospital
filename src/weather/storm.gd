@@ -18,6 +18,8 @@ signal strike_started(distance_km: float)
 ## Outward direction of the window (local space); strikes are placed around it.
 @export var outward := Vector3(0, 0, -1)
 @export var thunder_radius_m := 28.0
+## Base level of thunder before distance-dependent loudness (sources are 28 m away).
+@export var thunder_gain_db := 14.0
 ## 1.0 = physical speed of sound; < 1 shortens long waits.
 @export var delay_scale := 0.6
 
@@ -74,7 +76,7 @@ func strike(distance_km := -1.0) -> void:
 		var name := "thunder_b" if distance_km < 1.3 else ("thunder_a" if distance_km < 3.2 else "thunder_c")
 		_thunder.set_sounds(PackedStringArray([name]))
 		_thunder.position = dir * thunder_radius_m
-		_thunder.volume_db = clampf(-8.0 * log(distance_km) / log(10.0), -8.0, 3.0)
+		_thunder.volume_db = thunder_gain_db + clampf(-8.0 * log(distance_km) / log(10.0), -8.0, 3.0)
 		var delay := distance_km * 1000.0 / 343.0 * delay_scale
 		get_tree().create_timer(maxf(delay, 0.25)).timeout.connect(_thunder.play)
 
