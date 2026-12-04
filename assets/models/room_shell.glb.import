@@ -68,10 +68,22 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/castor_rubber.tres"
 },
+"ceiling_plaster": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceiling_plaster.tres"
+},
 "ceiling_tile": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/ceiling_tile.tres",
 "use_external/path": "res://assets/materials/ceiling_tile.tres"
+},
+"ceramic_aged": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceramic_aged.tres"
+},
+"chrome_tarnished": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/chrome_tarnished.tres"
 },
 "curtain_fabric": {
 "use_external/enabled": true,
@@ -83,15 +95,39 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/door_laminate.tres",
 "use_external/path": "res://assets/materials/door_laminate.tres"
 },
+"door_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/door_paint.tres"
+},
+"floor_mosaic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_mosaic.tres"
+},
+"floor_terrazzo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_terrazzo.tres"
+},
 "floor_vinyl": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/floor_vinyl.tres",
 "use_external/path": "res://assets/materials/floor_vinyl.tres"
 },
+"floor_ward": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_ward.tres"
+},
 "frame_paint": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/frame_paint.tres",
 "use_external/path": "res://assets/materials/frame_paint.tres"
+},
+"frame_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/frame_steel.tres"
+},
+"iron_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/iron_paint.tres"
 },
 "jug_plastic": {
 "use_external/enabled": true,
@@ -111,6 +147,10 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/luminaire_frame.tres",
 "use_external/path": "res://assets/materials/luminaire_frame.tres"
 },
+"mattress_ticking": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/mattress_ticking.tres"
+},
 "mattress_vinyl": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/mattress_vinyl.tres"
@@ -119,6 +159,10 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/nightlight_lens.tres",
 "use_external/path": "res://assets/materials/nightlight_lens.tres"
+},
+"paper_old": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper_old.tres"
 },
 "plastic_grey": {
 "use_external/enabled": true,
@@ -134,10 +178,18 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/radiator_paint.tres",
 "use_external/path": "res://assets/materials/radiator_paint.tres"
 },
+"sill_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sill_paint.tres"
+},
 "sill_white": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/sill_white.tres",
 "use_external/path": "res://assets/materials/sill_white.tres"
+},
+"skirting_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/skirting_paint.tres"
 },
 "skirting_vinyl": {
 "use_external/enabled": true,
@@ -149,10 +201,22 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/steel_brushed.tres",
 "use_external/path": "res://assets/materials/steel_brushed.tres"
 },
+"wall_bath": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_bath.tres"
+},
+"wall_exterior": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_exterior.tres"
+},
 "wall_paint": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/wall_paint.tres",
 "use_external/path": "res://assets/materials/wall_paint.tres"
+},
+"window_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/window_steel.tres"
 }
 }
 }

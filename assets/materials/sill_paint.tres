@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" load_steps=12 format=3]
+
+[ext_resource type="Shader" path="res://src/environment/decay.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decay_noise.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_peel_detail_mask.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_peel_normal.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_moss_albedo.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_moss_mask.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_debris_albedo.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_debris_normal.jpg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_albedo.jpg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_normal.jpg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_orm.jpg" id="11"]
+
+[resource]
+resource_name = "sill_paint"
+shader = ExtResource("1")
+shader_parameter/noise_tex = ExtResource("2")
+shader_parameter/peel_tex = ExtResource("3")
+shader_parameter/peel_normal = ExtResource("4")
+shader_parameter/moss_albedo = ExtResource("5")
+shader_parameter/moss_mask = ExtResource("6")
+shader_parameter/dirt_albedo = ExtResource("7")
+shader_parameter/dirt_normal = ExtResource("8")
+shader_parameter/base_albedo = ExtResource("9")
+shader_parameter/base_normal = ExtResource("10")
+shader_parameter/base_orm = ExtResource("11")
+shader_parameter/surface_kind = 0
+shader_parameter/base_scale = 1.0
+shader_parameter/base_tint = Color(0.48, 0.4, 0.31, 1)
+shader_parameter/paint_coverage = 1.0
+shader_parameter/paint_low = Color(0.82, 0.8, 0.72, 1)
+shader_parameter/paint_high = Color(0.82, 0.8, 0.72, 1)
+shader_parameter/dado_height = -1.0
+shader_parameter/peel_scale = 0.8333333333333334
+shader_parameter/peel_level = 0.55
+shader_parameter/damp_amount = 0.0
+shader_parameter/leak_amount = 0.35
+shader_parameter/paint_roughness = 0.45
+shader_parameter/moss_amount = 0.0

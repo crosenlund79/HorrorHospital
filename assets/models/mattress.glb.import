@@ -1,0 +1,210 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://b5aq3bvyvme23"
+path="res://.godot/imported/mattress.glb-ca99f53ca748f9dcc1746a36b7c7ca86.scn"
+
+[deps]
+
+source_file="res://assets/models/mattress.glb"
+dest_files=["res://.godot/imported/mattress.glb-ca99f53ca748f9dcc1746a36b7c7ca86.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"aluminium": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/aluminium.tres"
+},
+"bed_board": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bed_board.tres"
+},
+"bed_frame_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bed_frame_paint.tres"
+},
+"blanket_wool": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/blanket_wool.tres"
+},
+"cabinet_front": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cabinet_front.tres"
+},
+"cabinet_laminate": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cabinet_laminate.tres"
+},
+"castor_rubber": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/castor_rubber.tres"
+},
+"ceiling_plaster": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceiling_plaster.tres"
+},
+"ceiling_tile": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceiling_tile.tres"
+},
+"ceramic_aged": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceramic_aged.tres"
+},
+"chrome_tarnished": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/chrome_tarnished.tres"
+},
+"curtain_fabric": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/curtain_fabric.tres"
+},
+"door_laminate": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/door_laminate.tres"
+},
+"door_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/door_paint.tres"
+},
+"floor_mosaic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_mosaic.tres"
+},
+"floor_terrazzo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_terrazzo.tres"
+},
+"floor_vinyl": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_vinyl.tres"
+},
+"floor_ward": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_ward.tres"
+},
+"frame_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/frame_paint.tres"
+},
+"frame_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/frame_steel.tres"
+},
+"iron_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/iron_paint.tres"
+},
+"jug_plastic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/jug_plastic.tres"
+},
+"linen_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/linen_white.tres"
+},
+"luminaire_diffuser": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/luminaire_diffuser.tres"
+},
+"luminaire_frame": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/luminaire_frame.tres"
+},
+"mattress_ticking": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/mattress_ticking.tres",
+"use_external/path": "res://assets/materials/mattress_ticking.tres"
+},
+"mattress_vinyl": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/mattress_vinyl.tres"
+},
+"nightlight_lens": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/nightlight_lens.tres"
+},
+"paper_old": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper_old.tres"
+},
+"plastic_grey": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/plastic_grey.tres"
+},
+"plastic_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/plastic_white.tres"
+},
+"radiator_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/radiator_paint.tres"
+},
+"sill_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sill_paint.tres"
+},
+"sill_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sill_white.tres"
+},
+"skirting_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/skirting_paint.tres"
+},
+"skirting_vinyl": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/skirting_vinyl.tres"
+},
+"steel_brushed": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_brushed.tres"
+},
+"wall_bath": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_bath.tres"
+},
+"wall_exterior": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_exterior.tres"
+},
+"wall_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_paint.tres"
+},
+"window_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/window_steel.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1

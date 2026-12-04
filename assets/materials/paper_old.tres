@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "paper_old"
+shading_mode = 1
+albedo_color = Color(0.66, 0.64, 0.55, 1)
+roughness = 0.92
+cull_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5

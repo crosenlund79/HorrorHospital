@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
-[ext_resource type="PackedScene" path="res://src/environment/room.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/environment/ward.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="4"]
 [ext_resource type="Script" path="res://src/perception/footage_pipeline.gd" id="5"]
 
@@ -15,7 +15,8 @@ runtime = ExtResource("2")
 [node name="Room" parent="." instance=ExtResource("3")]
 
 [node name="Player" parent="." instance=ExtResource("4")]
-transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 0.95, 0, 1.65)
+transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 2.6, 0, -2.25)
 
 [node name="FootagePipeline" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+ae_max_sensitivity = 25600.0

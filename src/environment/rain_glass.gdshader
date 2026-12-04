@@ -8,7 +8,8 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, specular_schlick_ggx;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform vec2 pane_size_m = vec2(0.76, 1.21);
+instance uniform vec2 pane_size_m = vec2(0.76, 1.21); // set per pane from its mesh
+instance uniform float frost = 0.0;                    // 1 = obscured (frosted) glass
 uniform float static_density = 34.0;      // cells per metre for static beads
 uniform float slide_columns = 9.0;        // sliding drop columns per metre
 uniform float speed = 1.0;
@@ -122,7 +123,12 @@ void fragment() {
 	float lens = clamp(length(grad) * 0.0035, 0.0, 1.0);
 	float crescent = clamp(grad.y * 0.004, 0.0, 1.0);
 	transmitted += sky * (0.35 * (1.0 - 0.6 * wet) + lens * 0.2 + crescent * crescent * 8.0);
-	ALBEDO = vec3(glass_tint);
+	// Frosted glass scatters what is behind it and glows faintly with the sky; drops on the
+	// outside only show as soft darker blots.
+	vec3 diffuse = textureLod(screen_tex, SCREEN_UV, 5.0).rgb * 0.5 + sky * 2.2 * (1.0 - 0.35 * wet);
+	transmitted = mix(transmitted, diffuse, frost);
+	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), frost * 0.8);
+	ALBEDO = vec3(mix(glass_tint, 0.11, frost));
 	EMISSION = transmitted;
 	ROUGHNESS = mix(0.06, 0.02, wet);
 	METALLIC = 0.0;

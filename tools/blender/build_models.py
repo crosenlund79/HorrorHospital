@@ -557,4 +557,5 @@ def main():
     export(OUT + "/bedside_cabinet.glb", build_cabinet())
 
 
-main()
+if __name__ == "__main__":
+    main()

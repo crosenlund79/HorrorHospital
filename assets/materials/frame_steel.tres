@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/graphics/template_rusty_paint_albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_rusty_paint_orm.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_rusty_paint_normal.jpg" id="3"]
+
+[resource]
+resource_name = "frame_steel"
+shading_mode = 1
+albedo_color = Color(0.72, 0.78, 0.7, 1)
+albedo_texture = ExtResource("1")
+orm_texture = ExtResource("2")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("3")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5

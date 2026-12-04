@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://src/environment/decay.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decay_noise.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_peel_detail_mask.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_peel_normal.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_moss_albedo.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_moss_mask.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_debris_albedo.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_debris_normal.jpg" id="8"]
+
+[resource]
+resource_name = "ceramic_aged"
+shader = ExtResource("1")
+shader_parameter/noise_tex = ExtResource("2")
+shader_parameter/peel_tex = ExtResource("3")
+shader_parameter/peel_normal = ExtResource("4")
+shader_parameter/moss_albedo = ExtResource("5")
+shader_parameter/moss_mask = ExtResource("6")
+shader_parameter/dirt_albedo = ExtResource("7")
+shader_parameter/dirt_normal = ExtResource("8")
+shader_parameter/surface_kind = 0
+shader_parameter/base_tint = Color(0.86, 0.85, 0.8, 1)
+shader_parameter/base_roughness = 0.14
+shader_parameter/damp_amount = 0.0
+shader_parameter/leak_amount = 0.55
+shader_parameter/damp_tint = Color(0.72, 0.55, 0.32, 1)
+shader_parameter/grime_floor = 0.55
+shader_parameter/grime_ceiling = 0.0
