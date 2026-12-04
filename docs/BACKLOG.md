@@ -11,3 +11,4 @@ Record only observations found during approved work. An item here is **not** per
 | 2026-12-04 | SDFGI is realtime; a baked LightmapGI or VoxelGI would be steadier and cheaper on low-end GPUs. | Operation 000 graphics |
 | 2026-12-04 | Exported pack still lists GUT/test classes in the global class cache (files themselves are excluded). Harmless, but untidy. | Windows export |
 | 2026-12-04 | Windows build not run on real Windows hardware (no Windows/wine available to the build environment); D3D12/Vulkan driver choice and DLL loading untested on target. | Windows export |
+| 2026-12-04 | If the Steam Audio extension fails to load (e.g. a DLL is missing), the audio bus layout (which contains the Steam reverb effect) fails to load too, so the fallback native mode also loses its room reverb bus and the master limiter. Seen when running the exported pack without the extension. | Windows export / fallback |
