@@ -1,0 +1,16 @@
+[gd_resource type="ORMMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/graphics/template_plastic_orm.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_plastic_normal.jpg" id="2"]
+
+[resource]
+resource_name = "sill_white"
+shading_mode = 1
+albedo_color = Color(0.8, 0.8, 0.77, 1)
+orm_texture = ExtResource("1")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("2")
+roughness = 1.0
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ResonanceRuntimeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/nexus_resonance/scripts/resonance_runtime_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bus = &"Master"
+reverb_bus_name = &"ResonanceReverb"
+direct_binaural = true
+reverb_binaural = true
+pathing_binaural = false
+hrtf_interpolation_bilinear = true
+reflection_type = 0
+realtime_ambisonic_order = 2
+realtime_rays = 4096
+realtime_bounces = 12
+realtime_irradiance_min_distance = 0.1
+realtime_num_diffuse_samples = 32
+realtime_simulation_duration = 1.2
+pathing_enabled = false
+occlusion_type = 0
+max_occlusion_samples = 32
+transmission_type = 1
+max_transmission_surfaces = 1
+simulation_cpu_cores_percent = 0.25
+direct_sim_interval = 0.0
+reflections_sim_interval = 0.08
+max_simulation_sources = 32
+scene_type = 1

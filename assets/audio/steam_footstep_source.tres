@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ResonancePlayerConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/nexus_resonance/scripts/resonance_player_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+attenuation_mode = 0
+min_distance = 0.4
+air_absorption_enabled = true
+simulation_occlusion_enabled = false
+simulation_transmission_enabled = false
+reverb_send = true

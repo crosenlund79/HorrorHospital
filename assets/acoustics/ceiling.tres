@@ -1,0 +1,10 @@
+[gd_resource type="ResonanceMaterial" format=3]
+
+[resource]
+absorption_low = 0.45
+absorption_mid = 0.7
+absorption_high = 0.75
+scattering = 0.4
+transmission_low = 0.05
+transmission_mid = 0.02
+transmission_high = 0.01

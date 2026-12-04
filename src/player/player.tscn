@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/player/player.gd" id="1"]
+[ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="2"]
+[ext_resource type="Resource" path="res://assets/audio/steam_footstep_source.tres" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="1"]
+radius = 0.24
+height = 1.74
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1")
+floor_snap_length = 0.2
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+shape = SubResource("1")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Mount" type="Node3D" parent="Head"]
+
+[node name="Camera3D" type="Camera3D" parent="Head/Mount"]
+current = true
+fov = 62.0
+near = 0.03
+far = 80.0
+
+[node name="ResonanceListener" type="ResonanceListener" parent="Head/Mount/Camera3D"]
+apply_reverb = true
+reverb_type = 0
+
+[node name="Footsteps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.05)
+script = ExtResource("2")
+volume_db = -6.0
+volume_variation_db = 2.0
+pitch_variation = 0.04
+steam_config = ExtResource("3")
+native_unit_size = 1.0

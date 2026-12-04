@@ -1,0 +1,399 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://src/environment/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/room_shell.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital_bed.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/bedside_cabinet.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/modern_arm_chair_01/modern_arm_chair_01.gltf" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/wall_clock/wall_clock.gltf" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/wheelchair_01/wheelchair_01.gltf" id="7"]
+[ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="8"]
+[ext_resource type="Script" path="res://src/audio/glass_scratches.gd" id="9"]
+[ext_resource type="Script" path="res://src/weather/storm.gd" id="10"]
+[ext_resource type="Script" path="res://src/environment/wall_clock.gd" id="11"]
+[ext_resource type="Resource" path="res://assets/audio/steam_glass_source.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/audio/steam_exterior_source.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/audio/steam_thunder_source.tres" id="14"]
+
+[sub_resource type="Environment" id="1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.0
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_fade_in = 0.2
+ssr_fade_out = 2.5
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 1.6
+ssao_power = 1.3
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 2.5
+ssil_intensity = 0.9
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_bounce_feedback = 0.6
+sdfgi_cascades = 2
+sdfgi_min_cell_size = 0.05
+sdfgi_energy = 1.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 0.9
+glow_bloom = 0.015
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(0.9, 0.92, 0.95, 1)
+volumetric_fog_gi_inject = 0.4
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 12.0
+
+[sub_resource type="CameraAttributesPractical" id="2"]
+exposure_multiplier = 3.2
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.62, 0.68, 0.85, 1)
+emission_energy_multiplier = 0.0
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="4"]
+size = Vector2(90, 50)
+
+[sub_resource type="StandardMaterial3D" id="5"]
+shading_mode = 0
+albedo_color = Color(0.78, 0.86, 1.0, 1)
+
+[sub_resource type="QuadMesh" id="6"]
+size = Vector2(1.03, 0.012)
+
+[sub_resource type="BoxShape3D" id="7"]
+size = Vector3(3.8, 2.7, 5)
+
+[sub_resource type="BoxShape3D" id="8"]
+size = Vector3(4.2, 0.2, 5.6)
+
+[sub_resource type="BoxShape3D" id="9"]
+size = Vector3(0.2, 3, 5.6)
+
+[sub_resource type="BoxShape3D" id="10"]
+size = Vector3(4.2, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="11"]
+size = Vector3(2.2, 1.0, 1.04)
+
+[sub_resource type="BoxShape3D" id="12"]
+size = Vector3(0.5, 0.85, 0.46)
+
+[sub_resource type="BoxShape3D" id="13"]
+size = Vector3(0.8, 0.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="14"]
+size = Vector3(0.85, 1.1, 1.1)
+
+[sub_resource type="BoxShape3D" id="15"]
+size = Vector3(1.6, 0.75, 0.3)
+
+[sub_resource type="BoxShape3D" id="c1"]
+size = Vector3(0.78, 2.3, 0.22)
+
+[node name="Room" type="Node3D"]
+script = ExtResource("1")
+extra_acoustics = {
+"modern_arm_chair_01": "fabric",
+"wheelchair_01": "metal"
+}
+
+[node name="Shell" parent="." instance=ExtResource("2")]
+
+[node name="HospitalBed" parent="." instance=ExtResource("3")]
+
+[node name="BedsideCabinet" parent="." instance=ExtResource("4")]
+
+[node name="VisitorChair" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, -0.529919, 1.25, 0, -1.75)
+
+[node name="WallClock" parent="." instance=ExtResource("6")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 1.9, 2.02, -0.35)
+script = ExtResource("11")
+
+[node name="Wheelchair" parent="." instance=ExtResource("7")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 1.35, 0, 1.55)
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("1")
+camera_attributes = SubResource("2")
+
+[node name="ReflectionProbe" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+update_mode = 0
+size = Vector3(3.8, 2.7, 5.0)
+box_projection = true
+interior = true
+enable_shadows = true
+max_distance = 12.0
+intensity = 1.0
+ambient_mode = 0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="NightLight" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0, 0.889817, -0.456317, -0, 0.456317, 0.889817, 1, 0, 0, -1.85, 1.365, -0.75)
+light_color = Color(1, 0.74, 0.47, 1)
+light_energy = 2.8
+light_volumetric_fog_energy = 0.6
+light_size = 0.05
+shadow_enabled = true
+shadow_blur = 1.5
+spot_range = 4.0
+spot_attenuation = 1.4
+spot_angle = 68.0
+spot_angle_attenuation = 0.9
+
+[node name="NightLightGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 1.33, -0.75)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.12
+light_size = 0.1
+shadow_enabled = true
+omni_range = 1.6
+omni_attenuation = 1.6
+
+[node name="DoorGapLight" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 0.996237, 0.0866726, 0, -0.0866726, 0.996237, 1.075, 0.007, 2.6)
+light_color = Color(0.82, 0.9, 1, 1)
+light_energy = 3.2
+light_volumetric_fog_energy = 0.3
+light_size = 0.4
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.6
+spot_range = 3.2
+spot_attenuation = 1.8
+spot_angle = 78.0
+spot_angle_attenuation = 0.6
+
+[node name="DoorGapGlow" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.075, 0.006, 2.585)
+cast_shadow = 0
+mesh = SubResource("6")
+surface_material_override/0 = SubResource("5")
+
+[node name="SkyGlow" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 0.15, 1.75, -2.86)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.55
+light_indirect_energy = 1.6
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 7.0
+spot_attenuation = 1.2
+spot_angle = 55.0
+spot_angle_attenuation = 1.2
+
+[node name="Lightning" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)
+visible = false
+light_color = Color(0.78, 0.84, 1, 1)
+light_energy = 0.0
+light_angular_distance = 7.0
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 12.0
+
+[node name="SkyFlash" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -35)
+cast_shadow = 0
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("3")
+
+[node name="NativeReverbZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+reverb_bus_enabled = true
+reverb_bus_name = &"NativeRoom"
+reverb_bus_amount = 0.55
+reverb_bus_uniformity = 0.35
+
+[node name="Shape" type="CollisionShape3D" parent="NativeReverbZone"]
+shape = SubResource("7")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("8")
+
+[node name="WallW" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, 0)
+shape = SubResource("9")
+
+[node name="WallE" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
+shape = SubResource("9")
+
+[node name="WallN" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.6)
+shape = SubResource("10")
+
+[node name="WallS" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.6)
+shape = SubResource("10")
+
+[node name="Bed" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 0.5, -0.75)
+shape = SubResource("11")
+
+[node name="Cabinet" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.58, 0.42, -1.72)
+shape = SubResource("12")
+
+[node name="Chair" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.45, -1.75)
+shape = SubResource("13")
+
+[node name="Curtain" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.47, 1.55, 0.55)
+shape = SubResource("c1")
+
+[node name="Wheelchair" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.55, 1.55)
+shape = SubResource("14")
+
+[node name="Radiator" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.37, -2.35)
+shape = SubResource("15")
+
+[node name="Soundscape" type="Node3D" parent="."]
+
+[node name="RainOnGlass0" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2875, 1.55, -2.65)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 4.0
+steam_config = ExtResource("12")
+native_unit_size = 0.8
+native_volume_offset_db = -13.0
+
+[node name="RainOnGlass1" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5875, 1.55, -2.65)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 4.0
+steam_config = ExtResource("12")
+native_unit_size = 0.8
+native_volume_offset_db = -13.0
+
+[node name="RainOutside0" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.8, -5.5)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 6.0
+steam_config = ExtResource("13")
+native_unit_size = 2.0
+native_volume_offset_db = -20.0
+
+[node name="RainOutside1" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 3.2, -6.5)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 6.0
+steam_config = ExtResource("13")
+native_unit_size = 2.0
+native_volume_offset_db = -20.0
+
+[node name="RainOutside2" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.3, -4.8)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 6.0
+steam_config = ExtResource("13")
+native_unit_size = 2.0
+native_volume_offset_db = -20.0
+
+[node name="RainOutside3" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2, -5.8)
+script = ExtResource("8")
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 6.0
+steam_config = ExtResource("13")
+native_unit_size = 2.0
+native_volume_offset_db = -20.0
+
+[node name="Wind0" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -8)
+script = ExtResource("8")
+sounds = PackedStringArray("wind")
+looping = true
+autoplay = true
+volume_db = 10.0
+steam_config = ExtResource("13")
+native_unit_size = 3.0
+native_volume_offset_db = -22.0
+
+[node name="Wind1" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.5, -7)
+script = ExtResource("8")
+sounds = PackedStringArray("wind")
+looping = true
+autoplay = true
+volume_db = 10.0
+steam_config = ExtResource("13")
+native_unit_size = 3.0
+native_volume_offset_db = -22.0
+
+[node name="GlassScratches" type="Node3D" parent="Soundscape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.62)
+script = ExtResource("9")
+panes = Array[Rect2]([Rect2(-0.685, 0.945, 0.795, 1.21), Rect2(0.19, 0.945, 0.795, 1.21)])
+surface_z = -0.03
+emitter_path = NodePath("ScratchEmitter")
+
+[node name="ScratchEmitter" type="Node3D" parent="Soundscape/GlassScratches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.03)
+script = ExtResource("8")
+volume_db = 8.0
+volume_variation_db = 3.0
+pitch_variation = 0.06
+steam_config = ExtResource("12")
+native_unit_size = 0.8
+native_volume_offset_db = -12.0
+
+[node name="Storm" type="Node3D" parent="."]
+script = ExtResource("10")
+lightning_light_path = NodePath("../Lights/Lightning")
+sky_flash_path = NodePath("../Lights/SkyFlash")
+thunder_emitter_path = NodePath("Thunder")
+
+[node name="Thunder" type="Node3D" parent="Storm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -28)
+script = ExtResource("8")
+volume_db = 0.0
+steam_config = ExtResource("14")
+native_unit_size = 12.0
+native_volume_offset_db = -16.0

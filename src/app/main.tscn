@@ -1,0 +1,21 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/app/main.gd" id="1"]
+[ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
+[ext_resource type="PackedScene" path="res://src/environment/room.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="4"]
+[ext_resource type="Script" path="res://src/perception/footage_pipeline.gd" id="5"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+
+[node name="ResonanceRuntime" type="ResonanceRuntime" parent="."]
+runtime = ExtResource("2")
+
+[node name="Room" parent="." instance=ExtResource("3")]
+
+[node name="Player" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 0.95, 0, 1.65)
+
+[node name="FootagePipeline" type="CanvasLayer" parent="."]
+script = ExtResource("5")
