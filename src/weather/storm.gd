@@ -19,7 +19,7 @@ signal strike_started(distance_km: float)
 @export var outward := Vector3(0, 0, -1)
 @export var thunder_radius_m := 28.0
 ## Base level of thunder before distance-dependent loudness (sources are 28 m away).
-@export var thunder_gain_db := 14.0
+@export var thunder_gain_db := 10.0
 ## 1.0 = physical speed of sound; < 1 shortens long waits.
 @export var delay_scale := 0.6
 

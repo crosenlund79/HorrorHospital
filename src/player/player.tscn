@@ -34,8 +34,9 @@ reverb_type = 0
 [node name="Footsteps" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.05)
 script = ExtResource("2")
-volume_db = -6.0
+volume_db = -3.0
 volume_variation_db = 2.0
 pitch_variation = 0.04
 steam_config = ExtResource("3")
 native_unit_size = 1.0
+native_volume_offset_db = -6.2
