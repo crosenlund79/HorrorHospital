@@ -121,7 +121,16 @@ func quit() -> void:
 	get_tree().quit()
 
 
+## Steam Audio players go before the runtime (see [method SpatialEmitter.release_steam]).
+## Public so that tests tear the ward down the same way as the game.
+func shutdown_audio() -> void:
+	await _shutdown_audio()
+
+
 func _shutdown_audio() -> void:
+	SpatialEmitter.release_all_steam(self)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	if runtime and runtime.has_method("prepare_for_shutdown"):
 		runtime.call("prepare_for_shutdown")
 	await get_tree().process_frame

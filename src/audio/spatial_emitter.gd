@@ -190,6 +190,25 @@ func stop() -> void:
 		(_steam as Object).call("stop")
 
 
+## Stops the emitter and frees its Steam Audio player now, while the scene's
+## ResonanceRuntime still exists. Nexus Resonance only recycles a source handle when its
+## player goes first; freeing the whole scene at once leaks every handle, and after
+## about five ward rebuilds in one process new emitters stay dry. The emitter carries on
+## natively. See [method release_all_steam].
+func release_steam() -> void:
+	stop()
+	if _steam:
+		_steam.queue_free()
+		_steam = null
+
+
+## Calls [method release_steam] on every emitter below [param root] (before a scene change).
+static func release_all_steam(root: Node) -> void:
+	for n in root.find_children("*", "", true, false):
+		if n is SpatialEmitter:
+			(n as SpatialEmitter).release_steam()
+
+
 func is_playing() -> bool:
 	return _native.playing or (_steam != null and (_steam as Object).get("playing"))
 

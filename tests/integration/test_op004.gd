@@ -20,8 +20,7 @@ func before_all() -> void:
 func after_all() -> void:
 	if is_instance_valid(_main):
 		_main.get_tree().paused = false
-		if _main.has_node("ResonanceRuntime"):
-			_main.get_node("ResonanceRuntime").call("prepare_for_shutdown")
+		await _main.shutdown_audio()
 		_main.queue_free()
 	await wait_process_frames(3)
 	if _settings_backup != "":

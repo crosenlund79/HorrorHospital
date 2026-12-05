@@ -25,7 +25,6 @@ func test_cabin_scene_has_its_props_and_runs() -> void:
 	for h in ["hand_l", "hand_r"]:
 		var p := body.skeleton.global_transform * body.skeleton.get_bone_global_pose(body.bone[h]).origin
 		assert_false(tw.has_point(p), "%s does not touch the typewriter" % h)
-	if cabin.has_node("ResonanceRuntime"):
-		cabin.get_node("ResonanceRuntime").call("prepare_for_shutdown")
+	await cabin.shutdown_audio()
 	cabin.queue_free()
 	await wait_process_frames(3)

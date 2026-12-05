@@ -45,6 +45,18 @@ func test_with_steam_config_creates_resonance_player() -> void:
 	assert_eq(e.get_steam_player().area_mask, 0, "Steam player must not double up native reverb")
 
 
+func test_release_steam_frees_the_player_and_falls_back_to_native() -> void:
+	var e := _make(true)
+	var steam := e.get_steam_player()
+	e.play()
+	SpatialEmitter.release_all_steam(e.get_parent())
+	assert_null(e.get_steam_player())
+	assert_false(e.is_playing(), "released emitters are silent")
+	assert_eq(e.get_effective_backend(), SpatialEmitter.Backend.NATIVE)
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(steam), "the Steam player is freed before the scene is")
+
+
 func test_loop_runs_on_both_players_and_switch_only_changes_which_is_heard() -> void:
 	var e := _make(true)
 	e.set_backend(SpatialEmitter.Backend.NATIVE)
