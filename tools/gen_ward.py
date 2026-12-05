@@ -252,6 +252,13 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.9",
         "shadow_enabled": "true", "shadow_blur": "2.5", "spot_range": "9.0", "spot_attenuation": "1.2",
         "spot_angle": "%g" % (72.0 if name == "Bath" else 58.0), "spot_angle_attenuation": "1.2"})
+# the bathroom's frosted pane scatters the sky light over the whole small room, not only
+# in the spot's cone: a soft, shadowed fill just inside the window (shadows keep it in)
+node("BathWindowDiffuse", "OmniLight3D", "Lights", props={
+    "transform": TR((2.8, 2.05, 4.35), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+    "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.55", "light_indirect_energy": "1.5",
+    "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.8",
+    "shadow_enabled": "true", "shadow_blur": "3.0", "omni_range": "4.5", "omni_attenuation": "1.4"})
 # warm sodium street light far outside the corridor's end window (light only; nothing visible)
 sb = mat3_mul(rot_y(-90), rot_x(-14))
 node("StreetGlow", "SpotLight3D", "Lights", props={
