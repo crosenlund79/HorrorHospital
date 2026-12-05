@@ -79,7 +79,7 @@ func _release_spider(director: CreatureDirector, rng: RandomNumberGenerator, i: 
 	sp.path = pts
 	sp.path_normals = nrm
 	sp.quiet = true
-	sp.speed = rng.randf_range(0.08, 0.17)
+	sp.speed = rng.randf_range(0.06, 0.13)
 	sp.scale = Vector3.ONE * rng.randf_range(0.7, 1.15)
 	if i % 4 == 0:
 		ctx.sound("spider_skitter", pts[3], {"delay": pts[0].distance_to(pts[3]) / sp.speed})

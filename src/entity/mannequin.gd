@@ -749,6 +749,14 @@ func _freeze_when_still() -> void:
 			(rb as RigidBody3D).freeze = true
 
 
+## The body segment a finger belongs to (its nearest ancestor that is a rig joint).
+func _owning_joint(n: Node) -> Node:
+	var p := n.get_parent()
+	while p != null and not rig.joints.values().has(p):
+		p = p.get_parent()
+	return p
+
+
 func _parent_joint(j: String) -> String:
 	var n := rig.joints[j] as Node3D
 	var p := n.get_parent()
@@ -768,7 +776,7 @@ func _make_part_body(j: String, seg: MeshInstance3D, parent: Node) -> RigidBody3
 	copy.mesh = seg.mesh
 	rb.add_child(copy)
 	for f in rig.fingers.values():
-		if seg.is_ancestor_of(f):
+		if _owning_joint(f) == seg:
 			var fc := MeshInstance3D.new()
 			fc.mesh = (f as MeshInstance3D).mesh
 			rb.add_child(fc)

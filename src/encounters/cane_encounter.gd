@@ -15,8 +15,8 @@ extends Encounter
 
 ## variant: [position, yaw (deg), pose]
 const STAGING := {
-	"male": [Vector3(7.62, 0, -0.38), 90.0, "escape_pound"],
-	"female": [Vector3(7.42, 0, 0.36), 96.0, "escape_pull"],
+	"male": [Vector3(7.56, 0, -0.38), 90.0, "escape_pound"],
+	"female": [Vector3(7.37, 0, 0.36), 96.0, "escape_pull"],
 	"child": [Vector3(7.08, 0, -0.02), 62.0, "child_reach"],
 }
 

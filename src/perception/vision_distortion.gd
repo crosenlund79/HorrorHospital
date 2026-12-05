@@ -28,6 +28,11 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.material = _mat
 	add_child(_rect)
+	# re-capture the screen after the distortion, so a later screen-reading layer (found
+	# footage) processes the distorted image rather than the frame's first copy
+	var copy := BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(copy)
 	set_amount(0.0)
 
 
