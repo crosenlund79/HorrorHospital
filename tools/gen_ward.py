@@ -1,0 +1,373 @@
+"""Generates src/environment/ward.tscn (placement data for the Operation 001 ward)."""
+import math
+import os
+import sys
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "environment", "ward.tscn")
+
+ext = []          # (type, path)
+subs = []         # text blocks
+nodes = []        # text blocks
+
+
+def E(t, p):
+    for i, (tt, pp) in enumerate(ext):
+        if pp == p:
+            return 'ExtResource("%d")' % (i + 1)
+    ext.append((t, p))
+    return 'ExtResource("%d")' % len(ext)
+
+
+_sid = [0]
+
+
+def S(kind, body):
+    _sid[0] += 1
+    sid = "s%d" % _sid[0]
+    subs.append('[sub_resource type="%s" id="%s"]\n%s\n' % (kind, sid, body))
+    return 'SubResource("%s")' % sid
+
+
+def mat3_mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+
+
+def rot_y(deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+
+def rot_x(deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+
+def rot_z(deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+
+def T(pos, m=None):
+    m = m or [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    # Godot Transform3D(xx, xy, xz, yx, yy, yz, zx, zy, zz, ox, oy, oz) lists basis COLUMNS
+    cols = [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]]
+    return "Transform3D(%s)" % ", ".join("%.6g" % v for v in cols + list(pos))
+
+
+def node(name, typ=None, parent=".", inst=None, props=None, script=None):
+    head = '[node name="%s"' % name
+    if typ:
+        head += ' type="%s"' % typ
+    if parent is not None:
+        head += ' parent="%s"' % parent
+    if inst:
+        head += " instance=%s" % inst
+    head += "]"
+    lines = [head]
+    if script:
+        lines.append("script = %s" % script)
+    for k, v in (props or {}).items():
+        lines.append("%s = %s" % (k, v))
+    nodes.append("\n".join(lines) + "\n")
+
+
+def col(c):
+    return "Color(%g, %g, %g, 1)" % c
+
+
+ROOM = E("Script", "res://src/environment/room.gd")
+SHELL = E("PackedScene", "res://assets/models/ward_shell.glb")
+EMIT = E("Script", "res://src/audio/spatial_emitter.gd")
+SCR = E("Script", "res://src/audio/glass_scratches.gd")
+STORM = E("Script", "res://src/weather/storm.gd")
+GLASS_SRC = E("Resource", "res://assets/audio/steam_glass_source.tres")
+EXT_SRC = E("Resource", "res://assets/audio/steam_exterior_source.tres")
+THUNDER_SRC = E("Resource", "res://assets/audio/steam_thunder_source.tres")
+INT_SRC = E("Resource", "res://assets/audio/steam_interior_source.tres")
+
+
+def M(name):
+    return E("PackedScene", "res://assets/models/%s/%s.gltf" % (name, name))
+
+
+MATTRESS = E("PackedScene", "res://assets/models/mattress.glb")
+
+# ------------------------------------------------------------------ props
+props = []        # (name, scene, pos, basis, acoustic or None, collide)
+
+
+def P(name, scene, pos, yaw=0.0, acoustic=None, collide=True, basis=None):
+    props.append((name, scene, pos, basis if basis else rot_y(yaw), acoustic, collide))
+
+
+BED = M("old_bed_frame")
+beds = [("WardBed0", (-7.45, -5.57), 0), ("WardBed1", (-4.05, -5.57), 0), ("WardBed2", (-0.95, -5.57), 0),
+        ("WardBed3", (-6.8, -2.27), 180), ("WardBed4", (-1.9, -2.27), 180),
+        ("RoomABed", (2.98, -4.7), -90), ("RoomBBed", (5.17, -4.4), 90)]
+for name, (x, z), yaw in beds:
+    P(name, BED, (x, 0, z), yaw, "metal")
+# mattresses: some beds are bare springs; the rest slightly askew
+for bed, dx, dz, dyaw in (("WardBed0", 0.02, 0.05, 2.5), ("WardBed1", -0.03, 0.12, -4.0), ("WardBed3", 0.04, -0.06, 3.0),
+                          ("RoomABed", 0.0, 0.02, 1.5), ("RoomBBed", 0.05, -0.1, -6.0)):
+    _, (x, z), yaw = [b for b in beds if b[0] == bed][0]
+    P(bed + "Mattress", MATTRESS, (x + dx, 0.475, z + dz), yaw + dyaw, "fabric", False)
+# a mattress leaning against Room B's east wall
+lean = mat3_mul(rot_z(-14), mat3_mul([[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]))
+# local X (width) -> world Z, local Y (thickness) -> world X, local Z (length) -> world Y; then lean
+P("LeaningMattress", MATTRESS, (7.68, 0.95, -5.6), basis=lean, acoustic="fabric")
+
+NS = M("painted_wooden_nightstand")
+P("WardNightstand0", NS, (-6.72, 0, -6.3), 4, "wood")
+P("WardNightstand1", NS, (-3.3, 0, -6.3), -3, "wood")
+P("WardNightstand3", NS, (-6.0, 0, -1.55), 183, "wood")
+P("RoomANightstand", NS, (3.7, 0, -5.62), -92, "wood")
+P("RoomBNightstand", NS, (4.47, 0, -3.42), 87, "wood")
+P("RoomBCabinet", M("painted_wooden_cabinet"), (6.95, 0, -1.6), 180, "wood")
+P("RoomAWheelchair", M("wheelchair_01"), (0.75, 0, -6.0), 152, "metal")
+P("RoomAStool", M("metal_stool_02"), (2.35, 0, -3.75), 23, "metal")
+P("RoomBBox0", M("cardboard_box_01"), (7.55, 0, -2.0), 12, "wood")
+P("RoomBBox1", M("cardboard_box_01"), (7.5, 0.335, -2.02), -8, "wood", False)
+P("RoomBTrash", M("metal_trash_can"), (6.8, 0, -6.0), 40, "metal")
+P("NurseDesk", M("metal_office_desk"), (-3.52, 0, 3.55), 90, "metal")
+P("NurseStool", M("metal_stool_02"), (-2.75, 0, 3.3), -15, "metal")
+P("NurseCart", M("industrial_storage_cart"), (-0.64, 0, 3.6), -90, "metal")
+P("NurseRack", M("worn_metal_rack"), (-3.69, 0, 2.05), 90, "metal")
+P("NurseClipboard", M("clipboard"), (-3.4, 0.788, 3.1), 70, None, False)
+P("NurseStapler", M("vintage_stapler"), (-3.62, 0.801, 3.75), 110, None, False)
+P("NurseMedicalBox", M("medical_box"), (-3.55, 0.788, 4.2), 85, None, False)
+P("CounterJug", M("metal_jug"), (-2.1, 1.095, 1.2), 0, None, False)
+P("CorridorWheelchair", M("wheelchair_01"), (-6.2, 0, 0.55), 205, "metal")
+P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.82), 90, "metal")
+P("CorridorBox", M("cardboard_box_01"), (-7.55, 0, -0.75), 30, "wood")
+P("BathJug", M("metal_jug"), (2.95, 0, 4.25), 0, None, False)
+LAMP = M("pull_chain_light_socket")
+for i, (x, z) in enumerate(((-6, 0), (-2, 0), (2, 0), (6, 0), (-6.0, -4.0), (-2.4, -4.0), (2.05, -4.0), (6.1, -4.0),
+                            (-2.0, 3.0), (2.0, 3.0))):
+    P("CeilingSocket%d" % i, LAMP, (x, 3.0, z), 0, None, False)
+
+# ------------------------------------------------------------------ windows (mirror of build_ward.py)
+WINDOWS = {
+    "Ward0": ("north", -5.9, 1.5, 0.9, 2.5),
+    "Ward1": ("north", -2.2, 1.5, 0.9, 2.5),
+    "RoomA": ("north", 2.05, 1.5, 0.9, 2.5),
+    "RoomB": ("north", 6.1, 1.5, 0.9, 2.5),
+    "Nurses": ("south", -2.0, 1.5, 0.9, 2.5),
+    "Bath": ("south", 2.8, 0.9, 1.6, 2.45),
+    "CorridorEnd": ("west", 0.0, 1.2, 0.9, 2.5),
+}
+GLASS = {"north": -6.82, "south": 4.82, "west": -8.22}
+WALL_YAW = {"north": 0.0, "south": 180.0, "west": 90.0}   # rotates local -z (into the building) ...
+
+
+def pane_rects(width, y0, y1):
+    cols = 2 if width > 1.0 else 1
+    rows = 3 if (y1 - y0) > 1.2 else 2
+    hw, fw, bw = width / 2, 0.045, 0.022
+    iu0, iu1, iv0, iv1 = -hw + fw, hw - fw, y0 + fw, y1 - fw
+    us = [iu0 + (iu1 - iu0) * i / cols for i in range(cols + 1)]
+    vs = [iv0 + (iv1 - iv0) * j / rows for j in range(rows + 1)]
+    out = []
+    for i in range(cols):
+        for j in range(rows):
+            pu0, pu1 = us[i] + (bw / 2 if i > 0 else 0), us[i + 1] - (bw / 2 if i < cols - 1 else 0)
+            pv0, pv1 = vs[j] + (bw / 2 if j > 0 else 0), vs[j + 1] - (bw / 2 if j < rows - 1 else 0)
+            out.append((pu0, pv0, pu1 - pu0, pv1 - pv0))
+    return out
+
+
+def window_frame_basis(wall):
+    """Local frame at a window: +x along the wall (left->right seen from inside), +y up,
+    +z into the building."""
+    if wall == "north":
+        return rot_y(0)
+    if wall == "south":
+        return rot_y(180)
+    return rot_y(90)     # west wall: +z local -> +x world
+
+
+def window_origin(wall, c):
+    g = GLASS[wall]
+    if wall in ("north", "south"):
+        return (c, 0.0, g)
+    return (g, 0.0, c)
+
+
+# ------------------------------------------------------------------ scene
+node("Ward", "Node3D", None, script=ROOM, props={
+    "extra_acoustics": "{\n" + ",\n".join('"%s": "%s"' % (n, a) for (n, _, _, _, a, _) in props if a) + "\n}",
+    "collide_props": "Array[NodePath]([%s])" % ", ".join('NodePath("Props/%s")' % n for (n, _, _, _, a, c) in props if c),
+})
+node("Shell", parent=".", inst=SHELL)
+node("Props", "Node3D")
+for (name, scene, pos, basis, acoustic, collide) in props:
+    node(name, parent="Props", inst=scene, props={"transform": T(pos, basis)})
+
+env = S("Environment", "\n".join([
+    "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 1",
+    "reflected_light_source = 1", "tonemap_mode = 4", "tonemap_exposure = 1.0",
+    "ssr_enabled = true", "ssr_max_steps = 48", "ssr_fade_in = 0.2", "ssr_fade_out = 2.5",
+    "ssao_enabled = true", "ssao_radius = 0.9", "ssao_intensity = 1.6", "ssao_power = 1.3", "ssao_light_affect = 0.15",
+    "ssil_enabled = true", "ssil_radius = 2.5", "ssil_intensity = 0.9",
+    "sdfgi_enabled = true", "sdfgi_use_occlusion = true", "sdfgi_bounce_feedback = 0.6", "sdfgi_cascades = 3",
+    "sdfgi_min_cell_size = 0.08", "sdfgi_energy = 1.0",
+    "glow_enabled = true", "glow_intensity = 0.35", "glow_strength = 0.9", "glow_bloom = 0.015",
+    "glow_blend_mode = 1", "glow_hdr_threshold = 0.9",
+    "volumetric_fog_enabled = true", "volumetric_fog_density = 0.009", "volumetric_fog_albedo = Color(0.9, 0.9, 0.88, 1)",
+    "volumetric_fog_gi_inject = 0.4", "volumetric_fog_anisotropy = 0.45", "volumetric_fog_length = 16.0",
+]))
+cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 3.2")
+node("Environment", "WorldEnvironment", props={"environment": env, "camera_attributes": cam_attr})
+
+ROOMS = {"Corridor": (-8, 8, -1.1, 1.1), "Ward": (-8, -0.075, -6.6, -1.25), "RoomA": (0.075, 4, -6.6, -1.25),
+         "RoomB": (4.15, 8, -6.6, -1.25), "Nurses": (-4, -0.075, 1.25, 4.6), "Bathroom": (0.075, 4, 1.25, 4.6)}
+node("Probes", "Node3D")
+for name, (x0, x1, z0, z1) in ROOMS.items():
+    node(name, "ReflectionProbe", "Probes", props={
+        "transform": T(((x0 + x1) / 2, 1.5, (z0 + z1) / 2)), "update_mode": "0",
+        "size": "Vector3(%g, 3, %g)" % (x1 - x0, z1 - z0), "box_projection": "true", "interior": "true",
+        "enable_shadows": "true", "max_distance": "20.0", "ambient_mode": "0"})
+
+node("Lights", "Node3D")
+# columns of the Op000 SkyGlow basis: X=(-1,0,0) Y=(0,0.892,0.451) Z=(0,0.451,-0.892)
+NG = [[-1, 0, 0], [0, 0.892, 0.451], [0, 0.451, -0.892]]
+NG_ROWS = [[NG[0][0], NG[1][0], NG[2][0]], [NG[0][1], NG[1][1], NG[2][1]], [NG[0][2], NG[1][2], NG[2][2]]]
+for name, (wall, c, width, y0, y1) in WINDOWS.items():
+    basis = mat3_mul(window_frame_basis(wall), NG_ROWS)
+    ox, oy, oz = window_origin(wall, c)
+    off = mat3_mul(window_frame_basis(wall), [[0], [0], [-0.28]])
+    pos = (ox + off[0][0], (y0 + y1) / 2 + 0.45, oz + off[2][0])
+    node("SkyGlow" + name, "SpotLight3D", "Lights", props={
+        "transform": T(pos, basis), "light_color": col((0.56, 0.64, 0.82)),
+        "light_energy": "%g" % (0.5 if name == "Bath" else 0.95), "light_indirect_energy": "2.0",
+        "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.9",
+        "shadow_enabled": "true", "shadow_blur": "2.5", "spot_range": "9.0", "spot_attenuation": "1.2",
+        "spot_angle": "58.0", "spot_angle_attenuation": "1.2"})
+# warm sodium street light far outside the corridor's end window (light only; nothing visible)
+sb = mat3_mul(rot_y(-90), rot_x(-14))
+node("StreetGlow", "SpotLight3D", "Lights", props={
+    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "1.6",
+    "light_indirect_energy": "2.0", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
+    "light_size": "0.6", "shadow_enabled": "true", "shadow_blur": "2.0", "spot_range": "18.0",
+    "spot_attenuation": "1.3", "spot_angle": "24.0", "spot_angle_attenuation": "1.4"})
+node("Lightning", "DirectionalLight3D", "Lights", props={
+    "transform": "Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)",
+    "visible": "false", "light_color": col((0.78, 0.84, 1.0)), "light_energy": "0.0",
+    "light_angular_distance": "7.0", "light_volumetric_fog_energy": "2.0", "shadow_enabled": "true",
+    "shadow_blur": "2.0", "directional_shadow_mode": "0", "directional_shadow_max_distance": "24.0"})
+# faint cool light from the stairwell (its own windows) under the closed east doors
+gap_b = mat3_mul(rot_y(90), rot_x(5))
+node("StairGapLight", "SpotLight3D", "Lights", props={
+    "transform": T((8.06, 0.012, 0.0), gap_b), "light_color": col((0.72, 0.8, 1.0)), "light_energy": "2.4",
+    "light_indirect_energy": "2.5", "light_volumetric_fog_energy": "0.3", "light_size": "0.6",
+    "shadow_enabled": "true", "shadow_bias": "0.02", "shadow_normal_bias": "0.6", "spot_range": "4.5",
+    "spot_attenuation": "1.8", "spot_angle": "80.0", "spot_angle_attenuation": "0.6"})
+gap_mat = S("StandardMaterial3D", "shading_mode = 0\nalbedo_color = Color(0.62, 0.7, 0.85, 1)")
+gap_mesh = S("QuadMesh", "size = Vector2(1.46, 0.01)")
+node("StairGapGlow", "MeshInstance3D", "Lights", props={
+    "transform": T((8.075, 0.006, 0.0), mat3_mul(rot_y(-90), [[1, 0, 0], [0, 1, 0], [0, 0, 1]])), "cast_shadow": "0",
+    "mesh": gap_mesh, "surface_material_override/0": gap_mat})
+flash_mat = S("StandardMaterial3D", "albedo_color = Color(0, 0, 0, 1)\nemission_enabled = true\n"
+              "emission = Color(0.62, 0.68, 0.85, 1)\nemission_energy_multiplier = 0.0\ndisable_receive_shadows = true")
+flash_mesh = S("QuadMesh", "size = Vector2(120, 50)")
+node("SkyFlash", "MeshInstance3D", "Lights", props={
+    "transform": T((0, 6, -38)), "cast_shadow": "0", "mesh": flash_mesh, "surface_material_override/0": flash_mat})
+
+zone = S("BoxShape3D", "size = Vector3(16.7, 3.2, 11.9)")
+node("NativeReverbZone", "Area3D", props={
+    "transform": T((0, 1.5, -1.0)), "collision_layer": "524288", "collision_mask": "0", "monitoring": "false",
+    "reverb_bus_enabled": "true", "reverb_bus_name": '&"NativeRoom"', "reverb_bus_amount": "0.6",
+    "reverb_bus_uniformity": "0.35"})
+node("Shape", "CollisionShape3D", "NativeReverbZone", props={"shape": zone})
+
+# ------------------------------------------------------------------ soundscape
+node("Soundscape", "Node3D")
+for name, (wall, c, width, y0, y1) in WINDOWS.items():
+    ox, oy, oz = window_origin(wall, c)
+    inward = mat3_mul(window_frame_basis(wall), [[0], [0], [0.04]])
+    pos = (ox + inward[0][0], (y0 + y1) / 2, oz + inward[2][0])
+    node("RainOnGlass" + name, "Node3D", "Soundscape", script=EMIT, props={
+        "transform": T(pos), "sounds": 'PackedStringArray("rain_glass")', "looping": "true", "autoplay": "true",
+        "volume_db": "%g" % (4.0 if name == "Bath" else 7.0), "steam_config": GLASS_SRC,
+        "native_unit_size": "0.8", "native_volume_offset_db": "4.0"})
+outside = [("North0", (-6.0, 0.6, -10.0)), ("North1", (-1.8, 2.6, -11.0)), ("North2", (2.2, 1.0, -9.5)),
+           ("North3", (6.4, 1.8, -10.5)), ("South0", (-2.5, 1.2, 8.3)), ("South1", (3.0, 2.2, 8.8)),
+           ("West0", (-11.5, 1.4, 0.4))]
+for name, pos in outside:
+    node("RainOutside" + name, "Node3D", "Soundscape", script=EMIT, props={
+        "transform": T(pos), "sounds": 'PackedStringArray("rain_outside")', "looping": "true", "autoplay": "true",
+        "volume_db": "9.0", "steam_config": EXT_SRC, "native_unit_size": "2.0", "native_volume_offset_db": "-5.6"})
+for name, pos in (("Wind0", (-4.5, 3.5, -12.0)), ("Wind1", (5.0, 2.0, -11.0)), ("Wind2", (0.0, 3.0, 9.5))):
+    node(name, "Node3D", "Soundscape", script=EMIT, props={
+        "transform": T(pos), "sounds": 'PackedStringArray("wind")', "looping": "true", "autoplay": "true",
+        "volume_db": "13.0", "steam_config": EXT_SRC, "native_unit_size": "3.0", "native_volume_offset_db": "-15.9"})
+for name, pos, vol in (("DripBathroom", (1.05, 0.02, 3.05), -2.0), ("DripWard", (-5.25, 0.02, -3.85), -4.0)):
+    node(name, "Node3D", "Soundscape", script=EMIT, props={
+        "transform": T(pos), "sounds": 'PackedStringArray("drip")', "looping": "true", "autoplay": "true",
+        "volume_db": "%g" % vol, "random_loop_offset": "true", "steam_config": INT_SRC,
+        "native_unit_size": "0.8", "native_volume_offset_db": "0.0"})
+for name in ("RoomA", "RoomB", "Ward0", "Ward1"):
+    wall, c, width, y0, y1 = WINDOWS[name]
+    rects = ", ".join("Rect2(%g, %g, %g, %g)" % r for r in pane_rects(width, y0, y1))
+    node("GlassScratches" + name, "Node3D", "Soundscape", script=SCR, props={
+        "transform": T(window_origin(wall, c), window_frame_basis(wall)),
+        "panes": "Array[Rect2]([%s])" % rects, "surface_z": "0.04", "first_delay_range": "Vector2(8.0, 60.0)",
+        "gap_range": "Vector2(35.0, 120.0)", "emitter_path": 'NodePath("ScratchEmitter")'})
+    node("ScratchEmitter", "Node3D", "Soundscape/GlassScratches" + name, script=EMIT, props={
+        "transform": T((0, 1.6, 0.04)), "volume_db": "0.0", "volume_variation_db": "3.0", "pitch_variation": "0.06",
+        "steam_config": GLASS_SRC, "native_unit_size": "0.8", "native_volume_offset_db": "3.1"})
+
+# ---- mannequin routes and resting places (src/entity/mannequin_nav.gd)
+NAV = E("Script", "res://src/entity/mannequin_nav.gd")
+WAYPOINTS = {
+    "C0": ((-7.1, -0.15), ["C1"]), "C1": ((-5.0, -0.2), ["C0", "C2"]), "C2": ((-3.9, -0.3), ["C1", "C3", "DWard"]),
+    "C3": ((-0.8, 0.1), ["C2", "C4", "DNurse"]), "C4": ((1.1, 0.0), ["C3", "C5", "DRoomA", "DBath"]),
+    "C5": ((3.0, -0.3), ["C4", "C6"]), "C6": ((5.25, -0.2), ["C5", "C7", "DRoomB"]), "C7": ((7.2, 0.0), ["C6"]),
+    "DWard": ((-3.9, -1.85), ["C2", "W1"]), "W0": ((-6.5, -3.9), ["W1"]), "W1": ((-3.9, -3.9), ["DWard", "W0", "W2"]),
+    "W2": ((-1.4, -3.9), ["W1"]),
+    "DRoomA": ((1.15, -1.85), ["C4", "A0"]), "A0": ((1.3, -3.0), ["DRoomA", "A1"]), "A1": ((1.45, -5.4), ["A0"]),
+    "DRoomB": ((5.25, -1.85), ["C6", "B0"]), "B0": ((5.25, -2.8), ["DRoomB", "B1"]),
+    "B1": ((6.9, -3.1), ["B0", "B2"]), "B2": ((6.5, -5.3), ["B1"]),
+    "DNurse": ((-0.8, 1.85), ["C3", "N0"]), "N0": ((-0.8, 2.5), ["DNurse", "N1"]), "N1": ((-2.3, 2.6), ["N0"]),
+    "DBath": ((1.05, 1.85), ["C4", "Ba0"]), "Ba0": ((1.05, 2.4), ["DBath", "Ba1", "Ba2"]),
+    "Ba1": ((1.0, 3.05), ["Ba0"]), "Ba2": ((1.95, 3.0), ["Ba0"]),
+}
+# name: (x, z), facing yaw in degrees (0 = +Z, 90 = +X), pose, via
+ANCHORS = {
+    "CorridorWest": ((-7.5, 0.3), 95, "stand_head_down", "C0"),
+    "CorridorMid": ((2.2, 0.75), 180, "stand_head_tilt", "C5"),
+    "CorridorEast": ((7.35, 0.35), -90, "stand", "C7"),
+    "WardAisle": ((-5.2, -3.75), 90, "stand_arms_out", "W0"),
+    "WardBedSit": ((-3.72, -5.4), 90, "sit", "W1"),
+    "WardWindow": ((-2.2, -6.2), 180, "stand_head_down", "W2"),
+    "RoomASink": ((0.98, -3.75), -90, "stand_head_down", "A0"),
+    "RoomACorner": ((1.4, -6.15), 10, "stand", "A1"),
+    "RoomBWindow": ((6.1, -6.1), 180, "stand_head_tilt", "B2"),
+    "RoomBCorner": ((7.55, -3.3), 90, "stand_head_down", "B1"),
+    "NurseCounter": ((-2.6, 1.8), 180, "stand", "N1"),
+    "NurseBack": ((-1.5, 4.15), 0, "stand_head_down", "N1"),
+    "BathMirror": ((0.85, 3.05), -90, "stand", "Ba1"),
+    "BathCubicle": ((1.95, 3.55), 180, "stand_reach", "Ba2"),
+}
+node("MannequinNav", "Node3D", script=NAV)
+for n, ((x, z), links) in WAYPOINTS.items():
+    node(n, "Marker3D", "MannequinNav", props={
+        "transform": T((x, 0, z)), "metadata/links": "PackedStringArray(%s)" % ", ".join('"%s"' % l for l in links)})
+for n, ((x, z), yaw, pose, via) in ANCHORS.items():
+    node(n, "Marker3D", "MannequinNav", props={
+        "transform": T((x, 0, z), rot_y(yaw)), "metadata/pose": '"%s"' % pose, "metadata/via": '"%s"' % via})
+
+node("Storm", "Node3D", script=STORM, props={
+    "lightning_light_path": 'NodePath("../Lights/Lightning")', "sky_flash_path": 'NodePath("../Lights/SkyFlash")',
+    "thunder_emitter_path": 'NodePath("Thunder")'})
+node("Thunder", "Node3D", "Storm", script=EMIT, props={
+    "transform": T((0, 6, -28)), "volume_db": "0.0", "steam_config": THUNDER_SRC, "native_unit_size": "12.0",
+    "native_volume_offset_db": "-12.4"})
+
+out = ['[gd_scene load_steps=%d format=3]' % (len(ext) + len(subs) + 1), ""]
+for i, (t, p) in enumerate(ext):
+    out.append('[ext_resource type="%s" path="%s" id="%d"]' % (t, p, i + 1))
+out.append("")
+out += subs
+out += nodes
+open(OUT, "w").write("\n".join(out))
+print("wrote", OUT, len(nodes), "nodes")

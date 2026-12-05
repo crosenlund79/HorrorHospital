@@ -1,0 +1,620 @@
+class_name Mannequin
+extends Node3D
+## Entity 001: a jointed 1950s shop mannequin that only moves when nobody looks at it.
+##
+## Each physics tick it asks Visibility whether the player sees any part of it directly
+## (camera view widened for peripheral vision, walls/doors/furniture block the view) or
+## only via a mirror. Directly observed it is frozen, apart from finishing the last small
+## fraction of a movement at the instant it comes into view (MannequinBrain decides).
+## Unobserved or only reflected, it carries on: resting at a place, rocking stiffly from
+## leg to leg along MannequinNav's routes, pivoting on its heels, sitting down rigidly.
+## The reflection in a PlanarMirror is the same node rendered by the mirror camera, so
+## whatever it does in a mirror is real. Sounds play from its actual joints and feet.
+
+signal anchor_reached(anchor_name: String)
+signal caught(settled: bool)
+
+enum State { RESTING, TRAVELLING }
+
+@export var nav_path: NodePath
+@export var start_anchor := ""
+@export var step_length := 0.5
+## Seconds of rest before the first relocation.
+@export var first_dwell := Vector2(25.0, 45.0)
+@export var player_path: NodePath
+@export var debug_log := false
+
+@onready var model: Node3D = $Model
+@onready var body: CollisionObject3D = $Body
+@onready var steps_emitter: SpatialEmitter = $Sounds/Steps
+@onready var creak_emitter: SpatialEmitter = $Sounds/Creak
+@onready var friction_emitter: SpatialEmitter = $Sounds/Friction
+@onready var settle_emitter: SpatialEmitter = $Sounds/Settle
+
+var brain := MannequinBrain.new()
+var rig := MannequinRig.new()
+var nav: MannequinNav
+var state: int = State.RESTING
+var pose: Dictionary = {}
+var yaw := 0.0
+var current: MannequinMotion
+var queue: Array[MannequinMotion] = []
+var seen_direct := false
+var seen_mirror := false
+var settling := false
+var anchor: Dictionary = {}
+var dwell := 0.0
+
+var _settle_speed := 1.0
+var _target: Dictionary = {}
+var _path := PackedVector3Array()
+var _path_i := 0
+var _split := 0.0               # >0: left foot ahead of the hip by split/2, right behind
+var _seated := false
+var _walk_base: Dictionary = {}
+var _player: Node3D
+var _prev_forward := Vector3.ZERO
+var _turn_margin := 0.0
+var _exclude: Array[RID] = []
+var _primed := false
+
+
+func _ready() -> void:
+	if not rig.bind(model):
+		set_physics_process(false)
+		return
+	nav = get_node_or_null(nav_path) as MannequinNav
+	_player = get_node_or_null(player_path) as Node3D
+	_walk_base = MannequinPoses.get_pose("stand")
+	steps_emitter.set_sounds(_names("mannequin_step", 6))
+	creak_emitter.set_sounds(_names("mannequin_creak", 6))
+	friction_emitter.set_sounds(_names("mannequin_friction", 4))
+	settle_emitter.set_sounds(_names("mannequin_settle", 3))
+	_exclude = [body.get_rid()]
+	if _player is CollisionObject3D:
+		_exclude.append((_player as CollisionObject3D).get_rid())
+	pose = MannequinPoses.get_pose("stand")
+	if nav != null:
+		if nav.anchors.is_empty():
+			nav.rebuild()
+		var i := nav.anchor_index(start_anchor)
+		if i < 0 and not nav.anchors.is_empty():
+			i = brain.rng.randi_range(0, nav.anchors.size() - 1)
+		if i >= 0:
+			_place_at_anchor(nav.anchors[i])
+	dwell = brain.rng.randf_range(first_dwell.x, first_dwell.y)
+	_apply()
+
+
+static func _names(prefix: String, n: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in range(1, n + 1):
+		out.append("%s_%d" % [prefix, i])
+	return out
+
+
+func _place_at_anchor(a: Dictionary) -> void:
+	anchor = a
+	global_position = a["position"]
+	yaw = a["yaw"]
+	pose = MannequinPoses.varied(MannequinPoses.get_pose(a["pose"]), brain.rng, 6.0)
+	_seated = a["pose"] == "sit"
+	_split = 0.0
+	brain.remember(a["name"])
+
+
+# --------------------------------------------------------------------------- per tick
+
+func _physics_process(delta: float) -> void:
+	brain.elapsed += delta
+	var was_seen := seen_direct
+	_update_observation(delta)
+	if seen_direct:
+		if not was_seen:
+			_on_enter_view()
+		if settling and current != null:
+			if current.advance(delta, _settle_speed):
+				_finish_current()
+				settling = false
+		_apply()
+		return
+	settling = false
+	if current == null:
+		_next_motion(delta)
+	elif current.parked and state == State.RESTING:
+		_rest(delta)
+	if current != null and not current.parked:
+		if current.advance(delta):
+			_finish_current()
+	_apply()
+
+
+func _apply() -> void:
+	var p := pose
+	var pos := global_position
+	var y := yaw
+	if current != null:
+		p = current.pose_now()
+		pos = current.pos_now()
+		y = current.yaw_now()
+	rig.apply(p)
+	global_transform = Transform3D(Basis(Vector3.UP, y), pos)
+
+
+func _finish_current() -> void:
+	var m := current
+	current = null
+	pose = m.to_pose
+	global_position = m.to_pos
+	yaw = m.to_yaw
+	if m.parked:
+		_primed = false
+	_cue(m.end_cue)
+
+
+func _start(m: MannequinMotion) -> void:
+	current = m
+	_cue(m.start_cue)
+
+
+# --------------------------------------------------------------------------- observation
+
+func _update_observation(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		seen_direct = false
+		seen_mirror = false
+		return
+	var fwd := -cam.global_basis.z
+	if _prev_forward != Vector3.ZERO and delta > 0.0:
+		var rate := _prev_forward.angle_to(fwd) / delta
+		var want := minf(rate * Visibility.TURN_LOOKAHEAD_S, deg_to_rad(Visibility.MAX_TURN_MARGIN_DEG))
+		_turn_margin = maxf(want, _turn_margin - delta * deg_to_rad(60.0))
+	_prev_forward = fwd
+	var size := get_viewport().get_visible_rect().size
+	var half := Visibility.half_fov(cam, size.x / maxf(size.y, 1.0))
+	var margin := deg_to_rad(Visibility.PERIPHERAL_MARGIN_DEG) + _turn_margin
+	var space := get_world_3d().direct_space_state
+	var pts := rig.sample_points()
+	seen_direct = Visibility.any_directly_seen(space, cam.global_transform, half, margin, pts, _exclude)
+	seen_mirror = false
+	if not seen_direct:
+		for mirror in get_tree().get_nodes_in_group(&"mirrors"):
+			if mirror.has_method("get_plane") and Visibility.any_seen_in_mirror(space, cam.global_transform,
+					half, margin, pts, mirror.get_plane(), _exclude):
+				seen_mirror = true
+				break
+
+
+func _on_enter_view() -> void:
+	if current == null:
+		caught.emit(false)
+		return
+	var extent := current.remaining_extent()
+	if brain.should_settle(current.remaining(), extent, current.parked):
+		var d := brain.settle_duration(current.remaining(), current.duration)
+		_settle_speed = current.remaining() * current.duration / d
+		settling = true
+		if current.end_cue == "" and brain.rng.randf() < 0.55:
+			current.end_cue = "creak" if extent.x > 6.0 else "friction"
+		_log("caught: settles over %.2f s (%s)" % [d, current.tag])
+		caught.emit(true)
+	else:
+		_log("caught: frozen (%s)" % current.tag)
+		caught.emit(false)
+
+
+## True if a standing figure at `p` would be directly visible to the player now.
+func _anchor_visible(p: Vector3) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var size := get_viewport().get_visible_rect().size
+	var half := Visibility.half_fov(cam, size.x / maxf(size.y, 1.0))
+	var pts := PackedVector3Array([p + Vector3(0, 0.3, 0), p + Vector3(0, 1.0, 0), p + Vector3(0, 1.6, 0)])
+	return Visibility.any_directly_seen(get_world_3d().direct_space_state, cam.global_transform, half,
+			deg_to_rad(Visibility.PERIPHERAL_MARGIN_DEG + 6.0), pts, _exclude)
+
+
+# --------------------------------------------------------------------------- behaviour
+
+func _next_motion(delta: float) -> void:
+	if not queue.is_empty():
+		_start(queue.pop_front())
+		return
+	match state:
+		State.RESTING:
+			_rest(delta)
+		State.TRAVELLING:
+			_travel()
+
+
+func _rest(delta: float) -> void:
+	dwell -= delta * (3.0 if seen_mirror else 1.0)
+	if dwell <= 0.0 and nav != null and _begin_relocation():
+		return
+	if current != null:
+		# parked, waiting to be caught; seen in a mirror it simply finishes
+		if seen_mirror:
+			current.parked = false
+		return
+	if seen_mirror:
+		if brain.rng.randf() < brain.mirror_perform_rate() * delta:
+			_mirror_performance()
+	elif not _primed and brain.rng.randf() < brain.prime_rate() * delta:
+		_prime()
+
+
+func _begin_relocation() -> bool:
+	var cands: Array = []
+	for a in nav.anchors:
+		var c: Dictionary = a.duplicate()
+		c["visible"] = _anchor_visible(a["position"])
+		cands.append(c)
+	var player_pos := _player_position()
+	var i := brain.choose_anchor(cands, anchor.get("name", ""), player_pos)
+	if i < 0:
+		dwell = 3.0
+		return false
+	var target: Dictionary = nav.anchors[i]
+	var start_wp: String = anchor.get("via", "") if not anchor.is_empty() else nav.nearest_waypoint(global_position)
+	if start_wp == "":
+		start_wp = nav.nearest_waypoint(global_position)
+	var pts := nav.path_to_anchor(start_wp, target, player_pos, 1.4)
+	if pts.is_empty():
+		dwell = 4.0
+		return false
+	if current != null and current.parked:
+		# unobserved: the held movement simply completes on the way
+		current.parked = false
+		_primed = false
+		queue.push_front(current)
+		current = null
+	_target = target
+	_path = pts
+	_path_i = 0
+	state = State.TRAVELLING
+	_log("relocating to %s" % target["name"])
+	_queue_departure()
+	return true
+
+
+func _queue_departure() -> void:
+	var base := _walk_base
+	var p0 := _queued_end_pose()
+	var y0 := _queued_end_yaw()
+	if _seated:
+		var a_pos: Vector3 = anchor.get("approach", global_position)
+		var half := MannequinPoses.blend(p0, base, 0.55)
+		half[MannequinPoses.DROP] = 0.12
+		var here := _queued_end_pos()
+		_push(p0, half, here, here.lerp(a_pos, 0.4), y0, y0, 0.7, MannequinMotion.Ease.SNAP, "creak")
+		_push(half, base, here.lerp(a_pos, 0.4), a_pos, y0, y0, 0.6, MannequinMotion.Ease.SMOOTH, "settle")
+		_seated = false
+	else:
+		var here2 := _queued_end_pos()
+		_push(p0, base, here2, here2, y0, y0, brain.rng.randf_range(0.5, 0.9),
+				MannequinMotion.Ease.SNAP, "creak" if brain.rng.randf() < 0.5 else "")
+	anchor = {}
+
+
+func _travel() -> void:
+	var here := _queued_end_pos()
+	while _path_i < _path.size() and _flat(here).distance_to(_flat(_path[_path_i])) < 0.12:
+		_path_i += 1
+	if _path_i >= _path.size():
+		_arrive()
+		return
+	var goal := _path[_path_i]
+	var to_goal := _flat(goal) - _flat(here)
+	var heading := atan2(to_goal.x, to_goal.y)
+	var turn := angle_difference(yaw, heading)
+	var last := _path_i == _path.size() - 1
+	var dist := to_goal.length()
+	if absf(turn) > deg_to_rad(28.0):
+		if absf(_split) > 0.01:
+			_queue_step(0.0, minf(absf(_split) * 0.5, dist), yaw)  # close the feet first
+		else:
+			_queue_pivot(yaw + clampf(turn, -deg_to_rad(42.0), deg_to_rad(42.0)))
+		return
+	var stride := step_length * brain.rng.randf_range(0.85, 1.05)
+	var next_split := stride
+	var advance := (absf(_split) + next_split) * 0.5
+	if advance >= dist - 0.05:
+		if last:
+			# close the stance exactly on the spot
+			next_split = maxf(0.0, 2.0 * dist - absf(_split))
+			if next_split > stride:
+				next_split = stride
+			advance = (absf(_split) + next_split) * 0.5
+			if dist <= absf(_split) * 0.5 + 0.06:
+				next_split = 0.0
+				advance = minf(dist, absf(_split) * 0.5)
+		else:
+			advance = dist
+			next_split = clampf(2.0 * advance - absf(_split), 0.1, stride)
+	if not _step_clear(here, here + Vector3(sin(heading), 0, cos(heading)) * advance):
+		_abort_travel()
+		return
+	_queue_step(next_split, advance, heading)
+
+
+func _queue_step(next_split: float, advance: float, heading: float) -> void:
+	var p0 := _queued_end_pose()
+	var pos0 := _queued_end_pos()
+	var y0 := _queued_end_yaw()
+	var left_swings := _split < 0.0 or (_split == 0.0 and brain.rng.randf() < 0.5)
+	var signed_next := next_split if left_swings else -next_split
+	# rock onto the stance leg (rigidly, the whole figure tilts), swing, plant
+	var rock := brain.rng.randf_range(4.0, 7.0) * (-1.0 if left_swings else 1.0)
+	var lift := 0.018
+	var a := _gait_pose(_split, rock, lift)
+	var b := _gait_pose(signed_next, rock * 0.4, lift * 0.5)
+	var c := _gait_pose(signed_next, 0.0, 0.0)
+	var pos1 := pos0 + Vector3(sin(heading), 0, cos(heading)) * advance
+	_push(p0, a, pos0, pos0, y0, y0, brain.rng.randf_range(0.12, 0.2), MannequinMotion.Ease.SNAP,
+			"creak" if brain.rng.randf() < 0.12 else "", "rock")
+	var swing_t := lerpf(0.22, 0.4, clampf(advance / step_length, 0.0, 1.0)) * brain.rng.randf_range(0.9, 1.15)
+	_push(a, b, pos0, pos1, y0, heading if absf(angle_difference(y0, heading)) < 0.5 else y0, swing_t,
+			MannequinMotion.Ease.SMOOTH, "friction" if brain.rng.randf() < 0.18 else "", "swing")
+	_push(b, c, pos1, pos1, queue.back().to_yaw, queue.back().to_yaw, brain.rng.randf_range(0.08, 0.12),
+			MannequinMotion.Ease.SNAP, "step" if brain.rng.randf() < 0.62 else "", "plant")
+	if brain.rng.randf() < 0.25:
+		_pause(brain.rng.randf_range(0.1, 0.6))
+	_split = signed_next
+
+
+func _queue_pivot(to_yaw: float) -> void:
+	var p0 := _queued_end_pose()
+	var pos := _queued_end_pos()
+	var y0 := _queued_end_yaw()
+	var r := brain.rng.randf_range(2.0, 4.0) * (1.0 if brain.rng.randf() < 0.5 else -1.0)
+	var a := _gait_pose(0.0, r, 0.01)
+	var mid := lerp_angle(y0, to_yaw, 0.85)
+	_push(p0, a, pos, pos, y0, y0, 0.14, MannequinMotion.Ease.SNAP, "", "pivot-rock")
+	_push(a, a, pos, pos, y0, mid, brain.rng.randf_range(0.28, 0.42), MannequinMotion.Ease.SNAP,
+			"friction" if brain.rng.randf() < 0.4 else "", "pivot")
+	_push(a, _gait_pose(0.0, 0.0, 0.0), pos, pos, mid, to_yaw, 0.12, MannequinMotion.Ease.SNAP,
+			"step" if brain.rng.randf() < 0.3 else "", "pivot-settle")
+	if brain.rng.randf() < 0.5:
+		_pause(brain.rng.randf_range(0.15, 0.8))
+
+
+func _arrive() -> void:
+	var a := _target
+	var here := _queued_end_pos()
+	var y0 := _queued_end_yaw()
+	if absf(_split) > 0.01:
+		_queue_step(0.0, absf(_split) * 0.25, y0)
+		return
+	var turn := angle_difference(y0, a["yaw"])
+	if absf(turn) > deg_to_rad(8.0):
+		_queue_pivot(y0 + clampf(turn, -deg_to_rad(42.0), deg_to_rad(42.0)))
+		return
+	var target_pose := MannequinPoses.varied(MannequinPoses.get_pose(a["pose"]), brain.rng, 6.0)
+	var p0 := _queued_end_pose()
+	if a["pose"] == "sit":
+		var mid := MannequinPoses.blend(p0, target_pose, 0.5)
+		mid[MannequinPoses.DROP] = 0.1
+		_push(p0, mid, here, here.lerp(a["position"], 0.6), y0, a["yaw"], 0.65, MannequinMotion.Ease.SNAP, "creak", "sit")
+		_push(mid, target_pose, here.lerp(a["position"], 0.6), a["position"], a["yaw"], a["yaw"], 0.4,
+				MannequinMotion.Ease.SNAP, "settle", "sit")
+		_seated = true
+	else:
+		_push(p0, target_pose, here, here, y0, a["yaw"], brain.rng.randf_range(0.8, 1.5), MannequinMotion.Ease.SNAP,
+				"creak" if brain.rng.randf() < 0.5 else "", "compose")
+	anchor = a
+	brain.remember(a["name"])
+	state = State.RESTING
+	dwell = brain.dwell_time()
+	_log("arrived at %s" % a["name"])
+	anchor_reached.emit(a["name"])
+
+
+func _abort_travel() -> void:
+	# The player is in the way: stop where it stands and choose again later.
+	_log("travel aborted: player in the way")
+	state = State.RESTING
+	anchor = {"name": "", "via": nav.nearest_waypoint(_queued_end_pos()), "position": _queued_end_pos(),
+			"yaw": _queued_end_yaw(), "pose": "stand", "approach": _queued_end_pos()}
+	dwell = brain.rng.randf_range(4.0, 12.0)
+
+
+func _step_clear(_from: Vector3, to: Vector3) -> bool:
+	var p := _player_position()
+	if p == Vector3.INF:
+		return true
+	return _flat(to).distance_to(_flat(p)) > 0.85
+
+
+## A movement that will be finished only when the player looks: started unobserved and
+## held part-way.
+func _prime() -> void:
+	var base := pose
+	var from := base.duplicate()
+	var to := base.duplicate()
+	var r := brain.rng
+	var kind := r.randi_range(0, 4)
+	var tag := ""
+	match kind:
+		0:  # head finishing its rotation
+			var turn := r.randf_range(18.0, 34.0) * (1.0 if r.randf() < 0.5 else -1.0)
+			to = MannequinPoses.add(base, {"Head": Vector3(r.randf_range(-6, 6), turn, r.randf_range(-5, 5))})
+			tag = "head"
+		1:  # an arm dropping
+			var side := "_L" if r.randf() < 0.5 else "_R"
+			from = MannequinPoses.add(base, {"UpperArm" + side: Vector3(-r.randf_range(14, 26), 0, 0),
+					"Forearm" + side: Vector3(-r.randf_range(6, 16), 0, 0)})
+			tag = "arm"
+		2:  # a foot settling
+			if _seated:
+				return
+			var side2 := "_L" if r.randf() < 0.5 else "_R"
+			from = MannequinPoses.add(base, {"Thigh" + side2: Vector3(-r.randf_range(6, 11), 0, 0),
+					"Foot" + side2: Vector3(-r.randf_range(4, 8), 0, 0), MannequinPoses.DROP: -0.012})
+			tag = "foot"
+		3:  # the body settling into position
+			from = MannequinPoses.add(base, {"Torso": Vector3(r.randf_range(-3, 3), r.randf_range(-6, 6), r.randf_range(2, 4)),
+					"Pelvis": Vector3(0, 0, r.randf_range(-3, 3))})
+			tag = "body"
+		_:  # head tilting back upright
+			from = MannequinPoses.add(base, {"Head": Vector3(r.randf_range(8, 14), 0, r.randf_range(-16, 16))})
+			tag = "tilt"
+	var f := r.randf_range(0.6, 0.82)
+	var held := MannequinPoses.blend(from, to, f)
+	var pos := global_position
+	_push(base, held, pos, pos, yaw, yaw, r.randf_range(0.5, 0.9), MannequinMotion.Ease.SMOOTH, "", "prime-" + tag)
+	var m := MannequinMotion.make(from, to, pos, pos, yaw, yaw, r.randf_range(0.6, 1.0), MannequinMotion.Ease.SNAP)
+	m.progress = f
+	m.parked = true
+	m.tag = "primed-" + tag
+	m.end_cue = "creak" if r.randf() < 0.4 else ""
+	queue.append(m)
+	_primed = true
+
+
+## A small, real movement while the player only sees the reflection.
+func _mirror_performance() -> void:
+	var r := brain.rng
+	var base := pose
+	var pos := global_position
+	var kind := r.randi_range(0, 3)
+	if _seated and kind == 2:
+		kind = 0
+	match kind:
+		0:  # the head turns towards the player's position
+			var cam := get_viewport().get_camera_3d()
+			var want := 0.0
+			if cam != null:
+				var to_cam := cam.global_position - global_position
+				want = rad_to_deg(angle_difference(yaw, atan2(to_cam.x, to_cam.z)))
+			var head_y := clampf(want, -70.0, 70.0)
+			var target := base.duplicate()
+			target["Head"] = Vector3(r.randf_range(-4, 6), head_y * 0.75, r.randf_range(-8, 8))
+			target["Neck"] = Vector3(0, head_y * 0.25, 0)
+			_push(base, target, pos, pos, yaw, yaw, r.randf_range(0.5, 1.0), MannequinMotion.Ease.SNAP,
+					"creak" if r.randf() < 0.6 else "", "mirror-head")
+		1:  # an arm lifts stiffly and drops again
+			var side := "_L" if r.randf() < 0.5 else "_R"
+			var lifted := MannequinPoses.add(base, {"UpperArm" + side: Vector3(-r.randf_range(25, 50), 0, 0),
+					"Forearm" + side: Vector3(-r.randf_range(10, 30), 0, 0)})
+			_push(base, lifted, pos, pos, yaw, yaw, r.randf_range(0.5, 0.8), MannequinMotion.Ease.SNAP, "creak", "mirror-arm")
+			_pause(r.randf_range(0.3, 1.2))
+			_push(lifted, base, pos, pos, yaw, yaw, r.randf_range(0.35, 0.6), MannequinMotion.Ease.SNAP,
+					"friction" if r.randf() < 0.5 else "", "mirror-arm")
+		2:  # a quarter turn on its heels towards the player
+			var cam2 := get_viewport().get_camera_3d()
+			if cam2 == null:
+				return
+			var to_cam2 := cam2.global_position - global_position
+			var face := atan2(to_cam2.x, to_cam2.z)
+			var turn := clampf(angle_difference(yaw, face), -deg_to_rad(35.0), deg_to_rad(35.0))
+			var standing := MannequinPoses.add(base, {})
+			_push(base, _gait_pose(0.0, 0.0, 0.0), pos, pos, yaw, yaw, 0.35, MannequinMotion.Ease.SNAP, "", "mirror-turn")
+			_queue_pivot(yaw + turn)
+			_push(_gait_pose(0.0, 0.0, 0.0), standing, pos, pos, yaw + turn, yaw + turn, 0.5,
+					MannequinMotion.Ease.SNAP, "", "mirror-turn")
+			anchor = anchor.duplicate()
+			anchor["yaw"] = yaw + turn
+		_:  # the torso shifts and the head drops
+			var target2 := MannequinPoses.add(base, {"Torso": Vector3(r.randf_range(2, 6), r.randf_range(-8, 8), 0),
+					"Head": Vector3(r.randf_range(6, 16), 0, r.randf_range(-10, 10))})
+			_push(base, target2, pos, pos, yaw, yaw, r.randf_range(0.6, 1.1), MannequinMotion.Ease.SMOOTH,
+					"friction" if r.randf() < 0.5 else "", "mirror-lean")
+
+
+# --------------------------------------------------------------------------- helpers
+
+func _gait_pose(split: float, rock: float, lift: float) -> Dictionary:
+	var p := _walk_base.duplicate()
+	var a_l := MannequinPoses.leg_angle_for_offset(split * 0.5)
+	var a_r := MannequinPoses.leg_angle_for_offset(-split * 0.5)
+	p["Pelvis"] = Vector3(0, 0, -rock)
+	p["Thigh_L"] = Vector3(a_l, 0, rock)
+	p["Thigh_R"] = Vector3(a_r, 0, rock)
+	p["Foot_L"] = Vector3(-a_l * 0.6, 0, 0)
+	p["Foot_R"] = Vector3(-a_r * 0.6, 0, 0)
+	var half_angle := asin(clampf(absf(split) * 0.5 / MannequinPoses.LEG_LENGTH, 0.0, 0.9))
+	p[MannequinPoses.DROP] = MannequinPoses.LEG_LENGTH * (1.0 - cos(half_angle)) - lift
+	return p
+
+
+func _push(p_from: Dictionary, p_to: Dictionary, pos_a: Vector3, pos_b: Vector3, yaw_a: float, yaw_b: float,
+		dur: float, ease_kind: int, end_cue := "", tag := "") -> void:
+	var m := MannequinMotion.make(p_from, p_to, pos_a, pos_b, yaw_a, yaw_b, dur, ease_kind)
+	m.end_cue = end_cue
+	m.tag = tag
+	queue.append(m)
+
+
+func _pause(seconds: float) -> void:
+	var p := _queued_end_pose()
+	var pos := _queued_end_pos()
+	var y := _queued_end_yaw()
+	_push(p, p, pos, pos, y, y, seconds, MannequinMotion.Ease.LINEAR, "", "pause")
+
+
+func _queued_end_pose() -> Dictionary:
+	if not queue.is_empty():
+		return queue.back().to_pose
+	if current != null:
+		return current.to_pose
+	return pose
+
+
+func _queued_end_pos() -> Vector3:
+	if not queue.is_empty():
+		return queue.back().to_pos
+	if current != null:
+		return current.to_pos
+	return global_position
+
+
+func _queued_end_yaw() -> float:
+	if not queue.is_empty():
+		return queue.back().to_yaw
+	if current != null:
+		return current.to_yaw
+	return yaw
+
+
+func _player_position() -> Vector3:
+	if _player != null:
+		return _player.global_position
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return cam.global_position if cam != null else Vector3.INF
+
+
+func _cue(cue: String) -> void:
+	if cue == "":
+		return
+	var emitter: SpatialEmitter
+	var at := global_position
+	match cue:
+		"step":
+			emitter = steps_emitter
+			var foot := "Foot_L" if _split > 0.0 else "Foot_R"
+			at = (rig.joints[foot] as Node3D).global_position
+			at.y = global_position.y + 0.02
+		"creak":
+			emitter = creak_emitter
+			at = (rig.joints["Pelvis" if brain.rng.randf() < 0.5 else "Torso"] as Node3D).global_position
+		"friction":
+			emitter = friction_emitter
+			at = (rig.joints["Pelvis"] as Node3D).global_position + Vector3(0, -0.3, 0)
+		"settle":
+			emitter = settle_emitter
+			at = (rig.joints["Pelvis"] as Node3D).global_position
+		_:
+			return
+	emitter.global_position = at
+	emitter.play()
+
+
+func _log(msg: String) -> void:
+	if debug_log:
+		print("[Mannequin %.1f] %s" % [brain.elapsed, msg])
+
+
+static func _flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
