@@ -1,0 +1,38 @@
+{
+  "phenotype": {
+    "gender": 0.0,
+    "age": 0.62,
+    "muscle": 0.5,
+    "weight": 0.48,
+    "proportions": 0.6,
+    "height": 0.53,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.0,
+      "caucasian": 1.0,
+      "african": 0.0
+    }
+  },
+  "rig": "game_engine",
+  "eyes": "eyes/high-poly/high-poly.mhclo",
+  "eyebrows": "eyebrows/eyebrow010/eyebrow010.mhclo",
+  "eyelashes": "eyelashes/eyelashes02/eyelashes02.mhclo",
+  "tongue": "",
+  "teeth": "",
+  "hair": "hair/ponytail01/ponytail01.mhclo",
+  "proxy": "",
+  "targets": [],
+  "clothes": [
+    "clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+    "clothes/toigo_wool_pants/toigo_wool_pants.mhclo",
+    "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo"
+  ],
+  "skin_mhmat": "skins/middleage_caucasian_female/middleage_caucasian_female.mhmat",
+  "skin_material_type": "GAMEENGINE",
+  "eyes_material_type": "MAKESKIN",
+  "skin_material_settings": {},
+  "eyes_material_settings": {},
+  "expressions": [],
+  "name": "PlayerBody"
+}

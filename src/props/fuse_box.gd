@@ -22,6 +22,33 @@ func _ready() -> void:
 		_on_power.call_deferred(grid.powered, false)
 
 
+## The lever's grip, thrown up or down with it (see [HandReach]).
+func get_grip(_by: Node, _hit: Vector3) -> Dictionary:
+	var point := global_transform * Vector3(0, 0.12, 0.12)
+	if lever:
+		var aabb := AABB()
+		var first := true
+		for mi in lever.find_children("*", "MeshInstance3D", true, false):
+			var box: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			aabb = box if first else aabb.merge(box)
+			first = false
+		if not first:
+			# the end of the lever furthest from its pivot
+			var pivot := lever.global_position
+			var best := aabb.get_center()
+			var best_d := -1.0
+			for i in 8:
+				var corner := aabb.get_endpoint(i)
+				if corner.distance_to(pivot) > best_d:
+					best_d = corner.distance_to(pivot)
+					best = corner
+			point = aabb.get_center().lerp(best, 0.75)
+	var grid := PowerGrid.of(get_tree())
+	var down := grid != null and grid.powered
+	return {"point": point, "normal": global_basis.z, "kind": "lever",
+		"motion": Vector3(0, -0.12 if down else 0.12, 0)}
+
+
 func interact(_by: Node) -> void:
 	var grid := PowerGrid.of(get_tree())
 	if grid:

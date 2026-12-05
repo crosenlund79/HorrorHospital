@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="2"]
 [ext_resource type="Resource" path="res://assets/audio/steam_footstep_source.tres" id="3"]
 [ext_resource type="Script" path="res://src/interaction/interactor.gd" id="4"]
+[ext_resource type="Script" path="res://src/player/player_body.gd" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="1"]
 radius = 0.24
@@ -18,7 +19,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
 shape = SubResource("1")
 
 [node name="Head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
 
 [node name="Mount" type="Node3D" parent="Head"]
 
@@ -45,3 +46,6 @@ native_volume_offset_db = -9.4
 [node name="Interactor" type="Node3D" parent="."]
 script = ExtResource("4")
 camera_path = NodePath("../Head/Mount/Camera3D")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("5")

@@ -11,6 +11,7 @@ signal interacted(target: Node)
 @export var camera_path: NodePath
 var enabled := true
 var _camera: Camera3D
+var _last_hit := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -22,12 +23,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_interact()
 
 
-## Interacts with what the player is looking at; returns the target or null.
+## Interacts with what the player is looking at; returns the target or null. With a
+## [PlayerBody], a hand reaches for it first and the interaction happens on contact.
 func try_interact() -> Node:
 	var target := find_target()
-	if target != null:
-		target.call("interact", owner if owner else get_parent())
-		interacted.emit(target)
+	if target == null:
+		return null
+	var by: Node = owner if owner else get_parent()
+	var body := by.get_node_or_null("Body") as PlayerBody if by else null
+	if body and body.hands:
+		if body.hands.busy:
+			return null
+		if body.hands.reach(target, _last_hit, func():
+				if is_instance_valid(target):
+					target.call("interact", by)
+					interacted.emit(target)):
+			return target
+	target.call("interact", by)
+	interacted.emit(target)
 	return target
 
 
@@ -45,6 +58,7 @@ func find_target() -> Node:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		return null
+	_last_hit = hit["position"]
 	return interactive_of(hit["collider"])
 
 

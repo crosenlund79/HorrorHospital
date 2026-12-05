@@ -424,10 +424,12 @@ node("Doll", "Node3D", "Interactables", script=PROP, props={
 node("Crib", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.72, 0, -3.92), rot_y(0)), "model": E("PackedScene", "res://assets/models/crib.glb"),
     "sound": '"crib_interact"', "zone_size": "Vector3(1.3, 1.1, 0.75)", "zone_centre": "Vector3(0, 0.55, 0)",
+    "grip_kind": '"press"', "lift": "false",
     "solid_size": "Vector3(1.26, 1.08, 0.72)", "solid_centre": "Vector3(0, 0.54, 0)"})
 node("Cane", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.3, 0, 1.75), mat3_mul(rot_z(-12.5), rot_y(90))), "model": E("PackedScene", "res://assets/models/cane.glb"),
-    "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)"})
+    "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)",
+    "grip_point": "Vector3(0.03, 0.86, 0)"})
 
 # the burn ward: sign above room B's door (corridor side) and the covered figure inside
 sign_mesh = S("QuadMesh", "size = Vector2(0.72, 0.18)")

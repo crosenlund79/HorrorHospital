@@ -126,7 +126,7 @@ func play_at(sound: String, where: Variant, opts := {}) -> SpatialEmitter:
 	if delay > 0.0:
 		get_tree().create_timer(delay).timeout.connect(play_at.bind(sound, where, _without(opts, "delay")))
 		return null
-	var e := _take_pooled()
+	var e := _take_pooled(opts.get("steam", "interior"))
 	_configure(e, sound, opts)
 	_place(e, where)
 	e.play()
@@ -310,6 +310,14 @@ func encounter_state(active: bool) -> void:
 		amb.duck(-6.0 if on else 0.0, 3.0 if on else 15.0)
 
 
+func is_encounter_active() -> bool:
+	return _active_encounters > 0
+
+
+func active_encounter_count() -> int:
+	return _active_encounters
+
+
 # ---------------------------------------------------------------- perception
 
 ## Muffles and smears the world (not the music): 0 = clear, 1 = strongly muffled.
@@ -344,12 +352,12 @@ func _make_emitter(n: String, looping: bool, steam: String) -> SpatialEmitter:
 	return e
 
 
-func _take_pooled() -> SpatialEmitter:
+func _take_pooled(steam := "interior") -> SpatialEmitter:
 	_pool = _pool.filter(func(e): return is_instance_valid(e) and not e.is_queued_for_deletion())
 	if _pool.size() >= POOL_SIZE:
 		var oldest: SpatialEmitter = _pool.pop_front()
 		oldest.queue_free()
-	var e := _make_emitter("OneShot%d" % _next, false, "interior")
+	var e := _make_emitter("OneShot%d" % _next, false, steam)
 	_next += 1
 	_pool.append(e)
 	_free_when_done(e)

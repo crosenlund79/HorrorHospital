@@ -28,6 +28,7 @@ func _run() -> void:
 		player.set("_yaw", deg_to_rad(float(p[3])))
 		player.get_node("Head").rotation.y = deg_to_rad(float(p[3]))
 		player.get_node("Head/Mount").rotation.x = deg_to_rad(float(p[4]))
+		player.set("_pitch", deg_to_rad(float(p[4])))
 		footage.set_enabled(p.size() < 6 or p[5] != "0")
 		var flash := p.size() > 6 and p[6] == "1"
 		await create_timer(4.0).timeout

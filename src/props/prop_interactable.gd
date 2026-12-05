@@ -18,7 +18,8 @@ var interactions := 0
 
 func _ready() -> void:
 	if model:
-		add_child(model.instantiate())
+		_model = model.instantiate() as Node3D
+		add_child(_model)
 	Interactor.make_zone(self, zone_size, zone_centre)
 	if solid_size != Vector3.ZERO:
 		var body := StaticBody3D.new()
@@ -32,6 +33,25 @@ func _ready() -> void:
 		cs.position = solid_centre
 		body.add_child(cs)
 		add_child(body)
+
+
+## Kind of hold for [HandReach]: "grab" (lifted a little), "press", "handle"...
+@export var grip_kind := "grab"
+## Where the hand takes hold, in this node's space (zero = the zone centre).
+@export var grip_point := Vector3.ZERO
+## Lift the prop a little while holding it.
+@export var lift := true
+
+var _model: Node3D
+
+
+func get_grip(_by: Node, hit: Vector3) -> Dictionary:
+	var g := {"kind": grip_kind}
+	g["point"] = global_transform * (grip_point if grip_point != Vector3.ZERO else zone_centre) if grip_kind != "press" else hit
+	if lift and _model:
+		g["carry"] = _model
+		g["carry_offset"] = Vector3(0, 0.045, 0)
+	return g
 
 
 func interact(by: Node) -> void:
