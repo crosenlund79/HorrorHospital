@@ -60,8 +60,15 @@ func test_reaching_a_door_handle_touches_it_and_opens_it() -> void:
 	await wait_seconds(0.3)
 	var touched := [false]
 	assert_true(body.hands.reach(door, grip.point, func(): touched[0] = true; door.interact(player)))
-	await wait_seconds(3.0)
+	var t := 0.0
+	while not touched[0] and t < 4.0:
+		await wait_process_frames(1)
+		t += get_process_delta_time()
+	await wait_process_frames(2)
 	assert_true(touched[0], "the hand reached the handle")
+	# the wrist sits a hand's length behind the handle (fingers around it)
+	assert_lt(body.bone_position("hand_" + body.hands.side).distance_to(grip.point), 0.15, "the hand is at the handle")
+	await wait_seconds(2.0)
 	assert_true(door.is_open(), "and the door opened on contact")
 
 

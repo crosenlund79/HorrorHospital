@@ -36,7 +36,7 @@ const POSES := {
 	"lever": {"index": [0.95, 1.05, 0.7], "middle": [1.0, 1.1, 0.75], "ring": [1.05, 1.1, 0.75],
 		"pinky": [1.1, 1.1, 0.75], "thumb": [0.3, 0.5, 0.4]},
 }
-const REACH_MAX := 0.6         # comfortable reach from the shoulder (m)
+const REACH_SLACK := 0.95     # reach to this fraction of the arm's length, then stop walking
 const REACH_TIME := 0.42
 const RETURN_TIME := 0.5
 const HOLD_TIME := 0.28
@@ -59,6 +59,7 @@ var _start_hand := Vector3.ZERO
 var _curl_axes := {}          # bone index -> local axis
 var _hand_frames := {}        # side -> [finger dir, palm dir] in skeleton rest space
 var _approach_limit := APPROACH_TIMEOUT
+var _arm := {}                # side -> shoulder-to-wrist length (m)
 
 
 ## Finger pose for a side: the grip while reaching that hand, otherwise relaxed.
@@ -153,17 +154,33 @@ func reach(target: Node, hit: Vector3, on_contact: Callable) -> bool:
 	_motion_k = 0.0
 	_start_hand = body.bone_position("hand_" + side)
 	body.player.movement_enabled = false
-	_phase = "approach" if _distance_from_shoulder() > REACH_MAX + 0.08 else "reach"
+	_phase = "approach" if _distance_from_shoulder() > arm_length(side) * REACH_SLACK else "reach"
 	_approach_limit = APPROACH_TIMEOUT + _distance_from_shoulder() / 0.9
 	body.rustle(-2.0)
 	return true
 
 
+## Shoulder-to-wrist length of the arm on side [param s] (upper arm plus forearm, at rest).
+func arm_length(s: String) -> float:
+	if not _arm.has(s):
+		var rg: Dictionary = body.rest_global
+		var a: Vector3 = rg[body.bone["upperarm_" + s]].origin
+		var b: Vector3 = rg[body.bone["lowerarm_" + s]].origin
+		var c: Vector3 = rg[body.bone["hand_" + s]].origin
+		_arm[s] = a.distance_to(b) + b.distance_to(c)
+	return _arm[s]
+
+
+## Distance from the shoulder to where the wrist must go (a hand's length short of the
+## grip point, towards the player). Crouching and leaning lower the shoulder for low things.
 func _distance_from_shoulder() -> float:
-	var s := body.shoulder(side)
-	var d := _point - s
-	# leaning and crouching extend the reach downwards
-	return Vector2(d.x, d.z).length() + maxf(absf(d.y) - 0.45, 0.0) * 0.5
+	var n: Vector3 = (grip.get("normal", Vector3.ZERO) as Vector3)
+	var wrist := _point + n * 0.07
+	var d := wrist - body.shoulder(side)
+	var h := _point.y - body.player.global_position.y
+	var drop := 0.45 * clampf((1.05 - h) / 0.8, 0.0, 1.0)
+	var vertical := maxf(-d.y - drop, 0.0) if d.y < 0.0 else d.y
+	return Vector2(Vector2(d.x, d.z).length(), vertical).length()
 
 
 func solve(delta: float) -> void:
@@ -208,7 +225,7 @@ func _advance(delta: float) -> void:
 			var dir := _point - body.player.global_position
 			dir.y = 0.0
 			body.player.auto_walk(dir.normalized() * 0.9)
-			if _distance_from_shoulder() <= REACH_MAX or _t > _approach_limit:
+			if _distance_from_shoulder() <= arm_length(side) * (REACH_SLACK - 0.03) or _t > _approach_limit:
 				body.player.auto_walk(Vector3.ZERO)
 				_phase = "reach"
 				_t = 0.0
