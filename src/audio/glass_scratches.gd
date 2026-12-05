@@ -25,7 +25,7 @@ var _last_point := Vector2.ZERO
 func _ready() -> void:
 	_rng.randomize()
 	_emitter = get_node(emitter_path)
-	_emitter.set_sounds(PackedStringArray(["scratch_1", "scratch_2", "scratch_3", "scratch_4"]))
+	_emitter.set_sounds(PackedStringArray(["scratch"]))
 	_timer = Timer.new()
 	_timer.one_shot = true
 	add_child(_timer)

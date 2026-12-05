@@ -39,41 +39,25 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"aluminium": {
+"bakelite": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/aluminium.tres"
+"use_external/path": "res://assets/materials/bakelite.tres"
 },
-"bed_board": {
+"brass": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/bed_board.tres"
+"use_external/path": "res://assets/materials/brass.tres"
 },
-"bed_frame_paint": {
+"bulb_glass": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/bed_frame_paint.tres"
+"use_external/path": "res://assets/materials/bulb_glass.tres"
 },
-"blanket_wool": {
+"burn_sign": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/blanket_wool.tres"
-},
-"cabinet_front": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/cabinet_front.tres"
-},
-"cabinet_laminate": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/cabinet_laminate.tres"
-},
-"castor_rubber": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/castor_rubber.tres"
+"use_external/path": "res://assets/materials/burn_sign.tres"
 },
 "ceiling_plaster": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/ceiling_plaster.tres"
-},
-"ceiling_tile": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/ceiling_tile.tres"
 },
 "ceramic_aged": {
 "use_external/enabled": true,
@@ -83,17 +67,37 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/chrome_tarnished.tres"
 },
-"curtain_fabric": {
+"creature_chitin": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/curtain_fabric.tres"
+"use_external/path": "res://assets/materials/creature_chitin.tres"
 },
-"door_laminate": {
+"doll_dress": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/door_laminate.tres"
+"use_external/path": "res://assets/materials/doll_dress.tres"
+},
+"doll_hair": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_hair.tres"
+},
+"doll_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_paint.tres"
+},
+"doll_porcelain": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_porcelain.tres"
 },
 "door_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/door_paint.tres"
+},
+"fire_blanket": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/fire_blanket.tres"
+},
+"flex_cloth": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/flex_cloth.tres"
 },
 "floor_mosaic": {
 "use_external/enabled": true,
@@ -103,17 +107,9 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/floor_terrazzo.tres"
 },
-"floor_vinyl": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/floor_vinyl.tres"
-},
 "floor_ward": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/floor_ward.tres"
-},
-"frame_paint": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/frame_paint.tres"
 },
 "frame_steel": {
 "use_external/enabled": true,
@@ -122,22 +118,6 @@ _subresources={
 "iron_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/iron_paint.tres"
-},
-"jug_plastic": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/jug_plastic.tres"
-},
-"linen_white": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/linen_white.tres"
-},
-"luminaire_diffuser": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/luminaire_diffuser.tres"
-},
-"luminaire_frame": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/luminaire_frame.tres"
 },
 "mannequin_face": {
 "use_external/enabled": true,
@@ -152,49 +132,21 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/mattress_ticking.tres",
 "use_external/path": "res://assets/materials/mattress_ticking.tres"
 },
-"mattress_vinyl": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/mattress_vinyl.tres"
-},
-"nightlight_lens": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/nightlight_lens.tres"
-},
 "paper_old": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/paper_old.tres"
-},
-"plastic_grey": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/plastic_grey.tres"
-},
-"plastic_white": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/plastic_white.tres"
-},
-"radiator_paint": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/radiator_paint.tres"
 },
 "sill_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/sill_paint.tres"
 },
-"sill_white": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/sill_white.tres"
-},
 "skirting_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/skirting_paint.tres"
 },
-"skirting_vinyl": {
+"slate": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/skirting_vinyl.tres"
-},
-"steel_brushed": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/steel_brushed.tres"
+"use_external/path": "res://assets/materials/slate.tres"
 },
 "wall_bath": {
 "use_external/enabled": true,
@@ -211,6 +163,10 @@ _subresources={
 "window_steel": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/window_steel.tres"
+},
+"wood_varnish": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_varnish.tres"
 }
 }
 }

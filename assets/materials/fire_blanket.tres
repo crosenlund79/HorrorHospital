@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://src/props/fabric_stained.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_blanket_weave_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_blanket_weave_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_blanket_weave_rough.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_blanket_stains.jpg" id="5"]
+
+[resource]
+resource_name = "fire_blanket"
+shader = ExtResource("1")
+shader_parameter/weave_albedo = ExtResource("2")
+shader_parameter/weave_normal = ExtResource("3")
+shader_parameter/weave_rough = ExtResource("4")
+shader_parameter/stains = ExtResource("5")
+shader_parameter/weave_scale = 2.2
+shader_parameter/blanket_size = Vector2(2.1, 1.7)

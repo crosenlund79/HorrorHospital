@@ -66,10 +66,10 @@ func _ready() -> void:
 	nav = get_node_or_null(nav_path) as MannequinNav
 	_player = get_node_or_null(player_path) as Node3D
 	_walk_base = MannequinPoses.get_pose("stand")
-	steps_emitter.set_sounds(_names("mannequin_step", 6))
-	creak_emitter.set_sounds(_names("mannequin_creak", 6))
-	friction_emitter.set_sounds(_names("mannequin_friction", 4))
-	settle_emitter.set_sounds(_names("mannequin_settle", 3))
+	steps_emitter.set_sounds(PackedStringArray(["mannequin_step"]))
+	creak_emitter.set_sounds(PackedStringArray(["mannequin_creak"]))
+	friction_emitter.set_sounds(PackedStringArray(["mannequin_friction"]))
+	settle_emitter.set_sounds(PackedStringArray(["mannequin_settle"]))
 	_exclude = [body.get_rid()]
 	if _player is CollisionObject3D:
 		_exclude.append((_player as CollisionObject3D).get_rid())
@@ -84,13 +84,6 @@ func _ready() -> void:
 			_place_at_anchor(nav.anchors[i])
 	dwell = brain.rng.randf_range(first_dwell.x, first_dwell.y)
 	_apply()
-
-
-static func _names(prefix: String, n: int) -> PackedStringArray:
-	var out := PackedStringArray()
-	for i in range(1, n + 1):
-		out.append("%s_%d" % [prefix, i])
-	return out
 
 
 func _place_at_anchor(a: Dictionary) -> void:

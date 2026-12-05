@@ -21,13 +21,17 @@ const MUTED_DB := -80.0
 
 static var current_backend: int = Backend.STEAM_AUDIO
 
-## Logical asset names. Loops use the first; one-shots pick one at random per play.
+## Logical sound names. Each name stands for all of its variations (name, name_1, name_2,
+## ... see [method AssetResolver.get_audio_set]). Loops use the first stream found;
+## one-shots pick one variation at random per play. Missing sounds play nothing.
 @export var sounds: PackedStringArray = []
 @export var looping := false
 @export var autoplay := false
 @export var volume_db := 0.0
 @export var volume_variation_db := 0.0
 @export var pitch_variation := 0.0
+## Base pitch (1 = original); pitch_variation is applied around it.
+@export var pitch_scale := 1.0
 ## Start loops at a random offset so several emitters with the same loop decorrelate.
 @export var random_loop_offset := true
 ## Steam Audio source settings. Null = no Steam processing (backend falls back to native).
@@ -37,6 +41,9 @@ static var current_backend: int = Backend.STEAM_AUDIO
 @export var native_max_distance := 0.0
 ## Level trim applied only in native mode (native mode has no occlusion/transmission loss).
 @export var native_volume_offset_db := 0.0
+@export_group("")
+## Output bus of both backends ("World": spatial world sounds, filtered by perception effects).
+@export var bus := &"World"
 
 var _steam: AudioStreamPlayer3D
 var _native: AudioStreamPlayer3D
@@ -70,6 +77,7 @@ func _ready() -> void:
 	_native.max_db = 24.0
 	_native.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 	_native.area_mask = NATIVE_AREA_MASK
+	_native.bus = _bus_name()
 	add_child(_native)
 	if steam_config != null and steam_audio_available():
 		_steam = ClassDB.instantiate(STEAM_PLAYER_CLASS)
@@ -77,6 +85,7 @@ func _ready() -> void:
 		_steam.set("player_config", steam_config)
 		_steam.max_db = 24.0
 		_steam.area_mask = 0
+		_steam.bus = _bus_name()
 		add_child(_steam)
 	_backend = current_backend
 	if autoplay:
@@ -90,6 +99,32 @@ func set_sounds(names: PackedStringArray) -> void:
 		_load_streams()
 
 
+## True when at least one stream resolved for this emitter's sounds.
+func has_sounds() -> bool:
+	return not _streams.is_empty()
+
+
+## Changes the level of this emitter, including sounds that are playing now.
+func set_volume(db: float) -> void:
+	volume_db = db
+	for player in _players():
+		if bool((player as Object).get("playing")):
+			if looping:
+				(player as Object).set("volume_db", _level_db(player))
+			elif player == _active_player():
+				(player as Object).set("volume_db", _effective_volume_db(player))
+
+
+## Fades the level to [param db] over [param seconds]; stops playback afterwards when
+## [param stop_after] is true.
+func fade_to(db: float, seconds: float, stop_after := false) -> Tween:
+	var tw := create_tween()
+	tw.tween_method(set_volume, volume_db, db, maxf(seconds, 0.01))
+	if stop_after:
+		tw.tween_callback(stop)
+	return tw
+
+
 func play(from_position := -1.0) -> void:
 	if _streams.is_empty():
 		return
@@ -98,7 +133,7 @@ func play(from_position := -1.0) -> void:
 	if start < 0.0:
 		start = _rng.randf_range(0.0, stream.get_length()) if (looping and random_loop_offset) else 0.0
 	var vary := _rng.randf_range(-volume_variation_db, volume_variation_db)
-	var pitch := 1.0 + _rng.randf_range(-pitch_variation, pitch_variation)
+	var pitch := pitch_scale * (1.0 + _rng.randf_range(-pitch_variation, pitch_variation))
 	if looping:
 		_set_loop(stream, true)
 		_loop_vary_db = vary
@@ -201,9 +236,11 @@ func _load_streams() -> void:
 	_streams.clear()
 	var resolver := AssetResolver.shared()
 	for n in sounds:
-		var s := resolver.get_audio(n)
-		if s != null:
-			_streams.append(s)
+		_streams.append_array(resolver.get_audio_set(n))
+
+
+func _bus_name() -> StringName:
+	return bus if AudioServer.get_bus_index(bus) >= 0 else &"Master"
 
 
 static func _set_loop(stream: AudioStream, enabled: bool) -> void:
@@ -213,3 +250,5 @@ static func _set_loop(stream: AudioStream, enabled: bool) -> void:
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if enabled else AudioStreamWAV.LOOP_DISABLED
 		if enabled:
 			(stream as AudioStreamWAV).loop_end = int((stream as AudioStreamWAV).get_length() * (stream as AudioStreamWAV).mix_rate)
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = enabled
