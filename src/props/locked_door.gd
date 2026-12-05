@@ -2,9 +2,14 @@ class_name LockedDoor
 extends Node3D
 ## A door that never opens (store, linen room, the stairwell exit): E rattles it.
 ## Interaction-only collider; the leaf itself is part of the building mesh.
+## With [member opens] (the corridor's end door, see [PrologueEnd]) it does not rattle:
+## it reports the interaction and whoever listens opens it.
+
+signal interacted(by: Node)
 
 @export var size := Vector3(0.9, 2.1, 0.1)
 @export var sound := "door_locked"
+@export var opens := false
 
 
 func _ready() -> void:
@@ -24,7 +29,10 @@ func get_grip(by: Node, hit: Vector3) -> Dictionary:
 	return {"point": global_transform * local, "normal": n, "kind": "handle", "motion": Vector3(0, -0.04, 0)}
 
 
-func interact(_by: Node) -> void:
+func interact(by: Node) -> void:
+	if opens:
+		interacted.emit(by)
+		return
 	var ad := AudioDirector.of(get_tree())
 	if ad:
 		ad.play_at(sound, global_position + Vector3(0, 1.0, 0))

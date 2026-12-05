@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://src/audio/music_director.gd" id="16"]
 [ext_resource type="Script" path="res://src/encounters/carnival_window_encounter.gd" id="17"]
 [ext_resource type="Script" path="res://src/encounters/burn_ward_glow.gd" id="18"]
+[ext_resource type="Script" path="res://src/app/prologue_end.gd" id="19"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -116,6 +117,10 @@ size = Vector3(7.2, 2.6, 5.4)
 
 [node name="BurnWardGlow" type="Node3D" parent="Encounters"]
 script = ExtResource("18")
+
+[node name="PrologueEnd" type="Node" parent="."]
+script = ExtResource("19")
+door_path = NodePath("../Room/Doors/ExitDoor")
 
 [node name="VisionDistortion" type="CanvasLayer" parent="."]
 script = ExtResource("8")

@@ -193,6 +193,9 @@ func _build() -> void:
 	_glow.mesh = q
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://src/encounters/carnival_glow.gdshader")
+	# drawn after the rain glass (which replaces what is behind it with the refracted
+	# opaque scene), so the far lights show through the window
+	mat.render_priority = 10
 	_glow.material_override = mat
 	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(_glow)

@@ -84,7 +84,7 @@ func _ready() -> void:
 		bone[skeleton.get_bone_name(i)] = i
 		rest_local[i] = skeleton.get_bone_rest(i).basis.get_rotation_quaternion()
 		rest_global[i] = skeleton.get_bone_global_rest(i)
-	_setup_materials()
+	setup_materials(model)
 	hands = HandReach.new()
 	hands.name = "HandReach"
 	hands.body = self
@@ -109,7 +109,9 @@ func _ready() -> void:
 	process_priority = 10
 
 
-func _setup_materials() -> void:
+## Skin shader, hair, eyes and cloth materials of the MPFB model; head meshes on
+## [constant HEAD_LAYER]. Also used by the cabin's posed body.
+static func setup_materials(model: Node3D) -> void:
 	var noise := NoiseTexture2D.new()
 	noise.width = 512
 	noise.height = 512

@@ -20,7 +20,7 @@ FONT = "/usr/share/fonts/X11/Type1/c0419bt_.pfb"
 LINE = "He turned around, and standing behind him was..."
 # top margin of the first line (in): the line sits just above the platen in the model
 LINE_Y_IN = 1.45
-LEFT_IN = 1.0
+LEFT_IN = 0.8
 rng = random.Random(1950)
 
 
@@ -44,8 +44,9 @@ def paper():
 
 
 def typed(img):
-    font = ImageFont.truetype(FONT, 21)   # 10 characters per inch at 120 px/in
-    pitch = PX_PER_IN / 10.0
+    # a large "Pica"-like face, 8 characters per inch (bigger than usual, to be readable)
+    font = ImageFont.truetype(FONT, 26)
+    pitch = PX_PER_IN / 8.0
     ink = Image.new("L", (W, H), 0)
     x0 = LEFT_IN * PX_PER_IN
     y0 = LINE_Y_IN * PX_PER_IN

@@ -79,3 +79,31 @@ missing audio and once-per-session encounters. None of it judges look or feel.
 8. Spiders and cockroaches appear now and then and flee when approached.
 9. Supply a sound with only one variation (e.g. `custom/audio/door_open.wav`) and with
    none: nothing waits or breaks.
+
+## Operation 003 — additional manual checklist
+
+`tests/integration/test_op003.gd` covers the body standing under the camera with the head
+not drawn, the two-bone IK reaching a target, the hand touching a door handle before the
+door opens, the Carnival Window running to its blackout, the Burn Ward glow's conditions,
+the end of the prologue at the corridor's end door, and the cabin (props, panes, hands
+clear of the typewriter). None of it judges look, sound or timing.
+
+1. Look down standing still and walking: belly, hands, legs and feet; no neck, no hair,
+   nothing clipping into the view. Feet stay planted and step.
+2. In the bathroom and room A mirrors: the whole woman, her head following your view.
+   In bulb light, her shadow on the floor and walls.
+3. E on a door handle, a pull cord, the fuse lever, the doll, the cane and the crib: the
+   hand reaches the object, the fingers take the right grip, the action happens on contact.
+4. Breathing is barely audible at rest, more present when walking, heavier during and for
+   a while after an encounter. Clothing rustles when moving; the hand makes a contact sound.
+5. Ambience: room tone and drones shift slowly; distant knocks, scrapes and rare faint
+   whispers or steps come from different places; music comes and goes softly (F3/F4/F5).
+6. Carnival Window (shared ward, west window): coloured lights and distant music grow as
+   you approach; at the glass they go out; a faint red balloon and far laughter; turn
+   round: a mannequin shoots up from the floor with the rise, the horn and the laughter.
+7. From the corridor with room B's door open, wait a few minutes: now and then an orange
+   glow fills the Burn Ward for seconds, silently.
+8. E on the door at the east end of the corridor: fade to black, "End of Prologue", then
+   the cabin: wake slumped on the desk, rain on the window over the lake, the glass, the
+   green typewriter, the typed line; one keystroke, silence, a second; her hands never on
+   the keys; black. Esc quits.
