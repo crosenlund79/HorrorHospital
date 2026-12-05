@@ -21,9 +21,20 @@ var _pitch := 0.0
 var _stride_accum := 0.0
 var _left_foot := false
 var look_enabled := true
+var movement_enabled := true
+## 0..1: woozy camera sway (scripted vision events).
+var sway_amount := 0.0
+var _lock_point := Vector3.INF
+var _lock_strength := 0.0
+var _lock_tween: Tween
+var _sway_t := 0.0
+var _sway_noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
+	add_to_group(&"player")
+	_sway_noise.frequency = 0.35
+	_sway_noise.seed = randi()
 	_yaw = rotation.y
 	rotation.y = 0.0
 	head.rotation.y = _yaw
@@ -36,12 +47,62 @@ func _unhandled_input(event: InputEvent) -> void:
 		var m := event as InputEventMouseMotion
 		_yaw -= m.relative.x * mouse_sensitivity
 		_pitch = clampf(_pitch - m.relative.y * mouse_sensitivity, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
-		head.rotation.y = _yaw
-		mount.rotation.x = _pitch
+		_apply_view()
+
+
+## Turns the view towards [param point] and holds it there, ignoring the mouse, until
+## [method release_look]. [param blend_in] seconds to reach full strength.
+func lock_look_at(point: Vector3, blend_in := 1.2) -> void:
+	_lock_point = point
+	look_enabled = false
+	if _lock_tween:
+		_lock_tween.kill()
+	_lock_tween = create_tween()
+	_lock_tween.tween_property(self, "_lock_strength", 1.0, maxf(blend_in, 0.01))
+
+
+func release_look(blend_out := 1.0) -> void:
+	if _lock_tween:
+		_lock_tween.kill()
+	_lock_tween = create_tween()
+	_lock_tween.tween_property(self, "_lock_strength", 0.0, maxf(blend_out, 0.01))
+	_lock_tween.tween_callback(func():
+		_lock_point = Vector3.INF
+		look_enabled = true)
+
+
+func is_look_locked() -> bool:
+	return _lock_point != Vector3.INF
+
+
+func _process(delta: float) -> void:
+	if _lock_point != Vector3.INF and _lock_strength > 0.0:
+		var eye := mount.global_position
+		var d := _lock_point - eye
+		var ty := atan2(-d.x, -d.z)
+		var tp := atan2(d.y, Vector2(d.x, d.z).length())
+		var k := 1.0 - exp(-delta * 5.0 * _lock_strength)
+		_yaw = lerp_angle(_yaw, ty, k)
+		_pitch = lerpf(_pitch, clampf(tp, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees)), k)
+	if sway_amount > 0.001:
+		_sway_t += delta
+	_apply_view()
+
+
+func _apply_view() -> void:
+	var sy := 0.0
+	var sp := 0.0
+	var sr := 0.0
+	if sway_amount > 0.001:
+		sy = _sway_noise.get_noise_2d(_sway_t * 10.0, 3.0) * deg_to_rad(4.0) * sway_amount
+		sp = _sway_noise.get_noise_2d(_sway_t * 10.0, 41.0) * deg_to_rad(3.0) * sway_amount
+		sr = (_sway_noise.get_noise_2d(_sway_t * 7.0, 97.0) * 7.0 + sin(_sway_t * 1.7) * 2.0) * deg_to_rad(1.0) * sway_amount
+	head.rotation.y = _yaw + sy
+	mount.rotation = Vector3(_pitch + sp, 0.0, sr)
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if movement_enabled else Vector2.ZERO
 	var dir := (head.global_basis * Vector3(input.x, 0.0, input.y))
 	dir.y = 0.0
 	dir = dir.normalized() * minf(input.length(), 1.0)

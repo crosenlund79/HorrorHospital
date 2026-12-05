@@ -13,6 +13,9 @@ extends RefCounted
 ## replaces the whole packaged set. Any number of variations works, including one.
 
 const AUDIO_FALLBACK_DIR := "res://assets/audio/"
+## Packaged audio delivered by the user (plain logical names, no template_ prefix). It
+## ranks above the template_ defaults and below custom/ overrides.
+const AUDIO_DELIVERED_DIR := "res://assets/audio/_inbox/"
 const GRAPHICS_FALLBACK_DIR := "res://assets/graphics/"
 const FALLBACK_PREFIX := "template_"
 const AUDIO_FALLBACK_EXTS: PackedStringArray = ["ogg", "wav", "mp3"]
@@ -26,6 +29,7 @@ var override_root: String
 var _cache: Dictionary = {}
 var _override_audio_files: Variant = null   # PackedStringArray, listed once
 var _fallback_audio_files: Variant = null
+var _delivered_audio_files: Variant = null
 
 
 func _init(p_override_root: String = "") -> void:
@@ -71,13 +75,21 @@ func get_audio_set(logical_name: String) -> Array[AudioStream]:
 		var s := _load_audio_file(override_root.path_join("audio").path_join(f))
 		if s != null:
 			custom[_variation_key(f, logical_name, "")] = s
+	var delivered := {}
 	if not custom.has(""):
+		for f in _variation_files(_delivered_files(), logical_name, ""):
+			var r = load(AUDIO_DELIVERED_DIR + f)
+			if r is AudioStream:
+				delivered[_variation_key(f, logical_name, "")] = r
+	if not custom.has("") and not delivered.has(""):
 		for f in _variation_files(_fallback_files(), logical_name, FALLBACK_PREFIX):
 			var k := _variation_key(f, logical_name, FALLBACK_PREFIX)
 			if not picked.has(k):
 				var r = load(AUDIO_FALLBACK_DIR + f)
 				if r is AudioStream:
 					picked[k] = r
+	for k in delivered:
+		picked[k] = delivered[k]
 	for k in custom:
 		picked[k] = custom[k]
 	var keys := picked.keys()
@@ -129,6 +141,18 @@ func _override_files() -> PackedStringArray:
 				by_stem[stem] = f
 		_override_audio_files = PackedStringArray(by_stem.values())
 	return _override_audio_files
+
+
+func _delivered_files() -> PackedStringArray:
+	if _delivered_audio_files == null:
+		var out := PackedStringArray()
+		if DirAccess.dir_exists_absolute(AUDIO_DELIVERED_DIR):
+			for f in DirAccess.get_files_at(AUDIO_DELIVERED_DIR):
+				var name := f.trim_suffix(".import").trim_suffix(".remap")
+				if not out.has(name):
+					out.append(name)
+		_delivered_audio_files = out
+	return _delivered_audio_files
 
 
 func _fallback_files() -> PackedStringArray:

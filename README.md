@@ -1,18 +1,32 @@
-# Operation 001 — The Ward
+# Operation 002 — Something Stirs
 
 A first-person **audiovisual and supernatural-behaviour sandbox**, not a game: a small
-1950s–60s hospital ward, abandoned for decades, at night in the rain. It holds one entity,
-a jointed vintage shop mannequin that only moves when nobody is looking at it.
-Operation 000 (one room) is preserved in the git history (commit `eb12a74`).
+1950s–60s hospital ward, abandoned for decades, at night in the rain. Three jointed shop
+mannequins (a man, a woman and a child) move only when nobody is looking at them, and four
+one-time encounters wait in the ward. Operation 000 (one room, commit `eb12a74`) and
+Operation 001 (one mannequin, branch `backup/op001-20261205`) are preserved.
 
 - **The ward:** main corridor, shared ward (five beds), two patient rooms, nurses' station,
   bathroom. Natural decay: flaking two-tone paint along its crack network, rising damp and
   tide marks, leak streaks, exposed plaster, restrained moss in the wettest corners, rusted
   iron beds, stained mattresses, cracked tiles, plaster debris.
-- **Entity 001, the mannequin:** frozen whenever any part of it is in your view (peripheral
-  vision included; walls, doors and furniture block sight). Unobserved it rocks stiffly
-  from leg to leg between resting places, pivots on its heels, sits on a bed. Sometimes,
-  as it comes into view, you catch the last fraction of a movement. It does not chase you.
+- **The mannequins:** adult male, adult female and child; beige, featureless oval heads,
+  ball joints and two-segment fingers. Each is frozen whenever any part of it is in your
+  view (peripheral vision included; walls, doors and furniture block sight). Unobserved
+  they rock stiffly from leg to leg between resting places, pivot on their heels, sit on a
+  bed; they never share a resting place. Sometimes, as one comes into view, you catch the
+  last fraction of a movement. They do not chase you. Broken figures (fallen, headless)
+  put themselves back together once nobody has seen any piece of them for a while.
+- **Things to use (E):** working doors (closed doors also bar the mannequins' routes), a
+  hanging bulb with its own pull cord in every room and along the corridor, an
+  old-fashioned master fuse in the nurses' station that cuts the whole ward (each cord
+  keeps its position), an old doll, a crib and a walking cane. Store, linen and the
+  stairwell exit are locked.
+- **Encounters (once per session):** *the doll* (ward), *the cane* (nurses' station),
+  *the burn ward* (room B, under the BURN WARD sign) and *the sink* (room A: look into the
+  mirror, then down into the basin). The crib is a prop only.
+- **Ward life:** a few spiders on the walls and cockroaches across the floors, appearing
+  now and then and slipping away when you come close.
 - **Mirrors:** real-time, perspective-correct mirrors in the bathroom and room A. A mirror
   does not freeze the mannequin: what you see in it is the mannequin itself, moving.
 
@@ -29,6 +43,7 @@ Operation 000 (one room) is preserved in the git history (commit `eb12a74`).
 | --- | --- |
 | W A S D | Walk |
 | Mouse | Look |
+| E | Use: doors, pull cords, fuse, doll, crib, cane |
 | F1 | Toggle clean / found-footage rendering |
 | F2 | Toggle Steam Audio / native Godot spatialisation |
 | Esc | Quit |
@@ -39,14 +54,14 @@ console (run the `*.console.exe` wrapper to see them).
 
 ## Running
 
-- **Windows build:** unzip and run `Operation001.exe`. Keep the DLLs (`phonon.dll`,
-  `GPUUtilities.dll`, `TrueAudioNext.dll`, `nexus_resonance.dll`) and `Operation001.pck` in the
+- **Windows build:** unzip and run `Operation002.exe`. Keep the DLLs (`phonon.dll`,
+  `GPUUtilities.dll`, `TrueAudioNext.dll`, `nexus_resonance.dll`) and `Operation002.pck` in the
   same folder. A dedicated GPU is recommended: the ward uses SDFGI, volumetric fog and up
   to two extra mirror views.
 - **From source:** open the folder in Godot 4.6.3 and press F5. The Nexus Resonance editor
   plugin must stay enabled: its export plugin copies the Steam Audio DLLs next to the exported
   executable.
-- **Export (Windows):** `godot --headless --path . --export-release "Windows Desktop" build/windows/Operation001.exe`
+- **Export (Windows):** `godot --headless --path . --export-release "Windows Desktop" build/windows/Operation002.exe`
   with the 4.6.3 export templates installed.
 
 ## Replacing graphics and audio
@@ -55,13 +70,19 @@ Drop files into a `custom/` folder next to the executable (or the project's `cus
 when running from source) and restart the game. No rebuild is needed.
 
 ```
-custom/audio/<name>.ogg       replaces assets/audio/template_<name>.ogg   (Ogg Vorbis)
-custom/graphics/<name>.png    replaces assets/graphics/template_<name>.jpg (PNG)
+custom/audio/<name>.ogg|.wav|.mp3   replaces the packaged sound <name>
+custom/graphics/<name>.png          replaces assets/graphics/template_<name>.jpg (PNG)
 ```
 
-Examples: `custom/audio/rain_glass.ogg`, `custom/audio/mannequin_creak_2.ogg`,
-`custom/graphics/plaster_albedo.png`, `custom/graphics/mannequin_face.png`. A missing or undecodable file falls back to the bundled
-template with a warning. Positional sounds should be **dry mono**; Steam Audio adds
+Sounds come in **variation sets**: `<name>.<ext>` and/or `<name>_1`, `<name>_2`, … Any
+number works, one included; one is picked at random each time. A numbered file replaces the
+packaged variation with that number (or adds one); an un-numbered file replaces the whole
+set. Lookup order: `custom/audio/` → `assets/audio/_inbox/` (audio delivered into the
+project, packaged with the build) → `assets/audio/template_*`. Every name the game asks for
+is listed in `docs/AUDIO_MANIFEST.md`; a sound that does not exist anywhere stays silent and
+nothing waits for it. Examples: `custom/audio/door_open_2.wav`, `custom/audio/enc_fire_roar.ogg`,
+`custom/graphics/plaster_albedo.png`. A missing or undecodable file falls back to the bundled
+asset with a warning. Positional sounds should be **dry mono**; Steam Audio adds
 direction, distance, occlusion and room acoustics. The full contract is in `assets/README.md`.
 
 ## Layout
@@ -70,12 +91,17 @@ direction, distance, occlusion and room acoustics. The full contract is in `asse
 | --- | --- |
 | `src/app/` | Entry scene, global toggles (F1/F2/Esc) |
 | `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader |
-| `src/entity/` | Entity 001: pose rig, visibility (direct, peripheral, mirror), behaviour, route graph |
+| `src/entity/` | The mannequins: variants, pose rig with fingers, visibility (direct, peripheral, mirror), behaviour, route graph, scripted control, ragdoll, rolling heads |
+| `src/interaction/` | E-key interaction ray and interaction zones |
+| `src/props/` | Doors, locked doors, hanging bulbs, master fuse and power grid, interactable props |
+| `src/events/` | Reusable event system: triggers (interact, room entry, proximity, sequential gaze), `Encounter` base, `EventContext` steps |
+| `src/encounters/` | The doll, cane, burn ward and sink encounters |
+| `src/creatures/` | Spiders and cockroaches (shader-animated legs, population director) |
 | `src/mirror/` | Real-time planar mirrors (reflected off-axis camera) and the aged-mirror shader |
 | `src/weather/` | Lightning and distance-dependent thunder |
-| `src/audio/` | `SpatialEmitter` (Steam Audio / native per source), glass scratching events |
+| `src/audio/` | `SpatialEmitter` (Steam Audio / native per source), `AudioDirector` (one-shots, loops, travelling sources, music/drone layers, perception filter), glass scratching |
 | `src/player/` | First-person walker and footsteps |
-| `src/perception/` | Found-footage camera pipeline; independent of the environment |
+| `src/perception/` | Found-footage camera pipeline; vision distortion layer (independent of found footage) |
 | `src/core/` | Runtime asset resolver and texture overrides |
 | `assets/` | `template_` audio/graphics, materials, models, Steam Audio configs and acoustic materials |
 | `tools/` | Blender builders (ward, mannequin), ward scene generator, texture/material/audio processing, capture and audio probes |
@@ -91,7 +117,7 @@ godot --path . --script tools/verify_steam_audio.gd     # runtime Steam Audio re
 ```
 
 The tests check behaviour and contracts only. **They do not, and cannot, validate how the ward
-sounds or looks, or whether the mannequin is frightening**; that needs a listening/viewing session with headphones (see the manual
+sounds or looks, or whether the mannequins and encounters are frightening**; that needs a listening/viewing session with headphones (see the manual
 checklist in `tests/README.md`).
 
 ## Project rules

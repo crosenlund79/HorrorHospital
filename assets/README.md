@@ -12,7 +12,10 @@ custom/audio/footstep.ogg       # user override (audio)
 For a logical asset `player` or `footstep`, use this order:
 
 1. **User override** in `custom/graphics/` or `custom/audio/` under the override root (below).
-2. **Claude fallback** packaged with the game, e.g. `res://assets/graphics/template_player.png` or `res://assets/audio/template_footstep.ogg`.
+2. **Audio only: user-delivered packaged audio** in `res://assets/audio/_inbox/<name>.<ext>` (no prefix; packaged with the build; added in Operation 002 because the user delivers finished audio there).
+3. **Claude fallback** packaged with the game, e.g. `res://assets/graphics/template_player.png` or `res://assets/audio/template_footstep.ogg`.
+
+Audio names are variation sets: `<name>.<ext>` and `<name>_<n>.<ext>`; any count works. A numbered file replaces the variation with the same number at a lower level (or adds it); an un-numbered file replaces the whole lower-level set.
 
 A missing or invalid override falls back to the `template_` asset. Map by logical name, not a fixed full filename; an override may use any **supported** extension for its type. Subfolders under `custom/graphics/` and `custom/audio/` mirror the fallback folder structure.
 
@@ -32,7 +35,7 @@ Files in `custom/` belong to the user. Claude never adds, modifies, renames or d
 ## Small resolver, not a modding system
 
 - Introduce a **single asset-resolution entry point** (for example `get_texture("player")`, `get_audio("footstep")`) when the first approved feature needs art or sound. Callers do not hardcode asset paths.
-- **Supported override formats:** **PNG** for graphics; **OGG Vorbis** for audio. **WAV** only if the pinned Godot 4.x version supports runtime WAV loading — check that version's class reference; do not hand-write a WAV parser.
+- **Supported override formats:** **PNG** for graphics; **OGG Vorbis, WAV and MP3** for audio (runtime loaders of Godot 4.6; preference ogg > wav > mp3 when one name exists in several formats).
 - Load external files with Godot runtime loading (e.g. `Image.load_from_file` + `ImageTexture.create_from_image`, `AudioStreamOggVorbis.load_from_file`), not `load()`/`ResourceLoader`. Use `FileAccess.file_exists()` for overrides and `ResourceLoader.exists()` for packaged fallbacks.
 - **Valid** means: the file exists, has a supported extension and decodes successfully. Further checks (dimensions, duration, etc.) require approval. On an invalid override, emit a warning (`push_warning`) and use the fallback; never crash.
 - **No hot-reload or file watching.** Each asset is resolved once (at startup or first use) and cached for the session. **Override changes take effect after restarting the game.**

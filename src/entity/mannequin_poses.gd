@@ -45,6 +45,30 @@ const LIBRARY := {
 		"Forearm_L": Vector3(-24, 0, 0), "Forearm_R": Vector3(-24, 0, 0),
 		"Neck": Vector3(-6, 0, 0),
 	},
+	# Operation 002, the cane encounter: frozen mid-escape at the exit doors.
+	"escape_pound": {
+		DROP: 0.02, "Torso": Vector3(8, 0, 0), "Neck": Vector3(6, 0, 0), "Head": Vector3(10, 0, 0),
+		"UpperArm_L": Vector3(-150, 0, 10), "Forearm_L": Vector3(-35, 0, 0),
+		"UpperArm_R": Vector3(-132, 0, -8), "Forearm_R": Vector3(-52, 0, 0),
+		"Hand_L": Vector3(-10, 0, 0), "Hand_R": Vector3(-14, 0, 0),
+		"curl_L": 92.0, "curl_R": 88.0,
+		"Thigh_L": Vector3(-12, 0, 2), "Foot_L": Vector3(8, 0, 0),
+		"Thigh_R": Vector3(7, 0, -2), "Foot_R": Vector3(-5, 0, 0),
+	},
+	"escape_pull": {
+		DROP: 0.05, "Torso": Vector3(-11, 6, 0), "Neck": Vector3(-4, 0, 0), "Head": Vector3(-8, -10, 0),
+		"UpperArm_L": Vector3(-68, 0, -4), "Forearm_L": Vector3(-14, 0, 0),
+		"UpperArm_R": Vector3(-76, 0, 6), "Forearm_R": Vector3(-8, 0, 0),
+		"curl_L": 82.0, "curl_R": 85.0,
+		"Thigh_L": Vector3(-22, 0, 3), "Shin_L": Vector3(14, 0, 0), "Foot_L": Vector3(6, 0, 0),
+		"Thigh_R": Vector3(16, 0, -3), "Foot_R": Vector3(-14, 0, 0),
+	},
+	"child_reach": {
+		"Torso": Vector3(4, 12, 0), "Neck": Vector3(-6, 8, 0), "Head": Vector3(-20, 18, 0),
+		"UpperArm_L": Vector3(-128, 0, -14), "Forearm_L": Vector3(-12, 0, 0), "curl_L": 28.0,
+		"UpperArm_R": Vector3(-30, 0, -6), "Forearm_R": Vector3(-42, 0, 0), "curl_R": 60.0,
+		"Thigh_L": Vector3(-10, 0, 0), "Foot_L": Vector3(6, 0, 0), "Thigh_R": Vector3(5, 0, 0),
+	},
 	"sit": {
 		DROP: 0.24,
 		"Thigh_L": Vector3(-88, 0, 3), "Thigh_R": Vector3(-88, 0, -3),
@@ -85,6 +109,9 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	var d := lerpf(drop(a), drop(b), t)
 	if d != 0.0:
 		out[DROP] = d
+	for k in ["curl_L", "curl_R"]:
+		if a.has(k) or b.has(k):
+			out[k] = lerpf(float(a.get(k, MannequinRig.DEFAULT_CURL)), float(b.get(k, MannequinRig.DEFAULT_CURL)), t)
 	return out
 
 
@@ -94,6 +121,8 @@ static func add(pose: Dictionary, delta: Dictionary) -> Dictionary:
 	for k in delta:
 		if k == DROP:
 			out[DROP] = drop(out) + float(delta[k])
+		elif k is String and String(k).begins_with("curl_"):
+			out[k] = float(out.get(k, MannequinRig.DEFAULT_CURL)) + float(delta[k])
 		else:
 			out[k] = joint_angles(out, k) + (delta[k] as Vector3)
 	return out
@@ -110,8 +139,8 @@ static func max_angle_delta(a: Dictionary, b: Dictionary) -> float:
 
 ## Thigh pitch (degrees, negative = forward) that puts the sole of a straight leg `offset`
 ## metres ahead of the hip.
-static func leg_angle_for_offset(offset: float) -> float:
-	return -rad_to_deg(asin(clampf(offset / LEG_LENGTH, -0.9, 0.9)))
+static func leg_angle_for_offset(offset: float, leg := LEG_LENGTH) -> float:
+	return -rad_to_deg(asin(clampf(offset / leg, -0.9, 0.9)))
 
 
 ## Small random variation of a pose so repeated arrivals never look identical.

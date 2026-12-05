@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://sjhb2vlmvq1o"
+path="res://.godot/imported/mus_ward_2 - The Last Patient.mp3-677ef0c595208d0eab94881614f2eb54.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/_inbox/Theme/mus_ward_2 - The Last Patient.mp3"
+dest_files=["res://.godot/imported/mus_ward_2 - The Last Patient.mp3-677ef0c595208d0eab94881614f2eb54.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

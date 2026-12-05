@@ -14,3 +14,5 @@ shader_parameter/chip_normal = ExtResource("3")
 shader_parameter/noise_tex = ExtResource("4")
 shader_parameter/uv_to_m = 1.0
 
+shader_parameter/skin_color = Color(0.80, 0.69, 0.53, 1)
+shader_parameter/core_color = Color(0.62, 0.52, 0.39, 1)

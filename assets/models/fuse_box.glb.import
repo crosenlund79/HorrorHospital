@@ -122,10 +122,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/iron_paint.tres"
 },
-"mannequin_face": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/mannequin_face.tres"
-},
 "mannequin_skin": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/mannequin_skin.tres"
