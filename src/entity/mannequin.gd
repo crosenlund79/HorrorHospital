@@ -14,6 +14,13 @@ extends Node3D
 signal anchor_reached(anchor_name: String)
 signal caught(settled: bool)
 
+const MODELS := {
+	"male": preload("res://assets/models/mannequin_male.glb"),
+	"female": preload("res://assets/models/mannequin_female.glb"),
+	"child": preload("res://assets/models/mannequin_child.glb"),
+}
+const GROUP := &"mannequins"
+
 enum State { RESTING, TRAVELLING }
 
 @export var nav_path: NodePath
@@ -23,8 +30,10 @@ enum State { RESTING, TRAVELLING }
 @export var first_dwell := Vector2(25.0, 45.0)
 @export var player_path: NodePath
 @export var debug_log := false
+## "male", "female" or "child".
+@export var variant := "female"
 
-@onready var model: Node3D = $Model
+var model: Node3D
 @onready var body: CollisionObject3D = $Body
 @onready var steps_emitter: SpatialEmitter = $Sounds/Steps
 @onready var creak_emitter: SpatialEmitter = $Sounds/Creak
@@ -60,6 +69,11 @@ var _primed := false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	model = (MODELS.get(variant, MODELS["female"]) as PackedScene).instantiate() as Node3D
+	model.name = "Model"
+	add_child(model)
+	move_child(model, 0)
 	if not rig.bind(model):
 		set_physics_process(false)
 		return
@@ -70,6 +84,11 @@ func _ready() -> void:
 	creak_emitter.set_sounds(PackedStringArray(["mannequin_creak"]))
 	friction_emitter.set_sounds(PackedStringArray(["mannequin_friction"]))
 	settle_emitter.set_sounds(PackedStringArray(["mannequin_settle"]))
+	var cap := (body.get_node("Shape") as CollisionShape3D)
+	cap.shape = cap.shape.duplicate()
+	(cap.shape as CapsuleShape3D).height *= rig.leg_scale
+	cap.position.y *= rig.leg_scale
+	step_length *= rig.leg_scale
 	_exclude = [body.get_rid()]
 	if _player is CollisionObject3D:
 		_exclude.append((_player as CollisionObject3D).get_rid())
@@ -99,6 +118,9 @@ func _place_at_anchor(a: Dictionary) -> void:
 # --------------------------------------------------------------------------- per tick
 
 func _physics_process(delta: float) -> void:
+	if scripted:
+		_scripted_tick(delta)
+		return
 	brain.elapsed += delta
 	var was_seen := seen_direct
 	_update_observation(delta)
@@ -242,7 +264,8 @@ func _begin_relocation() -> bool:
 	var cands: Array = []
 	for a in nav.anchors:
 		var c: Dictionary = a.duplicate()
-		c["visible"] = _anchor_visible(a["position"])
+		# taken by (or the destination of) another mannequin counts as unavailable
+		c["visible"] = _anchor_taken(a["name"]) or _anchor_visible(a["position"])
 		cands.append(c)
 	var player_pos := _player_position()
 	var i := brain.choose_anchor(cands, anchor.get("name", ""), player_pos)
@@ -414,10 +437,22 @@ func _abort_travel() -> void:
 
 
 func _step_clear(_from: Vector3, to: Vector3) -> bool:
+	for other in get_tree().get_nodes_in_group(GROUP):
+		if other != self and _flat(to).distance_to(_flat((other as Node3D).global_position)) < 0.55:
+			return false
 	var p := _player_position()
 	if p == Vector3.INF:
 		return true
 	return _flat(to).distance_to(_flat(p)) > 0.85
+
+
+func _anchor_taken(anchor_name: String) -> bool:
+	for other in get_tree().get_nodes_in_group(GROUP):
+		if other == self:
+			continue
+		if String(other.anchor.get("name", "")) == anchor_name or String(other._target.get("name", "")) == anchor_name:
+			return true
+	return false
 
 
 ## A movement that will be finished only when the player looks: started unobserved and
@@ -516,19 +551,354 @@ func _mirror_performance() -> void:
 					"friction" if r.randf() < 0.5 else "", "mirror-lean")
 
 
+# --------------------------------------------------------------------------- scripted control
+# Encounters take a mannequin out of its ordinary behaviour (set_scripted), place and pose it,
+# move single parts, detach its head or let it collapse as a ragdoll. Once released, or
+# when broken and nobody has seen any of its pieces for a while, it puts itself back
+# together somewhere unseen and carries on.
+
+const RAGDOLL_LAYER := 1 << 5
+## Seconds nothing of a broken mannequin may be seen before it reassembles.
+const RESTORE_UNSEEN_S := 25.0
+const RESTORE_MIN_DISTANCE := 5.0
+const SEGMENT_MASS := {
+	"Pelvis": 6.0, "Torso": 9.0, "Neck": 0.8, "Head": 2.2, "UpperArm_L": 1.6, "UpperArm_R": 1.6,
+	"Forearm_L": 1.1, "Forearm_R": 1.1, "Hand_L": 0.4, "Hand_R": 0.4, "Thigh_L": 3.5, "Thigh_R": 3.5,
+	"Shin_L": 2.2, "Shin_R": 2.2, "Foot_L": 0.7, "Foot_R": 0.7,
+}
+## Joint limits (degrees: swing, twist) at the pivot of each child segment.
+const RAGDOLL_LIMITS := {
+	"Torso": Vector2(25, 15), "Neck": Vector2(30, 20), "Head": Vector2(35, 30),
+	"UpperArm_L": Vector2(80, 40), "UpperArm_R": Vector2(80, 40), "Forearm_L": Vector2(70, 10),
+	"Forearm_R": Vector2(70, 10), "Hand_L": Vector2(40, 15), "Hand_R": Vector2(40, 15),
+	"Thigh_L": Vector2(55, 20), "Thigh_R": Vector2(55, 20), "Shin_L": Vector2(70, 5), "Shin_R": Vector2(70, 5),
+	"Foot_L": Vector2(25, 8), "Foot_R": Vector2(25, 8),
+}
+
+var scripted := false
+var collapsed := false
+var head_body: RigidBody3D
+var _rag: Dictionary = {}            # joint -> RigidBody3D
+var _rag_root: Node3D
+var _script_from: Dictionary = {}
+var _script_to: Dictionary = {}
+var _script_t := 1.0
+var _script_len := 0.0
+var _part_tweens: Dictionary = {}    # joint -> [from, to, t, len]
+var _unseen_for := 0.0
+var _restore_check := 0.0
+## When false, a broken mannequin stays broken (until restore() is called).
+var auto_restore := true
+
+
+func is_broken() -> bool:
+	return collapsed or head_body != null
+
+
+## Takes the mannequin out of (or back into) its ordinary behaviour. While scripted it holds
+## still unless an encounter poses it.
+func set_scripted(on: bool) -> void:
+	if on == scripted:
+		return
+	scripted = on
+	if on:
+		# freeze whatever it was doing in its current pose
+		if current != null:
+			pose = current.pose_now()
+			global_position = current.pos_now()
+			yaw = current.yaw_now()
+		current = null
+		queue.clear()
+		state = State.RESTING
+		settling = false
+		_script_t = 1.0
+	elif not is_broken():
+		_resume_after_script()
+
+
+## Puts the mannequin at [param pos] facing [param yaw_rad] in a library pose, instantly.
+func place_scripted(pos: Vector3, yaw_rad: float, pose_name := "stand") -> void:
+	set_scripted(true)
+	global_position = pos
+	yaw = yaw_rad
+	pose = MannequinPoses.get_pose(pose_name)
+	_seated = pose_name == "sit"
+	_split = 0.0
+	_script_t = 1.0
+	anchor = {"name": "", "via": nav.nearest_waypoint(pos) if nav else "", "position": pos, "yaw": yaw_rad,
+			"pose": pose_name, "approach": pos}
+	_apply()
+
+
+## Blends to a library pose (or a pose Dictionary) over [param seconds] (0 = at once).
+func pose_scripted(pose_name: Variant, seconds := 0.0) -> void:
+	set_scripted(true)
+	var to: Dictionary = pose_name if pose_name is Dictionary else MannequinPoses.get_pose(String(pose_name))
+	if seconds <= 0.0:
+		pose = to
+		_script_t = 1.0
+		_apply()
+		return
+	_script_from = pose.duplicate()
+	_script_to = to
+	_script_t = 0.0
+	_script_len = seconds
+
+
+## Rotates one joint to [param euler_deg] over [param seconds], independently of the rest.
+func move_part(joint: String, euler_deg: Vector3, seconds := 0.6) -> void:
+	set_scripted(true)
+	_part_tweens[joint] = [MannequinPoses.joint_angles(pose, joint), euler_deg, 0.0, maxf(seconds, 0.01)]
+
+
+func _scripted_tick(delta: float) -> void:
+	if collapsed:
+		_restore_tick(delta)
+		return
+	if _script_t < 1.0:
+		_script_t = minf(1.0, _script_t + delta / maxf(_script_len, 0.01))
+		var e := _script_t * _script_t * (3.0 - 2.0 * _script_t)
+		pose = MannequinPoses.blend(_script_from, _script_to, e)
+	for j in _part_tweens.keys():
+		var tw: Array = _part_tweens[j]
+		tw[2] = minf(1.0, float(tw[2]) + delta / float(tw[3]))
+		var k := float(tw[2])
+		pose[j] = (tw[0] as Vector3).lerp(tw[1], k * k * (3.0 - 2.0 * k))
+		if k >= 1.0:
+			_part_tweens.erase(j)
+	_apply()
+	if head_body != null:
+		_restore_tick(delta)
+
+
+## Detaches the head as a free rigid body (an egg-shaped shell that rolls and wobbles).
+## Returns the body; calling it again returns the same one.
+func detach_head(impulse := Vector3.ZERO) -> RigidBody3D:
+	if head_body != null:
+		return head_body
+	set_scripted(true)
+	var h := rig.joints["Head"] as MeshInstance3D
+	head_body = _make_part_body("Head", h, get_parent())
+	head_body.continuous_cd = true
+	head_body.angular_damp = 0.25
+	head_body.linear_damp = 0.05
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.9
+	pm.bounce = 0.32
+	pm.rough = true
+	head_body.physics_material_override = pm
+	h.visible = false
+	rig.head_detached = true
+	head_body.apply_central_impulse(impulse)
+	head_body.apply_torque_impulse(Vector3(brain.rng.randf_range(-1, 1), brain.rng.randf_range(-0.4, 0.4),
+			brain.rng.randf_range(-1, 1)) * 0.04)
+	_unseen_for = 0.0
+	return head_body
+
+
+## Lets the whole figure fall as a jointed ragdoll; [param push] is a velocity (m/s) given
+## to every part. It comes to rest and is then frozen in place.
+func collapse(push := Vector3.ZERO) -> void:
+	if collapsed:
+		return
+	set_scripted(true)
+	_apply()
+	collapsed = true
+	body.collision_layer = 0
+	_rag_root = Node3D.new()
+	_rag_root.name = "%s_Ragdoll" % name
+	get_parent().add_child(_rag_root)
+	for j in MannequinPoses.JOINTS:
+		if j == "Head" and head_body != null:
+			continue
+		var rb := _make_part_body(j, rig.joints[j] as MeshInstance3D, _rag_root)
+		rb.linear_velocity = push * brain.rng.randf_range(0.85, 1.15)
+		_rag[j] = rb
+	for j in _rag:
+		var parent_j := _parent_joint(j)
+		if parent_j == "" or not _rag.has(parent_j):
+			continue
+		var jt := ConeTwistJoint3D.new()
+		var lim: Vector2 = RAGDOLL_LIMITS.get(j, Vector2(30, 15))
+		jt.set_param(ConeTwistJoint3D.PARAM_SWING_SPAN, deg_to_rad(lim.x))
+		jt.set_param(ConeTwistJoint3D.PARAM_TWIST_SPAN, deg_to_rad(lim.y))
+		_rag_root.add_child(jt)
+		jt.global_transform = (rig.joints[j] as Node3D).global_transform
+		jt.node_a = jt.get_path_to(_rag[parent_j])
+		jt.node_b = jt.get_path_to(_rag[j])
+	model.visible = false
+	_unseen_for = 0.0
+	_freeze_when_still()
+
+
+func _freeze_when_still() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var t := 0.0
+	while collapsed and t < 6.0:
+		var moving := false
+		for rb in _rag.values():
+			if is_instance_valid(rb) and (rb as RigidBody3D).linear_velocity.length() > 0.08:
+				moving = true
+		if not moving:
+			break
+		await get_tree().create_timer(0.25).timeout
+		t += 0.25
+	for rb in _rag.values():
+		if is_instance_valid(rb):
+			(rb as RigidBody3D).freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+			(rb as RigidBody3D).freeze = true
+
+
+func _parent_joint(j: String) -> String:
+	var n := rig.joints[j] as Node3D
+	var p := n.get_parent()
+	return String(p.name) if p and rig.joints.has(String(p.name)) else ""
+
+
+## A rigid body that looks exactly like one segment (its fingers included) where it is now.
+func _make_part_body(j: String, seg: MeshInstance3D, parent: Node) -> RigidBody3D:
+	var rb := RigidBody3D.new()
+	rb.name = "%s_%s" % [name, j]
+	rb.collision_layer = RAGDOLL_LAYER
+	rb.collision_mask = HospitalRoom.WORLD_LAYER | RAGDOLL_LAYER
+	rb.mass = float(SEGMENT_MASS.get(j, 1.0)) * pow(rig.leg_scale, 3.0)
+	parent.add_child(rb)
+	rb.global_transform = seg.global_transform
+	var copy := MeshInstance3D.new()
+	copy.mesh = seg.mesh
+	rb.add_child(copy)
+	for f in rig.fingers.values():
+		if seg.is_ancestor_of(f):
+			var fc := MeshInstance3D.new()
+			fc.mesh = (f as MeshInstance3D).mesh
+			rb.add_child(fc)
+			fc.transform = seg.global_transform.affine_inverse() * (f as Node3D).global_transform
+	var cs := CollisionShape3D.new()
+	var aabb := seg.mesh.get_aabb()
+	if j == "Head":
+		cs.shape = seg.mesh.create_convex_shape(true, true)
+	elif j in ["Pelvis", "Torso", "Foot_L", "Foot_R", "Hand_L", "Hand_R"]:
+		var box := BoxShape3D.new()
+		box.size = aabb.size * 0.92
+		cs.shape = box
+		cs.position = aabb.get_center()
+	else:
+		var cap := CapsuleShape3D.new()
+		cap.radius = maxf(0.01, minf(aabb.size.x, aabb.size.z) * 0.45)
+		cap.height = maxf(cap.radius * 2.0 + 0.01, aabb.size.y * 0.95)
+		cs.shape = cap
+		cs.position = aabb.get_center()
+	rb.add_child(cs)
+	return rb
+
+
+## Puts the mannequin back together at an unseen resting place and lets it carry on.
+func restore() -> void:
+	for rb in _rag.values():
+		if is_instance_valid(rb):
+			rb.queue_free()
+	_rag.clear()
+	if is_instance_valid(_rag_root):
+		_rag_root.queue_free()
+	if is_instance_valid(head_body):
+		head_body.queue_free()
+	head_body = null
+	collapsed = false
+	rig.head_detached = false
+	(rig.joints["Head"] as Node3D).visible = true
+	model.visible = true
+	body.collision_layer = HospitalRoom.WORLD_LAYER
+	_part_tweens.clear()
+	scripted = false
+	_resume_after_script(true)
+
+
+func _resume_after_script(relocate := false) -> void:
+	_script_t = 1.0
+	state = State.RESTING
+	if relocate and nav != null:
+		var best := -1
+		var p := _player_position()
+		var order := range(nav.anchors.size())
+		order.shuffle()
+		for i in order:
+			var a: Dictionary = nav.anchors[i]
+			if _anchor_taken(a["name"]) or _anchor_visible(a["position"]):
+				continue
+			if p != Vector3.INF and _flat(a["position"]).distance_to(_flat(p)) < RESTORE_MIN_DISTANCE:
+				continue
+			best = i
+			break
+		if best >= 0:
+			_place_at_anchor(nav.anchors[best])
+	elif anchor.get("name", "") == "" and nav != null:
+		anchor["via"] = nav.nearest_waypoint(global_position)
+	dwell = brain.dwell_time()
+	_apply()
+
+
+## Reassembles once nothing of the broken figure has been seen for a while.
+func _restore_tick(delta: float) -> void:
+	if not auto_restore:
+		return
+	_restore_check -= delta
+	if _restore_check > 0.0:
+		return
+	_restore_check = 0.5
+	var pts := PackedVector3Array()
+	if collapsed:
+		for rb in _rag.values():
+			if is_instance_valid(rb):
+				pts.append((rb as Node3D).global_position)
+	else:
+		pts = rig.sample_points()
+	if is_instance_valid(head_body):
+		pts.append(head_body.global_position)
+	var cam := get_viewport().get_camera_3d()
+	var seen := false
+	if cam != null:
+		var half := Visibility.half_fov(cam, get_viewport().get_visible_rect().size.aspect())
+		var margin := deg_to_rad(Visibility.PERIPHERAL_MARGIN_DEG + 10.0)
+		var ex: Array[RID] = [body.get_rid()]
+		if _player is CollisionObject3D:
+			ex.append((_player as CollisionObject3D).get_rid())
+		seen = Visibility.any_directly_seen(get_world_3d().direct_space_state, cam.global_transform, half, margin, pts, ex)
+		if not seen:
+			for mirror in get_tree().get_nodes_in_group(&"mirrors"):
+				if mirror.has_method("get_plane") and Visibility.any_seen_in_mirror(get_world_3d().direct_space_state,
+						cam.global_transform, half, margin, pts, mirror.get_plane(), ex):
+					seen = true
+					break
+	var near := false
+	var pp := _player_position()
+	if pp != Vector3.INF:
+		for q in pts:
+			if _flat(q).distance_to(_flat(pp)) < RESTORE_MIN_DISTANCE * 0.6:
+				near = true
+	if seen or near:
+		_unseen_for = 0.0
+		return
+	_unseen_for += 0.5
+	if _unseen_for >= RESTORE_UNSEEN_S:
+		_log("reassembled")
+		restore()
+
+
 # --------------------------------------------------------------------------- helpers
 
 func _gait_pose(split: float, rock: float, lift: float) -> Dictionary:
 	var p := _walk_base.duplicate()
-	var a_l := MannequinPoses.leg_angle_for_offset(split * 0.5)
-	var a_r := MannequinPoses.leg_angle_for_offset(-split * 0.5)
+	var leg := rig.leg_length()
+	var a_l := MannequinPoses.leg_angle_for_offset(split * 0.5, leg)
+	var a_r := MannequinPoses.leg_angle_for_offset(-split * 0.5, leg)
 	p["Pelvis"] = Vector3(0, 0, -rock)
 	p["Thigh_L"] = Vector3(a_l, 0, rock)
 	p["Thigh_R"] = Vector3(a_r, 0, rock)
 	p["Foot_L"] = Vector3(-a_l * 0.6, 0, 0)
 	p["Foot_R"] = Vector3(-a_r * 0.6, 0, 0)
-	var half_angle := asin(clampf(absf(split) * 0.5 / MannequinPoses.LEG_LENGTH, 0.0, 0.9))
-	p[MannequinPoses.DROP] = MannequinPoses.LEG_LENGTH * (1.0 - cos(half_angle)) - lift
+	var half_angle := asin(clampf(absf(split) * 0.5 / leg, 0.0, 0.9))
+	# rig.apply scales the drop by leg_scale again: express it in base-figure metres
+	p[MannequinPoses.DROP] = (leg * (1.0 - cos(half_angle)) - lift) / rig.leg_scale
 	return p
 
 

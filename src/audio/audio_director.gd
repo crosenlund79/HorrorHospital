@@ -18,7 +18,9 @@ const STEAM_CONFIGS := {
 	"interior": preload("res://assets/audio/steam_interior_source.tres"),
 	"exterior": preload("res://assets/audio/steam_exterior_source.tres"),
 }
-const POOL_SIZE := 24
+## Most one-shot emitters alive at once. They are created on demand and freed when their
+## sound ends, so idle ones never hold a Steam Audio simulation source.
+const POOL_SIZE := 16
 const MUSIC_BUS := &"Music"
 const WORLD_BUS := &"World"
 
@@ -64,9 +66,6 @@ static func of(tree: SceneTree) -> AudioDirector:
 func _ready() -> void:
 	add_to_group(GROUP)
 	_rng.randomize()
-	for i in POOL_SIZE:
-		var e := _make_emitter("Pool%d" % i, false, "interior")
-		_pool.append(e)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.name = "Bed%d" % i
@@ -298,17 +297,23 @@ func _make_emitter(n: String, looping: bool, steam: String) -> SpatialEmitter:
 
 
 func _take_pooled() -> SpatialEmitter:
-	for i in POOL_SIZE:
-		var idx := (_next + i) % POOL_SIZE
-		if not is_instance_valid(_pool[idx]) or _pool[idx].is_queued_for_deletion():
-			_pool[idx] = _make_emitter("Pool%d" % idx, false, "interior")
-		var e := _pool[idx]
-		if not e.is_playing():
-			_next = (_next + i + 1) % POOL_SIZE
-			return e
-	var e := _pool[_next]
-	_next = (_next + 1) % POOL_SIZE
+	_pool = _pool.filter(func(e): return is_instance_valid(e) and not e.is_queued_for_deletion())
+	if _pool.size() >= POOL_SIZE:
+		var oldest: SpatialEmitter = _pool.pop_front()
+		oldest.queue_free()
+	var e := _make_emitter("OneShot%d" % _next, false, "interior")
+	_next += 1
+	_pool.append(e)
+	_free_when_done(e)
 	return e
+
+
+func _free_when_done(e: SpatialEmitter) -> void:
+	await get_tree().create_timer(0.3).timeout
+	while is_instance_valid(e) and e.is_playing():
+		await get_tree().create_timer(0.3).timeout
+	if is_instance_valid(e):
+		e.queue_free()
 
 
 func _configure(e: SpatialEmitter, sound: String, opts: Dictionary) -> void:
@@ -325,23 +330,12 @@ func _place(e: SpatialEmitter, where: Variant) -> void:
 		if e.get_parent() != where:
 			e.reparent(where, false)
 		e.position = Vector3.ZERO
-		# a pooled emitter returns to the director once its sound has finished
-		if e in _pool:
-			_return_later(e)
 	elif where is Vector3:
 		if e.get_parent() != self:
 			e.reparent(self, false)
 		e.global_position = where
 
 
-func _return_later(e: SpatialEmitter) -> void:
-	await get_tree().create_timer(0.25).timeout
-	while is_instance_valid(e) and e.is_playing():
-		await get_tree().create_timer(0.25).timeout
-	if is_instance_valid(e) and e.get_parent() != self and is_instance_valid(self):
-		var keep := e.global_position
-		e.reparent(self, false)
-		e.global_position = keep
 
 
 static func _without(d: Dictionary, key: String) -> Dictionary:

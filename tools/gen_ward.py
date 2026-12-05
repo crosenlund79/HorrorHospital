@@ -149,10 +149,7 @@ P("CorridorWheelchair", M("wheelchair_01"), (-6.2, 0, 0.55), 205, "metal")
 P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.82), 90, "metal")
 P("CorridorBox", M("cardboard_box_01"), (-7.55, 0, -0.75), 30, "wood")
 P("BathJug", M("metal_jug"), (2.95, 0, 4.25), 0, None, False)
-LAMP = M("pull_chain_light_socket")
-for i, (x, z) in enumerate(((-6, 0), (-2, 0), (2, 0), (6, 0), (-6.0, -4.0), (-2.4, -4.0), (2.05, -4.0), (6.1, -4.0),
-                            (-2.0, 3.0), (2.0, 3.0))):
-    P("CeilingSocket%d" % i, LAMP, (x, 3.0, z), 0, None, False)
+# ceiling bulbs: see the "Electric" section (Operation 002)
 
 # ------------------------------------------------------------------ windows (mirror of build_ward.py)
 WINDOWS = {
@@ -355,10 +352,10 @@ WAYPOINTS = {
     "C3": ((-0.8, 0.1), ["C2", "C4", "DNurse"]), "C4": ((1.1, 0.0), ["C3", "C5", "DRoomA", "DBath"]),
     "C5": ((3.0, -0.3), ["C4", "C6"]), "C6": ((5.25, -0.2), ["C5", "C7", "DRoomB"]), "C7": ((7.2, 0.0), ["C6"]),
     "DWard": ((-3.9, -1.85), ["C2", "W1"]), "W0": ((-6.5, -3.9), ["W1"]), "W1": ((-3.9, -3.9), ["DWard", "W0", "W2", "WB"]), "WB": ((-3.3, -4.4), ["W1"]),
-    "W2": ((-1.4, -3.9), ["W1"]),
+    "W2": ((-1.9, -3.9), ["W1"]),
     "DRoomA": ((1.15, -1.85), ["C4", "A0"]), "A0": ((1.3, -3.0), ["DRoomA", "A1"]), "A1": ((1.45, -5.4), ["A0"]),
     "DRoomB": ((5.25, -1.85), ["C6", "B0"]), "B0": ((5.25, -2.8), ["DRoomB", "B1"]),
-    "B1": ((6.9, -3.1), ["B0", "B2"]), "B2": ((6.5, -5.3), ["B1"]),
+    "B1": ((5.55, -3.2), ["B0"]),
     "DNurse": ((-0.8, 1.85), ["C3", "N0"]), "N0": ((-0.8, 2.5), ["DNurse", "N1"]), "N1": ((-2.3, 2.6), ["N0"]),
     "DBath": ((1.05, 1.85), ["C4", "Ba0"]), "Ba0": ((1.05, 2.4), ["DBath", "Ba1", "Ba2"]),
     "Ba1": ((1.0, 3.05), ["Ba0"]), "Ba2": ((1.95, 3.0), ["Ba0"]),
@@ -373,8 +370,7 @@ ANCHORS = {
     "WardWindow": ((-2.2, -6.2), 180, "stand_head_down", "W2"),
     "RoomASink": ((0.98, -3.75), -90, "stand_head_down", "A0"),
     "RoomACorner": ((1.4, -6.15), 10, "stand", "A1"),
-    "RoomBWindow": ((6.1, -6.1), 180, "stand_head_tilt", "B2"),
-    "RoomBCorner": ((7.55, -3.3), 90, "stand_head_down", "B1"),
+    "RoomBWatcher": ((5.85, -3.45), 100, "stand_head_down", "B1"),
     "NurseCounter": ((-2.6, 1.8), 180, "stand", "N1"),
     "NurseBack": ((-1.5, 4.15), 0, "stand_head_down", "N1"),
     "BathMirror": ((0.85, 3.05), -90, "stand", "Ba1"),
@@ -387,6 +383,67 @@ for n, ((x, z), links) in WAYPOINTS.items():
 for n, ((x, z), yaw, pose, via) in ANCHORS.items():
     node(n, "Marker3D", "MannequinNav", props={
         "transform": TR((x, 0, z), rot_y(yaw)), "metadata/pose": '"%s"' % pose, "metadata/via": '"%s"' % via})
+
+# ---- Operation 002: functional doors, locked doors, electricity, props
+DOOR = E("Script", "res://src/props/door.gd")
+LOCKED = E("Script", "res://src/props/locked_door.gd")
+# name: hinge (x, z), opening sign, open angle, initial angle, route waypoint
+DOORS_FUNCTIONAL = {
+    "RoomA": ((0.615, -1.28), 1, 96, 96, "DRoomA"),
+    "RoomB": ((4.715, -1.28), 1, 82, 78, "DRoomB"),
+    "Bath": ((0.615, 1.28), -1, 101, 101, "DBath"),
+    "WardL": ((-4.59, -1.28), 1, 92, 92, "DWard"),
+    "WardR": ((-3.21, -1.28), -1, 92, 27, "DWard"),
+}
+node("Doors", "Node3D")
+for n, ((x, z), sign, ang, init, wp) in DOORS_FUNCTIONAL.items():
+    node(n, "Node3D", "Doors", script=DOOR, props={
+        "transform": TR((x, 0, z), rot_y(0)), "leaf_name": '"%s"' % n, "open_sign": "%g" % sign,
+        "open_angle_deg": "%g" % ang, "initial_angle_deg": "%g" % init, "nav_waypoint": '"%s"' % wp})
+for n, pos, yaw, size in (("StoreDoor", (-6.05, 0, 1.175), 0, (0.9, 2.1, 0.2)), ("LinenDoor", (6.45, 0, 1.175), 0, (0.9, 2.1, 0.2)),
+                          ("ExitDoor", (8.08, 0, 0.0), 90, (1.5, 2.3, 0.16))):
+    node(n, "Node3D", "Doors", script=LOCKED, props={"transform": TR(pos, rot_y(yaw)), "size": "Vector3(%g, %g, %g)" % size})
+
+GRID = E("Script", "res://src/props/power_grid.gd")
+BULB = E("Script", "res://src/props/hanging_bulb.gd")
+FUSE = E("Script", "res://src/props/fuse_box.gd")
+node("Electric", "Node3D")
+node("PowerGrid", "Node", "Electric", script=GRID)
+node("FuseBox", "Node3D", "Electric", script=FUSE, props={"transform": TR((-4.0, 1.55, 3.0), rot_y(90))})
+BULBS = {"BulbCorridor0": (-6.0, 0.0), "BulbCorridor1": (-2.0, 0.0), "BulbCorridor2": (2.0, 0.0), "BulbCorridor3": (6.0, 0.0),
+         "BulbWard0": (-6.0, -4.0), "BulbWard1": (-2.4, -4.0), "BulbRoomA": (2.05, -4.0), "BulbRoomB": (6.1, -4.0),
+         "BulbNurses": (-2.0, 3.0), "BulbBathroom": (2.0, 3.0)}
+for n, (x, z) in BULBS.items():
+    node(n, "Node3D", "Electric", script=BULB, props={"transform": TR((x, 3.0, z), rot_y(0))})
+
+PROP = E("Script", "res://src/props/prop_interactable.gd")
+node("Interactables", "Node3D")
+node("Doll", "Node3D", "Interactables", script=PROP, props={
+    "transform": TR((-6.75, 0.69, -2.95), rot_y(180)), "model": E("PackedScene", "res://assets/models/doll.glb"),
+    "sound": '"doll_interact"', "zone_size": "Vector3(0.3, 0.36, 0.34)", "zone_centre": "Vector3(0, 0.16, 0.06)"})
+node("Crib", "Node3D", "Interactables", script=PROP, props={
+    "transform": TR((-0.72, 0, -3.92), rot_y(0)), "model": E("PackedScene", "res://assets/models/crib.glb"),
+    "sound": '"crib_interact"', "zone_size": "Vector3(1.3, 1.1, 0.75)", "zone_centre": "Vector3(0, 0.55, 0)",
+    "solid_size": "Vector3(1.26, 1.08, 0.72)", "solid_centre": "Vector3(0, 0.54, 0)"})
+node("Cane", "Node3D", "Interactables", script=PROP, props={
+    "transform": TR((-0.3, 0, 1.75), mat3_mul(rot_z(-12.5), rot_y(90))), "model": E("PackedScene", "res://assets/models/cane.glb"),
+    "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)"})
+
+# the burn ward: sign above room B's door (corridor side) and the covered figure inside
+sign_mesh = S("QuadMesh", "size = Vector2(0.72, 0.18)")
+sign_back = S("BoxMesh", "size = Vector3(0.72, 0.18, 0.006)")
+SIGN_MAT = E("Material", "res://assets/materials/burn_sign.tres")
+IRON_MAT = E("Material", "res://assets/materials/iron_paint.tres")
+node("BurnWardSign", "Node3D", props={"transform": TR((5.25, 2.43, -1.094), rot_y(0))})
+node("Face", "MeshInstance3D", "BurnWardSign", props={"transform": TR((0, 0, 0.0065), rot_y(0)), "mesh": sign_mesh,
+                                                     "surface_material_override/0": SIGN_MAT})
+node("Plate", "MeshInstance3D", "BurnWardSign", props={"transform": TR((0, 0, 0.003), rot_y(0)), "mesh": sign_back,
+                                                      "surface_material_override/0": IRON_MAT})
+node("BlanketFigure", parent=".", inst=E("PackedScene", "res://assets/models/blanket_figure.glb"), props={
+    "transform": TR((7.05, 0, -4.2), rot_y(-90))})
+fig_box = S("BoxShape3D", "size = Vector3(1.35, 0.72, 0.62)")
+node("FigureCollision", "StaticBody3D", "BlanketFigure", props={"collision_layer": "1", "collision_mask": "0"})
+node("Shape", "CollisionShape3D", "BlanketFigure/FigureCollision", props={"transform": TR((0.12, 0.36, 0), rot_y(0)), "shape": fig_box})
 
 node("Storm", "Node3D", script=STORM, props={
     "lightning_light_path": 'NodePath("../Lights/Lightning")', "sky_flash_path": 'NodePath("../Lights/SkyFlash")',

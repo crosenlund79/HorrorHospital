@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://src/environment/room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ward_shell.glb" id="2"]
@@ -24,9 +24,20 @@
 [ext_resource type="PackedScene" path="res://assets/models/vintage_stapler/vintage_stapler.gltf" id="22"]
 [ext_resource type="PackedScene" path="res://assets/models/medical_box/medical_box.gltf" id="23"]
 [ext_resource type="PackedScene" path="res://assets/models/metal_jug/metal_jug.gltf" id="24"]
-[ext_resource type="PackedScene" path="res://assets/models/pull_chain_light_socket/pull_chain_light_socket.gltf" id="25"]
-[ext_resource type="Script" path="res://src/mirror/planar_mirror.gd" id="26"]
-[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="27"]
+[ext_resource type="Script" path="res://src/mirror/planar_mirror.gd" id="25"]
+[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="26"]
+[ext_resource type="Script" path="res://src/props/door.gd" id="27"]
+[ext_resource type="Script" path="res://src/props/locked_door.gd" id="28"]
+[ext_resource type="Script" path="res://src/props/power_grid.gd" id="29"]
+[ext_resource type="Script" path="res://src/props/hanging_bulb.gd" id="30"]
+[ext_resource type="Script" path="res://src/props/fuse_box.gd" id="31"]
+[ext_resource type="Script" path="res://src/props/prop_interactable.gd" id="32"]
+[ext_resource type="PackedScene" path="res://assets/models/doll.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/models/crib.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/models/cane.glb" id="35"]
+[ext_resource type="Material" path="res://assets/materials/burn_sign.tres" id="36"]
+[ext_resource type="Material" path="res://assets/materials/iron_paint.tres" id="37"]
+[ext_resource type="PackedScene" path="res://assets/models/blanket_figure.glb" id="38"]
 
 [sub_resource type="Environment" id="s1"]
 background_mode = 1
@@ -90,6 +101,15 @@ size = Vector2(120, 50)
 
 [sub_resource type="BoxShape3D" id="s7"]
 size = Vector3(16.7, 3.2, 11.9)
+
+[sub_resource type="QuadMesh" id="s8"]
+size = Vector2(0.72, 0.18)
+
+[sub_resource type="BoxMesh" id="s9"]
+size = Vector3(0.72, 0.18, 0.006)
+
+[sub_resource type="BoxShape3D" id="s10"]
+size = Vector3(1.35, 0.72, 0.62)
 
 [node name="Ward" type="Node3D"]
 script = ExtResource("1")
@@ -239,36 +259,6 @@ transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -7.55, 0, 
 
 [node name="BathJug" parent="Props" instance=ExtResource("24")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.95, 0, 4.25)
-
-[node name="CeilingSocket0" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -6, 3, 0)
-
-[node name="CeilingSocket1" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2, 3, 0)
-
-[node name="CeilingSocket2" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2, 3, 0)
-
-[node name="CeilingSocket3" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 6, 3, 0)
-
-[node name="CeilingSocket4" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -6, 3, -4)
-
-[node name="CeilingSocket5" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2.4, 3, -4)
-
-[node name="CeilingSocket6" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.05, 3, -4)
-
-[node name="CeilingSocket7" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 6.1, 3, -4)
-
-[node name="CeilingSocket8" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2, 3, 3)
-
-[node name="CeilingSocket9" parent="Props" instance=ExtResource("25")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2, 3, 3)
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("s1")
@@ -830,21 +820,21 @@ native_volume_offset_db = 3.1
 [node name="Mirrors" type="Node3D" parent="."]
 
 [node name="BathroomMirror" type="Node3D" parent="Mirrors"]
-script = ExtResource("26")
+script = ExtResource("25")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.55, 3.05)
 size = Vector2(1.5, 0.66)
 desilvering = 0.55
 grime = 0.4
 
 [node name="RoomAMirror" type="Node3D" parent="Mirrors"]
-script = ExtResource("26")
+script = ExtResource("25")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.5, -3.75)
 size = Vector2(0.5, 0.6)
 desilvering = 0.45
 grime = 0.3
 
 [node name="MannequinNav" type="Node3D" parent="."]
-script = ExtResource("27")
+script = ExtResource("26")
 
 [node name="C0" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -0.55)
@@ -895,7 +885,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, -4.4)
 metadata/links = PackedStringArray("W1")
 
 [node name="W2" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -3.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -3.9)
 metadata/links = PackedStringArray("W1")
 
 [node name="DRoomA" type="Marker3D" parent="MannequinNav"]
@@ -919,12 +909,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, -2.8)
 metadata/links = PackedStringArray("DRoomB", "B1")
 
 [node name="B1" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, -3.1)
-metadata/links = PackedStringArray("B0", "B2")
-
-[node name="B2" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -5.3)
-metadata/links = PackedStringArray("B1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0, -3.2)
+metadata/links = PackedStringArray("B0")
 
 [node name="DNurse" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 1.85)
@@ -994,13 +980,8 @@ transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 
 metadata/pose = "stand"
 metadata/via = "A1"
 
-[node name="RoomBWindow" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.1, 0, -6.1)
-metadata/pose = "stand_head_tilt"
-metadata/via = "B2"
-
-[node name="RoomBCorner" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7.55, 0, -3.3)
+[node name="RoomBWatcher" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, 5.85, 0, -3.45)
 metadata/pose = "stand_head_down"
 metadata/via = "B1"
 
@@ -1023,6 +1004,169 @@ metadata/via = "Ba1"
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 1.95, 0, 3.55)
 metadata/pose = "stand_reach"
 metadata/via = "Ba2"
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="RoomA" type="Node3D" parent="Doors"]
+script = ExtResource("27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.615, 0, -1.28)
+leaf_name = "RoomA"
+open_sign = 1
+open_angle_deg = 96
+initial_angle_deg = 96
+nav_waypoint = "DRoomA"
+
+[node name="RoomB" type="Node3D" parent="Doors"]
+script = ExtResource("27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.715, 0, -1.28)
+leaf_name = "RoomB"
+open_sign = 1
+open_angle_deg = 82
+initial_angle_deg = 78
+nav_waypoint = "DRoomB"
+
+[node name="Bath" type="Node3D" parent="Doors"]
+script = ExtResource("27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.615, 0, 1.28)
+leaf_name = "Bath"
+open_sign = -1
+open_angle_deg = 101
+initial_angle_deg = 101
+nav_waypoint = "DBath"
+
+[node name="WardL" type="Node3D" parent="Doors"]
+script = ExtResource("27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.59, 0, -1.28)
+leaf_name = "WardL"
+open_sign = 1
+open_angle_deg = 92
+initial_angle_deg = 92
+nav_waypoint = "DWard"
+
+[node name="WardR" type="Node3D" parent="Doors"]
+script = ExtResource("27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.21, 0, -1.28)
+leaf_name = "WardR"
+open_sign = -1
+open_angle_deg = 92
+initial_angle_deg = 27
+nav_waypoint = "DWard"
+
+[node name="StoreDoor" type="Node3D" parent="Doors"]
+script = ExtResource("28")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.05, 0, 1.175)
+size = Vector3(0.9, 2.1, 0.2)
+
+[node name="LinenDoor" type="Node3D" parent="Doors"]
+script = ExtResource("28")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.45, 0, 1.175)
+size = Vector3(0.9, 2.1, 0.2)
+
+[node name="ExitDoor" type="Node3D" parent="Doors"]
+script = ExtResource("28")
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 8.08, 0, 0)
+size = Vector3(1.5, 2.3, 0.16)
+
+[node name="Electric" type="Node3D" parent="."]
+
+[node name="PowerGrid" type="Node" parent="Electric"]
+script = ExtResource("29")
+
+[node name="FuseBox" type="Node3D" parent="Electric"]
+script = ExtResource("31")
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4, 1.55, 3)
+
+[node name="BulbCorridor0" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3, 0)
+
+[node name="BulbCorridor1" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 3, 0)
+
+[node name="BulbCorridor2" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3, 0)
+
+[node name="BulbCorridor3" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 3, 0)
+
+[node name="BulbWard0" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3, -4)
+
+[node name="BulbWard1" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 3, -4)
+
+[node name="BulbRoomA" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.05, 3, -4)
+
+[node name="BulbRoomB" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.1, 3, -4)
+
+[node name="BulbNurses" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 3, 3)
+
+[node name="BulbBathroom" type="Node3D" parent="Electric"]
+script = ExtResource("30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3, 3)
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Doll" type="Node3D" parent="Interactables"]
+script = ExtResource("32")
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -6.75, 0.69, -2.95)
+model = ExtResource("33")
+sound = "doll_interact"
+zone_size = Vector3(0.3, 0.36, 0.34)
+zone_centre = Vector3(0, 0.16, 0.06)
+
+[node name="Crib" type="Node3D" parent="Interactables"]
+script = ExtResource("32")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.72, 0, -3.92)
+model = ExtResource("34")
+sound = "crib_interact"
+zone_size = Vector3(1.3, 1.1, 0.75)
+zone_centre = Vector3(0, 0.55, 0)
+solid_size = Vector3(1.26, 1.08, 0.72)
+solid_centre = Vector3(0, 0.54, 0)
+
+[node name="Cane" type="Node3D" parent="Interactables"]
+script = ExtResource("32")
+transform = Transform3D(5.97809e-17, 0.21644, 0.976296, -1.32531e-17, 0.976296, -0.21644, -1, 0, 6.12323e-17, -0.3, 0, 1.75)
+model = ExtResource("35")
+sound = "cane_interact"
+zone_size = Vector3(0.2, 0.95, 0.2)
+zone_centre = Vector3(0.03, 0.47, 0)
+
+[node name="BurnWardSign" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.25, 2.43, -1.094)
+
+[node name="Face" type="MeshInstance3D" parent="BurnWardSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.0065)
+mesh = SubResource("s8")
+surface_material_override/0 = ExtResource("36")
+
+[node name="Plate" type="MeshInstance3D" parent="BurnWardSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.003)
+mesh = SubResource("s9")
+surface_material_override/0 = ExtResource("37")
+
+[node name="BlanketFigure" parent="." instance=ExtResource("38")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.05, 0, -4.2)
+
+[node name="FigureCollision" type="StaticBody3D" parent="BlanketFigure"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="BlanketFigure/FigureCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.12, 0.36, 0)
+shape = SubResource("s10")
 
 [node name="Storm" type="Node3D" parent="."]
 script = ExtResource("5")

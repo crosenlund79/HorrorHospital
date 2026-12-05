@@ -1,7 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/entity/mannequin.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/mannequin.glb" id="2"]
 [ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="3"]
 [ext_resource type="Resource" path="res://assets/audio/steam_interior_source.tres" id="4"]
 
@@ -11,8 +10,6 @@ height = 1.72
 
 [node name="Mannequin" type="Node3D"]
 script = ExtResource("1")
-
-[node name="Model" parent="." instance=ExtResource("2")]
 
 [node name="Body" type="AnimatableBody3D" parent="."]
 collision_mask = 0

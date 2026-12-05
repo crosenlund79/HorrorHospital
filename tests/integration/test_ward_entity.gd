@@ -13,7 +13,7 @@ func before_all() -> void:
 	_main = load("res://src/app/main.tscn").instantiate()
 	add_child(_main)
 	_player = _main.get_node("Player")
-	_m = _main.get_node("Mannequin")
+	_m = _main.get_node("MannequinFemale")
 	_nav = _main.get_node("Room/MannequinNav")
 	await wait_physics_frames(4)
 

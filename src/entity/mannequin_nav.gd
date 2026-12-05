@@ -10,16 +10,40 @@ extends Node3D
 ##   the facing (+Z forward). Seated anchors are approached from 0.25 m in front.
 
 const SIT_APPROACH := 0.25
+const GROUP := &"mannequin_nav"
 
 var waypoints: Dictionary = {}   # name -> Vector3
 var anchors: Array[Dictionary] = []
 var _astar := AStar3D.new()
 var _ids: Dictionary = {}        # name -> id
 var _names: Dictionary = {}      # id -> name
+## Doorway waypoints and the doors through them: name -> {Door: open}. A doorway is
+## blocked while every door in it is closed.
+var _doors: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	rebuild()
+
+
+## Called by [Door]: the passage through [param waypoint] is open while any of its doors is.
+func set_door_state(waypoint: String, door: Object, open: bool) -> void:
+	if not _ids.has(waypoint):
+		return
+	if not _doors.has(waypoint):
+		_doors[waypoint] = {}
+	_doors[waypoint][door] = open
+	_astar.set_point_disabled(_ids[waypoint], is_blocked(waypoint))
+
+
+func is_blocked(waypoint: String) -> bool:
+	if not _doors.has(waypoint):
+		return false
+	for d in _doors[waypoint]:
+		if _doors[waypoint][d]:
+			return false
+	return true
 
 
 func rebuild() -> void:
@@ -82,17 +106,19 @@ func nearest_waypoint(p: Vector3) -> String:
 func route(from_wp: String, to_wp: String, avoid := Vector3.INF, avoid_radius := 0.0) -> PackedVector3Array:
 	if not _ids.has(from_wp) or not _ids.has(to_wp):
 		return PackedVector3Array()
+	if is_blocked(from_wp) or is_blocked(to_wp):
+		return PackedVector3Array()
 	var disabled: Array[int] = []
 	if avoid != Vector3.INF and avoid_radius > 0.0:
 		for n in waypoints:
 			if n == from_wp or n == to_wp:
 				continue
-			if _flat(waypoints[n]).distance_to(_flat(avoid)) < avoid_radius:
+			if _flat(waypoints[n]).distance_to(_flat(avoid)) < avoid_radius and not is_blocked(n):
 				_astar.set_point_disabled(_ids[n], true)
 				disabled.append(_ids[n])
 	var path := _astar.get_point_path(_ids[from_wp], _ids[to_wp])
 	for id in disabled:
-		_astar.set_point_disabled(id, false)
+		_astar.set_point_disabled(id, is_blocked(_names[id]))
 	return path
 
 

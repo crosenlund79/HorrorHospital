@@ -31,7 +31,7 @@ func _run() -> void:
 		if scratches is GlassScratches:
 			scratches.call("_on_timeout")
 	current_scene.get_node("Player").call("_step")
-	var mannequin := current_scene.get_node_or_null("Mannequin")
+	var mannequin := current_scene.get_node_or_null("MannequinFemale")
 	if mannequin:
 		for cue in ["step", "creak", "friction", "settle"]:
 			mannequin.call("_cue", cue)

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cscykhupud6cv"
-path="res://.godot/imported/mannequin.glb-893a193b5c959a1797a0731e8c35e33d.scn"
+uid="uid://bb4mn3f21ffo8"
+path="res://.godot/imported/mannequin_female.glb-ec1e3ad5394dd2cccf00f9ff6841bc34.scn"
 
 [deps]
 
-source_file="res://assets/models/mannequin.glb"
-dest_files=["res://.godot/imported/mannequin.glb-893a193b5c959a1797a0731e8c35e33d.scn"]
+source_file="res://assets/models/mannequin_female.glb"
+dest_files=["res://.godot/imported/mannequin_female.glb-ec1e3ad5394dd2cccf00f9ff6841bc34.scn"]
 
 [params]
 
@@ -118,11 +118,6 @@ _subresources={
 "iron_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/iron_paint.tres"
-},
-"mannequin_face": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/mannequin_face.tres",
-"use_external/path": "res://assets/materials/mannequin_face.tres"
 },
 "mannequin_skin": {
 "use_external/enabled": true,
