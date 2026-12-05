@@ -67,8 +67,10 @@ func _poses() -> void:
 	var b2 := Basis.looking_at(page - eye2, Vector3.UP) * Basis(Vector3.BACK, deg_to_rad(4.0))
 	_up = Transform3D(b2, eye2)
 	# drawn towards the page: the typed line, the hands still at the bottom of the view
-	var eye3 := Vector3(room.DESK_POS.x + 0.33, top + 0.29, tw.z - 0.01)
-	var line := tw + Vector3(0.03, 0.105, 0.0)
+	var pg := room.paper as MeshInstance3D
+	var page_box: AABB = pg.global_transform * pg.get_aabb() if pg else AABB(tw, Vector3.ZERO)
+	var line := Vector3(page_box.get_center().x, page_box.end.y - 0.016, page_box.get_center().z) if pg else tw + Vector3(0.03, 0.105, 0.0)
+	var eye3 := line + Vector3(0.31, 0.13, -0.01)
 	_read = Transform3D(Basis.looking_at(line - eye3, Vector3.UP) * Basis(Vector3.BACK, deg_to_rad(3.0)), eye3)
 	if body:
 		# slumped: one arm by the head, the other towards the glass; sitting up: both
@@ -88,6 +90,8 @@ func _process(delta: float) -> void:
 		base = base.interpolate_with(_read, smoothstep(0.0, 1.0, _lean))
 	var bob := Vector3(0, breath * lerpf(0.0025, 0.004, _lift), 0)
 	mount.global_transform = Transform3D(base.basis * Basis(Vector3.RIGHT, breath * 0.004), base.origin + bob)
+	# the eyes settle on the page: the view narrows a little as she leans in
+	camera.fov = lerpf(60.0, 46.0, smoothstep(0.0, 1.0, _lean))
 	if body:
 		body.lift = _lift
 		if _hands.size() == 4:
@@ -141,11 +145,14 @@ func _run() -> void:
 	_tween("_focus", 1.0, 6.0)
 	_tween("_lift", 1.0, 6.5, Tween.TRANS_SINE)
 	await _wait(7.0)
-	_tween("_lean", 1.0, 12.0)
-	await _wait(2.5)
-	# one key, by itself
+	# drawn to the page: she reads the last line
+	_tween("_lean", 1.0, 8.0)
+	await _wait(10.5)
+	# one key, by itself: the type bar strikes the page in front of her
 	_strike(ad)
 	await _wait(0.35)
+	# she pulls back - her hands lie on the desk, nowhere near the keys
+	_tween("_lean", 0.1, 1.6)
 	# silence: everything seems to hold its breath
 	var amb := AmbienceDirector.of(get_tree())
 	if amb:

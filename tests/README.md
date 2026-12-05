@@ -85,8 +85,9 @@ missing audio and once-per-session encounters. None of it judges look or feel.
 `tests/integration/test_op003.gd` covers the body standing under the camera with the head
 not drawn, the two-bone IK reaching a target, the hand touching a door handle before the
 door opens, the Carnival Window running to its blackout, the Burn Ward glow's conditions,
-the end of the prologue at the corridor's end door, and the cabin (props, panes, hands
-clear of the typewriter). None of it judges look, sound or timing.
+the end of the prologue at the corridor's end door; `tests/integration/test_cabin.gd` the
+cabin on its own (props, panes, hands clear of the typewriter). None of it judges look,
+sound or timing.
 
 1. Look down standing still and walking: belly, hands, legs and feet; no neck, no hair,
    nothing clipping into the view. Feet stay planted and step.
@@ -105,5 +106,8 @@ clear of the typewriter). None of it judges look, sound or timing.
    glow fills the Burn Ward for seconds, silently.
 8. E on the door at the east end of the corridor: fade to black, "End of Prologue", then
    the cabin: wake slumped on the desk, rain on the window over the lake, the glass, the
-   green typewriter, the typed line; one keystroke, silence, a second; her hands never on
-   the keys; black. Esc quits.
+   green typewriter; she leans in and reads the typed line; one key strikes the page, she
+   pulls back, silence, a second key - her hands on the desk, nowhere near the keys; black.
+   Esc quits.
+9. Nurses' station: the desk now stands about half a metre from the west wall so the
+   master fuse can be reached; check it still looks natural.

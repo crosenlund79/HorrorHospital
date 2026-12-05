@@ -19,7 +19,7 @@ PX_PER_IN = 120
 FONT = "/usr/share/fonts/X11/Type1/c0419bt_.pfb"
 LINE = "He turned around, and standing behind him was..."
 # top margin of the first line (in): the line sits just above the platen in the model
-LINE_Y_IN = 1.45
+LINE_Y_IN = 0.62   # just above the paper bail, where the last typed line shows
 LEFT_IN = 0.8
 rng = random.Random(1950)
 

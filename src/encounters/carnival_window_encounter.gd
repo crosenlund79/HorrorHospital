@@ -185,7 +185,7 @@ func _apply_level() -> void:
 func _build() -> void:
 	_root = Node3D.new()
 	_root.name = "CarnivalLights"
-	get_tree().current_scene.add_child(_root)
+	_scene().add_child(_root)
 	# far-off, rain-blurred lights: a big soft card well out in the dark
 	_glow = MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -226,6 +226,11 @@ func _teardown() -> void:
 	_glow = null
 
 
+## The scene this encounter belongs to (its owner), where the lights and the balloon go.
+func _scene() -> Node:
+	return owner if owner else get_tree().current_scene
+
+
 func _make_balloon() -> Node3D:
 	var b := MeshInstance3D.new()
 	b.name = "Balloon"
@@ -252,7 +257,7 @@ func _make_balloon() -> Node3D:
 	sm.albedo_color = Color(0.05, 0.05, 0.05)
 	string.material_override = sm
 	b.add_child(string)
-	get_tree().current_scene.add_child(b)
+	_scene().add_child(b)
 	var side := Vector3(-outward.z, 0, outward.x)
 	var pos := window_centre + outward * 3.2 + side * 0.35 + Vector3(0, 0.35, 0)
 	b.global_position = pos
