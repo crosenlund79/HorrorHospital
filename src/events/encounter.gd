@@ -62,7 +62,12 @@ func start() -> bool:
 
 
 func _go() -> void:
+	var ad := AudioDirector.of(get_tree())
+	if ad:
+		ad.encounter_state(true)
 	await run()
+	if ad and is_instance_valid(ad):
+		ad.encounter_state(false)
 	running = false
 	_last_end_ms = Time.get_ticks_msec()
 	finished.emit()

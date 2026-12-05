@@ -44,6 +44,9 @@ static var current_backend: int = Backend.STEAM_AUDIO
 @export_group("")
 ## Output bus of both backends ("World": spatial world sounds, filtered by perception effects).
 @export var bus := &"World"
+## When true, [member volume_db] is a loudness target: each stream is first brought to
+## about 0 LUFS using its measured loudness ([method AssetResolver.norm_db]).
+@export var normalize := false
 
 var _steam: AudioStreamPlayer3D
 var _native: AudioStreamPlayer3D
@@ -54,6 +57,7 @@ var _loop_offset := 0.0
 var _loop_started_ms := 0
 var _loop_pitch := 1.0
 var _loop_vary_db := 0.0
+var _norm_db := 0.0
 
 
 ## Switches every emitter in the tree (F2). Emitters created later pick it up in _ready.
@@ -134,6 +138,9 @@ func play(from_position := -1.0) -> void:
 		start = _rng.randf_range(0.0, stream.get_length()) if (looping and random_loop_offset) else 0.0
 	var vary := _rng.randf_range(-volume_variation_db, volume_variation_db)
 	var pitch := pitch_scale * (1.0 + _rng.randf_range(-pitch_variation, pitch_variation))
+	_norm_db = 0.0
+	if normalize:
+		_norm_db = minf(AssetResolver.norm_db(stream), AssetResolver.max_gain_db(stream, NORMALIZED_CEILING_DB) - volume_db)
 	if looping:
 		_set_loop(stream, true)
 		_loop_vary_db = vary
@@ -229,7 +236,11 @@ func _active_player() -> AudioStreamPlayer3D:
 
 
 func _effective_volume_db(player: AudioStreamPlayer3D) -> float:
-	return volume_db + (native_volume_offset_db if player == _native else 0.0)
+	return volume_db + _norm_db + (native_volume_offset_db if player == _native else 0.0)
+
+
+## Peak ceiling at the source for normalised sounds (dBFS before distance attenuation).
+const NORMALIZED_CEILING_DB := 4.0
 
 
 func _load_streams() -> void:
@@ -247,8 +258,13 @@ static func _set_loop(stream: AudioStream, enabled: bool) -> void:
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = enabled
 	elif stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if enabled else AudioStreamWAV.LOOP_DISABLED
+		var w := stream as AudioStreamWAV
+		# keep loop points set on import (tools/audio/configure_imports.py)
+		if enabled and w.loop_mode != AudioStreamWAV.LOOP_DISABLED and w.loop_end > w.loop_begin:
+			return
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD if enabled else AudioStreamWAV.LOOP_DISABLED
 		if enabled:
-			(stream as AudioStreamWAV).loop_end = int((stream as AudioStreamWAV).get_length() * (stream as AudioStreamWAV).mix_rate)
+			w.loop_begin = 0
+			w.loop_end = int(w.get_length() * w.mix_rate)
 	elif stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = enabled

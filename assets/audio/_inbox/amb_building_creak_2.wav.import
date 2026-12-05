@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/amb_building_creak_2.wav-e6f7919d9e8a8e18b106
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

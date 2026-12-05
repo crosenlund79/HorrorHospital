@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://src/encounters/cane_encounter.gd" id="12"]
 [ext_resource type="Script" path="res://src/encounters/burn_ward_encounter.gd" id="13"]
 [ext_resource type="Script" path="res://src/encounters/sink_encounter.gd" id="14"]
+[ext_resource type="Script" path="res://src/audio/ambience_director.gd" id="15"]
+[ext_resource type="Script" path="res://src/audio/music_director.gd" id="16"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -23,6 +25,12 @@ runtime = ExtResource("2")
 
 [node name="AudioDirector" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("16")
 
 [node name="Room" parent="." instance=ExtResource("3")]
 

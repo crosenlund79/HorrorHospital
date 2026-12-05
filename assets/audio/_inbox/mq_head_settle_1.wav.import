@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/mq_head_settle_1.wav-4c0146cbb5310b571f82a3aa
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

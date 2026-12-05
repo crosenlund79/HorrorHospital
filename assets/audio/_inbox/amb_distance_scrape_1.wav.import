@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/amb_distance_scrape_1.wav-d29a13db82629902016
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

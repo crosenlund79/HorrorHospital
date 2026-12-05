@@ -30,9 +30,10 @@ func run() -> void:
 		var h := ctx.detach_head(m, fwd * rng.randf_range(0.3, 0.8) + Vector3.UP * rng.randf_range(0.4, 1.0))
 		if h:
 			ctx.sound("mq_head_detach", h.global_position)
-			ctx.later(rng.randf_range(1.0, 1.8), func():
-				if is_instance_valid(h):
-					h.add_child(RollingHead.new()))
+			# the drop and bounces sound at once; it starts rolling a moment later
+			var roller := RollingHead.new()
+			roller.start_delay = rng.randf_range(1.0, 1.8)
+			h.add_child(roller)
 		await ctx.wait(rng.randf_range(0.35, 1.1))
 	await ctx.wait(14.0)
 	var after := ctx.layer("mus_aftermath", {"fade_in": 4.0})

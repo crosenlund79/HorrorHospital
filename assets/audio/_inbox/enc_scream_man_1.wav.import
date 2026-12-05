@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/enc_scream_man_1.wav-ade6e142c3c9aba97adeadba
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

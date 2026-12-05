@@ -22,28 +22,55 @@ const STEAM_CONFIGS := {
 ## sound ends, so idle ones never hold a Steam Audio simulation source.
 const POOL_SIZE := 16
 const MUSIC_BUS := &"Music"
+## Non-spatial layers other than music (drones, encounter layers, "inside the head").
+const LAYER_BUS := &"Ambience"
 const WORLD_BUS := &"World"
 
-## Tuning table: default level (dB) and variation per logical sound. Absent = 0 dB.
+## Tuning table: loudness target (LUFS at the source, before distance and occlusion),
+## volume variation (dB) and pitch variation per logical sound. Each variation is first
+## brought to about 0 LUFS from its measured loudness (assets/audio/loudness.cfg, see
+## [method AssetResolver.norm_db]), so the targets compare sounds, not files. Absent
+## names use [constant DEFAULT_TARGET].
+const DEFAULT_TARGET := -24.0
 const LEVELS := {
-	"door_open": [-4.0, 2.0, 0.04], "door_close": [-3.0, 2.0, 0.04], "door_locked": [-2.0, 2.0, 0.05],
-	"door_creak_slow": [-4.0, 1.0, 0.03], "door_slam": [2.0, 1.0, 0.03], "door_pound": [2.0, 2.0, 0.04],
-	"pullcord_click": [-8.0, 2.0, 0.06], "bulb_hum": [-26.0, 0.0, 0.0], "light_flicker": [-12.0, 3.0, 0.05],
-	"fuse_off": [-2.0, 0.0, 0.0], "fuse_on": [-2.0, 0.0, 0.0], "power_hum": [-22.0, 0.0, 0.0],
-	"doll_interact": [-6.0, 1.0, 0.03], "doll_crier": [-8.0, 0.0, 0.0], "cane_interact": [-6.0, 1.0, 0.03],
-	"crib_interact": [-5.0, 2.0, 0.04],
-	"mq_head_detach": [-2.0, 2.0, 0.05], "mq_head_impact": [-2.0, 2.0, 0.08], "mq_head_roll": [-6.0, 0.0, 0.0],
-	"mq_head_settle": [-6.0, 2.0, 0.05], "mq_collapse_clatter": [-1.0, 2.0, 0.05], "mq_collapse_heavy": [6.0, 1.0, 0.03],
-	"spider_skitter": [-20.0, 4.0, 0.12], "roach_skitter": [-16.0, 4.0, 0.12], "roach_flutter": [-18.0, 3.0, 0.1],
-	"enc_scream_man": [4.0, 2.0, 0.04], "enc_scream_woman": [4.0, 2.0, 0.04], "enc_scream_child": [3.0, 2.0, 0.04],
-	"enc_run_adult": [0.0, 2.5, 0.06], "enc_run_child": [-4.0, 2.5, 0.06],
-	"enc_fire_ignite": [6.0, 0.0, 0.0], "enc_fire_roar": [4.0, 0.0, 0.0], "enc_fire_crackle": [-2.0, 0.0, 0.0],
-	"enc_scream_muffled": [-2.0, 1.0, 0.03],
-	"enc_drain_scratch": [-6.0, 2.0, 0.05], "enc_spiders_porcelain": [-8.0, 0.0, 0.0], "enc_drain_gurgle": [-6.0, 0.0, 0.0],
-	"amb_building_creak": [-14.0, 4.0, 0.08],
-	# non-spatial layers
-	"mus_drone_ward": [-20.0, 0.0, 0.0], "mus_encounter_swell": [-8.0, 0.0, 0.0], "mus_aftermath": [-16.0, 0.0, 0.0],
-	"amb_room_tone": [-24.0, 0.0, 0.0], "enc_cane_impact_sub": [0.0, 0.0, 0.0], "enc_woozy": [-10.0, 0.0, 0.0],
+	# doors, switches, electricity
+	"door_open": [-21.0, 1.5, 0.04], "door_close": [-20.0, 1.5, 0.04], "door_locked": [-21.0, 1.5, 0.05],
+	"door_creak_slow": [-25.0, 1.0, 0.03], "door_slam": [-12.0, 1.0, 0.03], "door_pound": [-13.0, 1.5, 0.04],
+	"pullcord_click": [-27.0, 1.5, 0.06], "bulb_hum": [-46.0, 0.0, 0.0], "light_flicker": [-30.0, 2.0, 0.05],
+	"fuse_off": [-19.0, 0.0, 0.02], "fuse_on": [-19.0, 0.0, 0.02], "power_hum": [-40.0, 0.0, 0.0],
+	# props
+	"doll_interact": [-27.0, 1.0, 0.03], "doll_crier": [-22.0, 0.0, 0.0], "cane_interact": [-26.0, 1.0, 0.03],
+	"crib_interact": [-26.0, 1.5, 0.04],
+	# mannequins (template_ sounds included)
+	"mannequin_step": [-22.0, 2.0, 0.04], "mannequin_creak": [-24.0, 2.0, 0.05], "mannequin_friction": [-27.0, 2.0, 0.05],
+	"mannequin_settle": [-25.0, 2.0, 0.04],
+	"mq_head_detach": [-18.0, 1.5, 0.05], "mq_head_impact": [-20.0, 2.0, 0.08], "mq_head_roll": [-25.0, 0.0, 0.0],
+	"mq_head_settle": [-23.0, 1.5, 0.05], "mq_collapse_clatter": [-16.0, 1.5, 0.05], "mq_collapse_heavy": [-9.0, 1.0, 0.03],
+	# creatures
+	"spider_skitter": [-41.0, 3.0, 0.12], "roach_skitter": [-37.0, 3.0, 0.12], "roach_flutter": [-38.0, 2.0, 0.1],
+	# encounters
+	"enc_scream_man": [-11.0, 1.5, 0.04], "enc_scream_woman": [-11.0, 1.5, 0.04], "enc_scream_child": [-12.0, 1.5, 0.04],
+	"enc_run_adult_step": [-15.0, 2.0, 0.05], "enc_run_child_step": [-19.0, 2.0, 0.05],
+	"enc_fire_ignite": [-9.0, 0.0, 0.0], "enc_fire_roar": [-15.0, 0.0, 0.0], "enc_fire_crackle": [-21.0, 0.0, 0.0],
+	"enc_scream_muffled": [-18.0, 1.0, 0.03],
+	"enc_drain_scratch": [-27.0, 1.5, 0.05], "enc_spiders_porcelain": [-29.0, 0.0, 0.0], "enc_drain_gurgle": [-22.0, 1.0, 0.04],
+	"enc_carnival_distant": [-24.0, 0.0, 0.0], "enc_carnival_rise": [-8.0, 0.0, 0.0], "enc_clown_horn": [-11.0, 0.0, 0.0],
+	"enc_clown_laughter": [-13.0, 0.0, 0.0],
+	# ambience: rare positional sounds (see [Soundscape])
+	"amb_building_creak": [-32.0, 3.0, 0.08], "amb_pipe_knocking": [-31.0, 3.0, 0.06], "amb_distance_bang": [-27.0, 2.0, 0.05],
+	"amb_distance_scrape": [-31.0, 2.0, 0.05], "amb_air_whistle": [-37.0, 2.0, 0.04], "amb_phantom_steps": [-31.0, 2.0, 0.03],
+	"amb_child_laughter": [-35.0, 1.5, 0.03], "amb_whisper": [-35.0, 1.5, 0.03], "amb_sobbing": [-37.0, 1.5, 0.03],
+	"amb_breathing": [-38.0, 1.5, 0.03],
+	# player body
+	"player_cloth_rustle": [-37.0, 3.0, 0.08], "player_hand_contact": [-31.0, 2.0, 0.06],
+	# cabin
+	"typewriter_key": [-17.0, 1.0, 0.02], "typewriter_mechanism": [-22.0, 1.0, 0.02], "whiskey_ice": [-31.0, 1.0, 0.03],
+	"amb_cabin_wood_creak": [-33.0, 2.0, 0.05],
+	# non-spatial layers (absolute LUFS; no distance)
+	"mus_encounter_swell": [-22.0, 0.0, 0.0], "mus_aftermath": [-32.0, 0.0, 0.0],
+	"amb_room_tone": [-44.0, 0.0, 0.0], "enc_cane_impact_sub": [-15.0, 0.0, 0.0], "enc_woozy": [-28.0, 0.0, 0.0],
+	"player_breathing": [-47.0, 0.0, 0.0], "player_wake": [-30.0, 0.0, 0.0],
+	"amb_cabin_room": [-40.0, 0.0, 0.0], "amb_forest_night": [-42.0, 0.0, 0.0],
 }
 
 var _pool: Array[SpatialEmitter] = []
@@ -79,7 +106,7 @@ func _ready() -> void:
 
 
 static func level(sound: String) -> Array:
-	return LEVELS.get(sound, [0.0, 0.0, 0.0])
+	return LEVELS.get(sound, [DEFAULT_TARGET, 0.0, 0.0])
 
 
 ## True when any variation of [param sound] exists (packaged or user-supplied).
@@ -181,9 +208,10 @@ func play_2d(sound: String, opts := {}) -> AudioStreamPlayer:
 		return null
 	var p := AudioStreamPlayer.new()
 	p.name = "Layer_" + sound
-	p.bus = _bus(MUSIC_BUS)
+	p.bus = _bus(LAYER_BUS)
 	p.stream = set[_rng.randi_range(0, set.size() - 1)]
-	var target: float = opts.get("volume_db", level(sound)[0])
+	var target: float = opts.get("volume_db", level(sound)[0]) + opts.get("gain_db", 0.0)
+	target += minf(AssetResolver.norm_db(p.stream), AssetResolver.max_gain_db(p.stream, -1.0) - target)
 	var fade_in: float = opts.get("fade_in", 0.0)
 	p.volume_db = -60.0 if fade_in > 0.0 else target
 	add_child(p)
@@ -264,6 +292,24 @@ func _bed_next() -> void:
 		_bed_play(set[_rng.randi_range(0, set.size() - 1)], _bed_crossfade)
 
 
+# ---------------------------------------------------------------- encounters
+
+var _active_encounters := 0
+
+
+## Called by [Encounter]: while any runs, the music ducks and random ambience pauses.
+func encounter_state(active: bool) -> void:
+	_active_encounters = maxi(_active_encounters + (1 if active else -1), 0)
+	var on := _active_encounters > 0
+	var music := MusicDirector.of(get_tree())
+	if music:
+		music.duck(-14.0 if on else 0.0, 2.0 if on else 12.0)
+	var amb := AmbienceDirector.of(get_tree())
+	if amb:
+		amb.set_encounter_active(on)
+		amb.duck(-6.0 if on else 0.0, 3.0 if on else 15.0)
+
+
 # ---------------------------------------------------------------- perception
 
 ## Muffles and smears the world (not the music): 0 = clear, 1 = strongly muffled.
@@ -293,6 +339,7 @@ func _make_emitter(n: String, looping: bool, steam: String) -> SpatialEmitter:
 	e.random_loop_offset = true
 	e.steam_config = STEAM_CONFIGS.get(steam, null)
 	e.native_unit_size = 1.0
+	e.normalize = true
 	add_child(e)
 	return e
 

@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/amb_pipe_knocking_2.wav-ad177d4cf42613183b891
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

@@ -14,8 +14,20 @@ extends RefCounted
 
 const AUDIO_FALLBACK_DIR := "res://assets/audio/"
 ## Packaged audio delivered by the user (plain logical names, no template_ prefix). It
-## ranks above the template_ defaults and below custom/ overrides.
+## ranks above the template_ defaults and below custom/ overrides. Subfolders are searched
+## too, and a file name may carry a title after " - " ("mus_ward_1 - Some Title.mp3").
 const AUDIO_DELIVERED_DIR := "res://assets/audio/_inbox/"
+## Sounds derived by tools/audio/ from delivered recordings (e.g. single footsteps cut
+## from a sprint take). Same rank as the delivered audio.
+const AUDIO_DERIVED_DIR := "res://assets/audio/_derived/"
+## Measured loudness of the packaged audio (tools/audio/configure_imports.py).
+const LOUDNESS_TABLE := "res://assets/audio/loudness.cfg"
+## Assumed loudness of a sound that was not measured (e.g. a custom/ override).
+const DEFAULT_LUFS := -20.0
+## How far each variation is pulled towards its set's median loudness (0..1), and the
+## largest correction applied.
+const VARIATION_BALANCE := 0.75
+const MAX_BALANCE_DB := 10.0
 const GRAPHICS_FALLBACK_DIR := "res://assets/graphics/"
 const FALLBACK_PREFIX := "template_"
 const AUDIO_FALLBACK_EXTS: PackedStringArray = ["ogg", "wav", "mp3"]
@@ -29,7 +41,8 @@ var override_root: String
 var _cache: Dictionary = {}
 var _override_audio_files: Variant = null   # PackedStringArray, listed once
 var _fallback_audio_files: Variant = null
-var _delivered_audio_files: Variant = null
+var _delivered_audio_files: Variant = null   # Dictionary: stem-with-ext -> res:// path
+var _loudness: Variant = null                # Dictionary: path below assets/audio -> LUFS
 
 
 func _init(p_override_root: String = "") -> void:
@@ -77,9 +90,11 @@ func get_audio_set(logical_name: String) -> Array[AudioStream]:
 			custom[_variation_key(f, logical_name, "")] = s
 	var delivered := {}
 	if not custom.has(""):
-		for f in _variation_files(_delivered_files(), logical_name, ""):
-			var r = load(AUDIO_DELIVERED_DIR + f)
+		var files: Dictionary = _delivered_files()
+		for f in _variation_files(PackedStringArray(files.keys()), logical_name, ""):
+			var r = load(files[f])
 			if r is AudioStream:
+				_tag_loudness(r, files[f])
 				delivered[_variation_key(f, logical_name, "")] = r
 	if not custom.has("") and not delivered.has(""):
 		for f in _variation_files(_fallback_files(), logical_name, FALLBACK_PREFIX):
@@ -87,6 +102,7 @@ func get_audio_set(logical_name: String) -> Array[AudioStream]:
 			if not picked.has(k):
 				var r = load(AUDIO_FALLBACK_DIR + f)
 				if r is AudioStream:
+					_tag_loudness(r, AUDIO_FALLBACK_DIR + f)
 					picked[k] = r
 	for k in delivered:
 		picked[k] = delivered[k]
@@ -97,8 +113,54 @@ func get_audio_set(logical_name: String) -> Array[AudioStream]:
 	var out: Array[AudioStream] = []
 	for k in keys:
 		out.append(picked[k])
+	_balance(out)
 	_cache[key] = out
 	return out
+
+
+## Sets meta "norm_db" on every stream of a set: the gain that brings it to 0 LUFS
+## (integrated), with each variation pulled towards the set's median loudness. Streams
+## without a measurement (custom/ overrides) assume the set median, or DEFAULT_LUFS.
+static func _balance(streams: Array[AudioStream]) -> void:
+	var known: Array[float] = []
+	for s in streams:
+		if s.has_meta("lufs"):
+			known.append(float(s.get_meta("lufs")))
+	known.sort()
+	var median := DEFAULT_LUFS
+	if not known.is_empty():
+		median = known[known.size() / 2] if known.size() % 2 == 1 else (known[known.size() / 2 - 1] + known[known.size() / 2]) * 0.5
+	for s in streams:
+		var m: float = float(s.get_meta("lufs")) if s.has_meta("lufs") else median
+		var trim := clampf(-(m - median) * VARIATION_BALANCE, -MAX_BALANCE_DB, MAX_BALANCE_DB)
+		s.set_meta("norm_db", -median + trim)
+
+
+## Gain (dB) that brings [param stream] to about 0 LUFS; 0 when unknown.
+static func norm_db(stream: AudioStream) -> float:
+	return float(stream.get_meta("norm_db", -DEFAULT_LUFS)) if stream != null else 0.0
+
+
+## The most gain [param stream] takes before its peaks pass [param ceiling_db] dBFS (a
+## spiky sound normalised by loudness would otherwise clip). Large when unknown.
+static func max_gain_db(stream: AudioStream, ceiling_db := 0.0) -> float:
+	return ceiling_db - float(stream.get_meta("peak_db", -1.0)) if stream != null else 0.0
+
+
+func _tag_loudness(stream: Resource, path: String) -> void:
+	if _loudness == null:
+		_loudness = {}
+		var cfg := ConfigFile.new()
+		if cfg.load(LOUDNESS_TABLE) == OK:
+			for section in ["lufs", "peak"]:
+				if cfg.has_section(section):
+					for k in cfg.get_section_keys(section):
+						_loudness[section + ":" + k] = float(cfg.get_value(section, k))
+	var rel := path.trim_prefix(AUDIO_FALLBACK_DIR)
+	if _loudness.has("lufs:" + rel):
+		stream.set_meta("lufs", _loudness["lufs:" + rel])
+	if _loudness.has("peak:" + rel):
+		stream.set_meta("peak_db", _loudness["peak:" + rel])
 
 
 ## Files in [param files] that are variations of [param logical_name] (with prefix).
@@ -110,7 +172,7 @@ static func _variation_files(files: PackedStringArray, logical_name: String, pre
 		var ext := f.get_extension().to_lower()
 		if not AUDIO_OVERRIDE_EXTS.has(ext):
 			continue
-		var stem := f.get_basename()
+		var stem := _stem(f)
 		var ok := stem == base
 		if not ok and stem.begins_with(base + "_"):
 			ok = stem.substr(base.length() + 1).is_valid_int()
@@ -120,8 +182,15 @@ static func _variation_files(files: PackedStringArray, logical_name: String, pre
 	return out
 
 
-static func _variation_key(file: String, logical_name: String, prefix: String) -> String:
+## File name without extension and without a " - title" suffix.
+static func _stem(file: String) -> String:
 	var stem := file.get_basename()
+	var cut := stem.find(" - ")
+	return stem.substr(0, cut) if cut > 0 else stem
+
+
+static func _variation_key(file: String, logical_name: String, prefix: String) -> String:
+	var stem := _stem(file)
 	var base := prefix + logical_name
 	return "" if stem == base else str(int(stem.substr(base.length() + 1)))
 
@@ -143,16 +212,26 @@ func _override_files() -> PackedStringArray:
 	return _override_audio_files
 
 
-func _delivered_files() -> PackedStringArray:
+## Delivered and derived files: file name -> res:// path (subfolders included).
+func _delivered_files() -> Dictionary:
 	if _delivered_audio_files == null:
-		var out := PackedStringArray()
-		if DirAccess.dir_exists_absolute(AUDIO_DELIVERED_DIR):
-			for f in DirAccess.get_files_at(AUDIO_DELIVERED_DIR):
-				var name := f.trim_suffix(".import").trim_suffix(".remap")
-				if not out.has(name):
-					out.append(name)
+		var out := {}
+		for dir in [AUDIO_DELIVERED_DIR, AUDIO_DERIVED_DIR]:
+			_collect(dir, out, 0)
 		_delivered_audio_files = out
 	return _delivered_audio_files
+
+
+static func _collect(dir: String, out: Dictionary, depth: int) -> void:
+	if not DirAccess.dir_exists_absolute(dir) or depth > 3:
+		return
+	# exported packs list "x.wav.import"/"x.remap" entries, not the source files
+	for f in DirAccess.get_files_at(dir):
+		var name := f.trim_suffix(".import").trim_suffix(".remap")
+		if AUDIO_OVERRIDE_EXTS.has(name.get_extension().to_lower()) and not out.has(name):
+			out[name] = dir.path_join(name)
+	for d in DirAccess.get_directories_at(dir):
+		_collect(dir.path_join(d), out, depth + 1)
 
 
 func _fallback_files() -> PackedStringArray:

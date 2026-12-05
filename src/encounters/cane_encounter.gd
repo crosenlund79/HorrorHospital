@@ -25,9 +25,10 @@ func run() -> void:
 	var swell := ctx.layer("mus_encounter_swell")
 	await ctx.wait(0.8)
 	var runners := [
-		["enc_run_adult", "enc_scream_man", 4.6, 0.30, 0.0, 0.28, 1.7],
-		["enc_run_adult", "enc_scream_woman", 4.3, 0.29, 0.35, -0.25, 1.6],
-		["enc_run_child", "enc_scream_child", 3.8, 0.23, 0.55, 0.0, 1.1],
+		# [feet, voice, speed m/s, step interval s, start delay s, side offset m, voice height m]
+		["enc_run_adult_step", "enc_scream_man", 4.6, 0.27, 0.0, 0.28, 1.7],
+		["enc_run_adult_step", "enc_scream_woman", 4.3, 0.25, 0.35, -0.25, 1.6],
+		["enc_run_child_step", "enc_scream_child", 3.8, 0.235, 0.55, 0.0, 1.1],
 	]
 	var longest := 0.0
 	for r in runners:

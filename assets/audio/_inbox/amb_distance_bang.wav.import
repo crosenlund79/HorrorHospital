@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/amb_distance_bang.wav-6cd81b249cf35a9187520b5
 [params]
 
 force/8_bit=false
-force/mono=false
+force/mono=true
 force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false

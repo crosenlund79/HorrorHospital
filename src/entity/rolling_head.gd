@@ -14,6 +14,8 @@ signal settled(head: RigidBody3D)
 @export var settle_radius := 1.6
 ## Seconds after which it gives up (blocked by a closed door, say) and settles.
 @export var give_up_after := 45.0
+## Seconds of plain physics (falling, bouncing, with impact sounds) before it starts rolling.
+@export var start_delay := 0.0
 
 var rb: RigidBody3D
 var nav: MannequinNav
@@ -56,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	var pos := rb.global_position
 	var speed := rb.linear_velocity.length()
 	_update_roll_sound(speed)
+	if _age < start_delay:
+		return
 	var to_player := _flat(player.global_position - pos)
 	if not _settling and (to_player.length() < settle_radius or _age > give_up_after):
 		_settling = true
