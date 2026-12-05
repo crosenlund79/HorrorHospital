@@ -346,9 +346,11 @@ def build_shaft():
         add_box(b, (1.4, SHAFT_BOTTOM, 0.0), (1.6, SHAFT_TOP, 3.45))
         add_box(b, (-1.4, SHAFT_BOTTOM, 3.25), (1.4, SHAFT_TOP, 3.45))
         add_box(b, (-1.6, SHAFT_BOTTOM - 0.2, 0.0), (1.6, SHAFT_BOTTOM, 3.45))
-        wall_run(b, "x", 0.0, 0.15, -1.4, 1.4,
-                 [(-0.65, 0.65, BSM_Y, BSM_Y + 2.2), (-0.65, 0.65, VOID_Y, VOID_Y + 2.2)],
-                 SHAFT_BOTTOM, -0.3)
+        # two height bands: wall_run fills an opening's whole column above and below it,
+        # so openings stacked in one column each get their own band
+        mid = (BSM_Y + 2.2 + VOID_Y) / 2
+        wall_run(b, "x", 0.0, 0.15, -1.4, 1.4, [(-0.65, 0.65, BSM_Y, BSM_Y + 2.2)], SHAFT_BOTTOM, mid)
+        wall_run(b, "x", 0.0, 0.15, -1.4, 1.4, [(-0.65, 0.65, VOID_Y, VOID_Y + 2.2)], mid, -0.3)
         # floor-level ledges (each storey's slab edge) and buffers in the pit
         for k in range(1, 5):
             y = -3.6 * k

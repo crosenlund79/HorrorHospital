@@ -140,6 +140,34 @@ the proposed recordings are in `docs/DIALOGUE_MANIFEST.md`, awaiting approval). 
 by the user is in `assets/audio/_inbox/`; its provenance and licences are the user's
 records.
 
+## Operation 005 — The Descent
+
+**Textures (Poly Haven, CC0 1.0)**, fetched by `tools/basement/fetch_op005_textures.py` as 1k
+JPGs and shipped as `assets/graphics/template_*`: `concrete_wall_006` (`template_bsm_wall_*`),
+`concrete_floor_worn_001` (`template_bsm_floor_*`), `concrete_wall_004`
+(`template_bsm_ceiling_*`), `green_metal_rust` (`template_elev_wall_*`, also the car and
+landing doors), `metal_plate` (`template_elev_floor_*`), `rusty_metal_02`
+(`template_bsm_pipe_*`). Procedural (original): `template_elev_dial`, `template_elev_panel`,
+`template_bsm_sign` (lettering in GNU FreeSans, rasterised; the font is not shipped).
+
+**Models:** the elevator car, landings, shaft and the basement shell are original
+(`tools/blender/build_op005.py`); basement props reuse the Poly Haven CC0 models listed above.
+The lighter hand (`assets/models/lighter_hand.glb`) is cut from Claire's own MPFB body and
+sweater (CC0) by `tools/blender/build_lighter_hand.py`; the lighter itself is original.
+
+**Audio (ElevenLabs, generated for this project, same terms as above).** Claire's voice
+(`eleven_v3`, the user's chosen voice): 28 monologue lines, two takes each
+(`template_vo_claire_*`), breathing (calm and heavy), gasps and waking (`template_claire_*`).
+Sound effects (`eleven_text_to_sound_v2`): elevator motor and rattle loops, start, stop,
+bell, buttons, door open/close, halt screech, forced doors, door strain, violent slam,
+restart (`template_elev_*`); `template_enc_beyond_doors`, `template_enc_hands_dissolve`;
+lighter open, strike, failed strike, close, flame loop (`template_lighter_*`);
+`template_bsm_drip_puddle`. Processed by `tools/audio/process_op005_audio.py` (mono 44.1 kHz,
+trimmed, loops crossfaded, peaks -1 dBFS, Ogg Vorbis). The basement's ambience reuses the
+ward's room tone, drones, drips and the user's `amb_pipe_knocking`.
+
+**Credits consumed (Operation 005 cap 10,000):** 4,496 (113 successful generations).
+
 ## Main menu (Operation 004)
 
 The lake scene is procedural (original code): terrain, conifers, cabin and hospital shapes,

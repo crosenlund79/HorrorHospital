@@ -141,3 +141,34 @@ one-press door toggle. None of it judges look, sound or timing.
 7. Carnival Window: the balloon is a red latex balloon with a tied neck and a dangling
    string, a dim silhouette against the faint glow. The doll sits slumped against the head
    rail of its bed, legs splayed, one hand in its lap.
+
+## Operation 005 — additional manual checklist
+
+`tests/integration/test_op005.gd` covers the doll being the E target beside its bed, a
+mirror behind walls not counting as in sight, the mannequins' much longer rests, a
+recording behind every line of Claire's, the dead elevator buttons on floor 3, a full ride
+down through a forced black-hands encounter (car and player arrive together, basement shown
+and ward hidden, -1 dead in the basement) and back up, and the lighter lighting and going
+out. None of it judges look, sound, timing or frame rate.
+
+1. Hallway performance: walk the corridor past the bathroom and room A with the mirrors in
+   and out of view; no long stalls (a short hitch the first time a new area comes into
+   view is a shader compiling).
+2. Mannequins: long stretches of stillness; moves are rarer and not on a rhythm.
+3. Doll: E on the doll; its head comes off, rolls across the floor with rolling sounds and
+   settles.
+4. Claire: her voice on waking, the spider, after encounters, now and then while exploring,
+   at the elevator and in the basement; never during an encounter; subtitles match.
+5. Elevator: linen-room door at the corridor's east end, call button, doors open; inside
+   only -1 works (others click dead, with a line the first time). Slow descent; the dial
+   needles follow; motor and rattle come from the car. In the basement only 3 works.
+6. Black hands (forced 80% on the first descent): screech and jolt, lights out, then a
+   dim lamp; black fingers pry the doors a few centimetres; beyond only darkness; a sound
+   from beyond; the fingers strain; the doors slam; the fingers dissolve into black mist;
+   the lamp and motor return and the car goes on down.
+7. Basement: much darker than the ward; the failing bulb in the lobby, a cold glow under
+   the light-well; drips and the odd pipe knock; standing in the dark, Claire mentions the
+   lighter.
+8. Lighter (F): hand rises, lid flips, strike (sometimes twice); the flame sways as you turn
+   and leans near the light-well; warm light with moving shadows; F closes it and the hand
+   drops away.

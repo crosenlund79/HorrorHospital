@@ -1,23 +1,35 @@
 # Unwritten Memories
 
-*(Operation 004.)* A first-person horror prologue. Claire, a writer, comes to in a small
+*(Operation 005 — The Descent.)* A first-person horror prologue. Claire, a writer, comes to in a small
 1950s–60s hospital ward, abandoned for decades, at night in the rain. Three jointed shop
 mannequins (a man, a woman and a child) move only when nobody is looking at them, and five
 one-time encounters wait in the ward. Opening the door at the east end of the corridor ends
 the prologue; a short cinematic in her woodland cabin follows, then the main menu.
 Operation 000 (one room, commit `eb12a74`), Operation 001 (branch `backup/op001-20261205`),
-Operation 002 (`backup/op002-20261205`) and Operation 003 (`backup/op003-20261205`) are
-preserved.
+Operation 002 (`backup/op002-20261205`), Operation 003 (`backup/op003-20261205`) and
+Operation 004 (`backup/op004-20261205`) are preserved.
 
 - **Main menu:** a live view across a lake at night to the writer's lit cabin, rain on the
   water, drifting mist, reeds and trees in the wind, and the hospital rising dark above the
   forest behind. New Game, Continue (disabled until saving exists), Settings, Credits, Exit.
 - **Opening:** Claire wakes blurred and dulled, breathes, mutters, shakes her head; focus and
   sound return and control comes back as her vision steadies.
-- **Inner monologue:** a few understated lines, each said at most once, never during an
-  encounter, subtitled (`src/monologue/`, `assets/dialogue/claire_monologue.json`). Recordings
-  are proposed in `docs/DIALOGUE_MANIFEST.md` and not yet generated: until then the
-  subtitles appear alone and her breathing is silent.
+- **Claire's voice:** understated lines in her recorded voice (ElevenLabs), each said at
+  most once and subtitled: waking, the spider, reactions after encounters, occasional
+  observations while exploring, the elevator and the basement. She never speaks during an
+  encounter or over an important sound. Breathing (heavier after a scare), gasps and waking
+  are recorded too (`src/monologue/`, `assets/dialogue/claire_monologue.json`).
+- **The elevator:** behind the linen-room door at the corridor's east end, a 1950s bed lift
+  with worn metal, hand-folded doors, an analogue floor dial and faded buttons. The ward is
+  floor 3; only -1 works there (from the basement only 3). It travels slowly, with motor,
+  rattle and cable sounds from the car itself. On the way down it may stop dead halfway
+  (80% on the first descent, 15% later): the light dies, and something forces the doors.
+- **The basement (-1):** much darker: damp concrete, pipes, a boiler room under a
+  light-well, storage, laundry and an electrical room, the mortuary locked at the end.
+  Atmosphere and exploration only.
+- **The lighter (F):** Claire always carries a flip-top lighter. Her hand raises it, the lid
+  opens and she strikes it (not always the first time); the flame flickers with her
+  movement and drafts and throws warm, limited light with shadows. F again closes it.
 
 - **The ward:** main corridor, shared ward (five beds), two patient rooms, nurses' station,
   bathroom. Natural decay: flaking two-tone paint along its crack network, rising damp and
@@ -74,11 +86,12 @@ preserved.
 | --- | --- |
 | W A S D | Walk |
 | Mouse | Look |
-| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the door at the end of the corridor |
+| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the elevator's buttons, the door at the end of the corridor |
 | F1 | Toggle clean / found-footage rendering (remembered) |
 | F2 | Toggle Steam Audio / native Godot spatialisation (remembered) |
 | F3 / F4 | Music quieter / louder (3 dB steps; remembered) |
 | F5 | Music off / on (remembered) |
+| F | Lighter on / off |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
 
 The game starts in the main menu (fullscreen). Settings (also in the pause menu): master,
@@ -133,12 +146,14 @@ direction, distance, occlusion and room acoustics. The full contract is in `asse
 | `src/props/` | Doors, locked doors, hanging bulbs, master fuse and power grid, interactable props |
 | `src/events/` | Reusable event system: triggers (interact, room entry, proximity, sequential gaze), `Encounter` base, `EventContext` steps |
 | `src/encounters/` | The doll, cane, burn ward, sink and carnival window encounters (with the 3D red balloon); the Burn Ward glow |
+| `src/elevator/` | The elevator: car, doors, dials and buttons, travel between floors 3 and -1, the black hands encounter |
+| `src/basement/` | The basement level: lights, exposure limit, drips, pipe knocks, drafts |
 | `src/cabin/` | The End of Prologue cabin: room, posed body, cinematic |
 | `src/creatures/` | Spiders and cockroaches (shader-animated legs, population director) |
 | `src/mirror/` | Real-time planar mirrors (reflected off-axis camera) and the aged-mirror shader |
 | `src/weather/` | Lightning and distance-dependent thunder |
 | `src/audio/` | `SpatialEmitter` (Steam Audio / native per source), `AudioDirector` (one-shots, loops, travelling sources, layers, loudness targets, perception filter), `AmbienceDirector` (room tone, drones, random occurrences), `MusicDirector`, glass scratching |
-| `src/player/` | First-person walker, Claire's MPFB body (procedural feet, torso, arms), `LimbIK` (two-bone IK, finger curl), breathing |
+| `src/player/` | First-person walker, Claire's MPFB body (procedural feet, torso, arms), `LimbIK` (two-bone IK, finger curl), breathing, the lighter |
 | `src/perception/` | Found-footage camera pipeline; vision distortion layer (independent of found footage) |
 | `src/core/` | Runtime asset resolver and texture overrides |
 | `assets/` | `template_` audio/graphics, materials, models, Steam Audio configs and acoustic materials |
