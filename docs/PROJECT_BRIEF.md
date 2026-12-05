@@ -18,6 +18,15 @@ This file **records** decisions and approvals; it never grants them. Only the us
 
 ## Current approved development objective
 
+**Status: In progress** (Operation 005 — The Descent, branch `claude/exciting-allen-y88rck`; remote backup branch `backup/op004-20261205` at `7106668` created and verified before implementation; the user approved this sixth branch).
+
+- **User approval (reference / summary):** User's task message "Operation 005 — The Descent" in this conversation: "I explicitly approve the bundled scope, overriding the three-objective limit." ElevenLabs: "You are authorized to write, generate and integrate the recordings without individual approval. Hard cap: 10,000 ElevenLabs credits. Report actual consumption." Prioritise delivery and basic functional checks; the user playtests. Answers: backup → a 6th branch; elevator → behind the linen door at the corridor's east end; black-hands encounter → 80% on the first descent, 15% on any later one; lighter → always carried, F toggles it; the elevator also returns to floor 3 (from the basement only "3" works).
+- **Scope:** find and fix the hallway lag spikes (mirrors, mannequins, physics, Steam Audio) without needless loss of fidelity; much less frequent, less predictable mannequin movement; restore the doll encounter (head detachment, rolling, settling, sounds); Claire's recorded voice (opening, spider line, encounter reactions, occasional exploration observations, elevator and basement reactions, female breathing, gasping and waking) with subtitles; a period bed-sized hospital elevator (worn metal, mechanical doors, analogue floor indicator, faded buttons, flickering light; ward on floor 3; only -1 works there) with slow positional mechanical travel and the black-hands encounter (halt, hands forcing the doors, darkness, supernatural sound, slam, mist, resume; creature never shown); a much darker period basement (damp concrete, pipes, utility spaces, no wooden stairs) for atmosphere and exploration only; a flip-top lighter (partial hand, no arm or IK, toggle, animated flame, warm limited light with shadows, sounds), usable in the basement and during elevator power failures; ElevenLabs production of the missing voice and sound effects within 10,000 credits.
+- **Out of scope:** major basement encounters (later operations); anything not listed.
+- **Done when:** basic functional checks pass, a playable Windows build, performance findings, an audio production report (with actual credit use), outstanding limitations and a delivery-time estimate are delivered.
+
+### Previously delivered: Operation 004 — Unwritten Memories
+
 **Status: Delivered for review** (Operation 004 — Unwritten Memories, branch `claude/exciting-allen-y88rck`; remote backup branch `backup/op003-20261205` at `1387457` created and verified before implementation; the user approved this fifth branch). **The dialogue manifest (`docs/DIALOGUE_MANIFEST.md`) awaits the user's approval; no audio has been generated and no ElevenLabs credits have been spent.**
 
 - **User approval (reference / summary):** User's task message "Operation 004 — Unwritten Memories" in this conversation: "I explicitly approve the entire bundled scope, overriding the three-objective limit." "Await approval of the manifest before generating audio or spending ElevenLabs credits." Prioritise delivery and basic functional checks; the user playtests. Answers: backup → add a 5th branch; Claire → 30s, dark brown hair.
@@ -65,4 +74,4 @@ Delivered for review (see git history up to `eb12a74`).
 
 ## Proposals awaiting user approval
 
-- **Dialogue manifest (Operation 004):** `docs/DIALOGUE_MANIFEST.md` — Claire's eleven monologue lines with ElevenLabs tags, cues, timing, filenames and conditions; her waking and breathing recordings; a proposed cap of 5,000 credits. Nothing is generated until the user approves it.
+- *(none; the Operation 004 dialogue manifest is superseded by Operation 005, which authorises writing and generating Claire's recordings within 10,000 credits.)*

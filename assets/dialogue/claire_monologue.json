@@ -1,40 +1,260 @@
 {
-	"_comment": "Claire's inner monologue (Operation 004). Text is the subtitle; 'tags' are the ElevenLabs performance tags (docs/DIALOGUE_MANIFEST.md) and are never shown. 'sound' is the logical recording name: any variation of it (OGG/WAV/MP3) in custom/audio/, assets/audio/_inbox/ or assets/audio/ is played; without one the subtitle alone is shown. 'cue' says what starts a line (see src/monologue/monologue.gd).",
-	"voice_id": "zwXJekcXXhKWo2NhxDc5",
-	"min_gap_seconds": 25.0,
-	"lines": [
-		{"id": "wake_01", "cue": "script", "sound": "vo_claire_wake_01", "priority": 2,
-			"tags": "[groggy, quietly muttering]",
-			"text": "Jesus, Claire... what have you gotten yourself into?"},
-		{"id": "wake_02", "cue": "script", "sound": "vo_claire_wake_02", "priority": 2,
-			"tags": "[brief pause, confused and uneasy]",
-			"text": "What is this place...?"},
-		{"id": "first_mannequin", "cue": "first_sight:mannequins", "sound": "vo_claire_first_mannequin", "delay": 1.2,
-			"tags": "[whispering, unsettled, a nervous half-laugh]",
-			"text": "Okay... that's not creepy at all."},
-		{"id": "locked_door", "cue": "locked_door", "sound": "vo_claire_locked_door", "delay": 0.6,
-			"tags": "[under her breath, tired]",
-			"text": "Locked. Of course it is."},
-		{"id": "power_off", "cue": "power_off", "sound": "vo_claire_power_off", "delay": 1.0,
-			"tags": "[softly, dry, nervous humour]",
-			"text": "Brilliant. Darker. Just what I needed."},
-		{"id": "crib", "cue": "interact:Crib", "sound": "vo_claire_crib", "delay": 0.8,
-			"tags": "[quiet, uneasy]",
-			"text": "Somebody's baby slept here..."},
-		{"id": "doll_after", "cue": "encounter_finished:Doll", "sound": "vo_claire_doll_after", "delay": 2.5, "priority": 1,
-			"tags": "[shaky whisper, barely holding it together]",
-			"text": "Don't look at me. Please don't look at me."},
-		{"id": "cane_after", "cue": "encounter_finished:Cane", "sound": "vo_claire_cane_after", "delay": 3.0, "priority": 1,
-			"tags": "[shaken, trying to steady her breathing]",
-			"text": "Okay... okay. I didn't see that."},
-		{"id": "burn_ward_after", "cue": "encounter_finished:BurnWard", "sound": "vo_claire_burn_ward_after", "delay": 2.5, "priority": 1,
-			"tags": "[barely a whisper, frightened]",
-			"text": "There's nobody here. There's nobody here..."},
-		{"id": "sink_after", "cue": "encounter_finished:Sink", "sound": "vo_claire_sink_after", "delay": 2.0, "priority": 1,
-			"tags": "[disgusted, still recovering]",
-			"text": "Seriously... spiders? Why... why those?"},
-		{"id": "carnival_after", "cue": "encounter_finished:Carnival", "sound": "vo_claire_carnival_after", "delay": 1.5, "priority": 1,
-			"tags": "[breathless, swearing quietly]",
-			"text": "Fuck. Fuck... okay. Keep moving."}
-	]
+ "_comment": "Claire's inner monologue (Operations 004-005). Text is the subtitle; 'tags' are the ElevenLabs performance tags (sent with the text when generating, never shown). 'sound' is the logical recording name: any variation of it (OGG/WAV/MP3) in custom/audio/, assets/audio/_inbox/ or assets/audio/ is played; without one the subtitle alone is shown. 'cue' says what starts a line (see src/monologue/monologue.gd); 'enter:<zone>' lines need the player to stay in the zone for 'dwell' seconds.",
+ "voice_id": "zwXJekcXXhKWo2NhxDc5",
+ "min_gap_seconds": 25.0,
+ "lines": [
+  {
+   "id": "wake_01",
+   "cue": "script",
+   "sound": "vo_claire_wake_01",
+   "priority": 2,
+   "tags": "[groggy, quietly muttering]",
+   "text": "Jesus, Claire... what have you gotten yourself into?"
+  },
+  {
+   "id": "wake_02",
+   "cue": "script",
+   "sound": "vo_claire_wake_02",
+   "priority": 2,
+   "tags": "[brief pause, confused and uneasy]",
+   "text": "What is this place...?"
+  },
+  {
+   "id": "first_mannequin",
+   "cue": "first_sight:mannequins",
+   "sound": "vo_claire_first_mannequin",
+   "delay": 1.2,
+   "tags": "[whispering, unsettled, a nervous half-laugh]",
+   "text": "Okay... that's not creepy at all."
+  },
+  {
+   "id": "locked_door",
+   "cue": "locked_door",
+   "sound": "vo_claire_locked_door",
+   "delay": 0.6,
+   "tags": "[under her breath, tired]",
+   "text": "Locked. Of course it is."
+  },
+  {
+   "id": "power_off",
+   "cue": "power_off",
+   "sound": "vo_claire_power_off",
+   "delay": 1.0,
+   "tags": "[softly, dry, nervous humour]",
+   "text": "Brilliant. Darker. Just what I needed."
+  },
+  {
+   "id": "crib",
+   "cue": "interact:Crib",
+   "sound": "vo_claire_crib",
+   "delay": 0.8,
+   "tags": "[quiet, uneasy]",
+   "text": "Somebody's baby slept here..."
+  },
+  {
+   "id": "doll_after",
+   "cue": "encounter_finished:Doll",
+   "sound": "vo_claire_doll_after",
+   "delay": 2.5,
+   "priority": 1,
+   "tags": "[shaky whisper, barely holding it together]",
+   "text": "Don't look at me. Please don't look at me."
+  },
+  {
+   "id": "cane_after",
+   "cue": "encounter_finished:Cane",
+   "sound": "vo_claire_cane_after",
+   "delay": 3.0,
+   "priority": 1,
+   "tags": "[shaken, trying to steady her breathing]",
+   "text": "Okay... okay. I didn't see that."
+  },
+  {
+   "id": "burn_ward_after",
+   "cue": "encounter_finished:BurnWard",
+   "sound": "vo_claire_burn_ward_after",
+   "delay": 2.5,
+   "priority": 1,
+   "tags": "[barely a whisper, frightened]",
+   "text": "There's nobody here. There's nobody here..."
+  },
+  {
+   "id": "sink_after",
+   "cue": "encounter_finished:Sink",
+   "sound": "vo_claire_sink_after",
+   "delay": 2.0,
+   "priority": 1,
+   "tags": "[disgusted, still recovering]",
+   "text": "Seriously... spiders? Why... why those?"
+  },
+  {
+   "id": "carnival_after",
+   "cue": "encounter_finished:Carnival",
+   "sound": "vo_claire_carnival_after",
+   "delay": 1.5,
+   "priority": 1,
+   "tags": "[breathless, swearing quietly]",
+   "text": "Fuck. Fuck... okay. Keep moving."
+  },
+  {
+   "id": "obs_ward",
+   "cue": "enter:Ward",
+   "sound": "vo_claire_obs_ward",
+   "priority": 0,
+   "delay": 1.5,
+   "dwell": 2.5,
+   "tags": "[quietly, to herself]",
+   "text": "All these beds... How many of them ever went home?"
+  },
+  {
+   "id": "obs_nurses",
+   "cue": "enter:Nurses",
+   "sound": "vo_claire_obs_nurses",
+   "priority": 0,
+   "delay": 1.2,
+   "dwell": 3.0,
+   "tags": "[low, almost reading to herself]",
+   "text": "Charts... names, dates. Nobody came back for any of it."
+  },
+  {
+   "id": "obs_bathroom",
+   "cue": "enter:Bathroom",
+   "sound": "vo_claire_obs_bathroom",
+   "priority": 0,
+   "delay": 1.0,
+   "dwell": 2.0,
+   "tags": "[quiet, wrinkling her nose]",
+   "text": "Damp... and something worse underneath it."
+  },
+  {
+   "id": "obs_mirror",
+   "cue": "first_sight:mirrors",
+   "sound": "vo_claire_obs_mirror",
+   "priority": 0,
+   "delay": 1.0,
+   "tags": "[a tired exhale]",
+   "text": "God. I look like I haven't slept in a week."
+  },
+  {
+   "id": "obs_window",
+   "cue": "enter:CorridorWest",
+   "sound": "vo_claire_obs_window",
+   "priority": 0,
+   "delay": 2.0,
+   "dwell": 4.0,
+   "tags": "[softly]",
+   "text": "No lights out there. Not a single one."
+  },
+  {
+   "id": "elev_first",
+   "cue": "first_sight:elevator",
+   "sound": "vo_claire_elev_first",
+   "priority": 1,
+   "delay": 0.8,
+   "tags": "[quiet, wary]",
+   "text": "An elevator... big enough for a bed."
+  },
+  {
+   "id": "elev_dead_button",
+   "cue": "elevator_dead_button",
+   "sound": "vo_claire_elev_dead_button",
+   "priority": 1,
+   "delay": 0.7,
+   "tags": "[under her breath]",
+   "text": "Nothing. Only the basement, then... of course."
+  },
+  {
+   "id": "elev_ride",
+   "cue": "elevator_descending",
+   "sound": "vo_claire_elev_ride",
+   "priority": 1,
+   "delay": 7.0,
+   "tags": "[low, uneasy]",
+   "text": "Come on... come on, you slow old thing."
+  },
+  {
+   "id": "elev_after_hands",
+   "cue": "encounter_finished:ElevatorHands",
+   "sound": "vo_claire_elev_after_hands",
+   "priority": 2,
+   "delay": 3.5,
+   "tags": "[shaking, barely a whisper, ragged breath]",
+   "text": "What was that...? What was out there?"
+  },
+  {
+   "id": "elev_return",
+   "cue": "elevator_ascending",
+   "sound": "vo_claire_elev_return",
+   "priority": 1,
+   "delay": 6.0,
+   "tags": "[a long, unsteady exhale]",
+   "text": "Up. Just... get me back up."
+  },
+  {
+   "id": "bsm_arrive",
+   "cue": "arrive:basement",
+   "sound": "vo_claire_bsm_arrive",
+   "priority": 2,
+   "delay": 1.8,
+   "tags": "[whispering]",
+   "text": "It's so dark... I can't see a thing down here."
+  },
+  {
+   "id": "bsm_lighter_hint",
+   "cue": "dark_idle",
+   "sound": "vo_claire_bsm_lighter_hint",
+   "priority": 1,
+   "delay": 0.0,
+   "tags": "[fumbling in a pocket, muttering]",
+   "text": "The lighter... come on, where is it."
+  },
+  {
+   "id": "bsm_lighter_first",
+   "cue": "lighter_first_lit",
+   "sound": "vo_claire_bsm_lighter_first",
+   "priority": 1,
+   "delay": 0.9,
+   "tags": "[quietly, a little relieved]",
+   "text": "Better. Not much... but better."
+  },
+  {
+   "id": "bsm_cold",
+   "cue": "enter:BsmBoiler",
+   "sound": "vo_claire_bsm_cold",
+   "priority": 0,
+   "delay": 1.5,
+   "dwell": 2.5,
+   "tags": "[hushed, shivering slightly]",
+   "text": "The old boilers... It's freezing down here."
+  },
+  {
+   "id": "bsm_water",
+   "cue": "enter:BsmTunnel",
+   "sound": "vo_claire_bsm_water",
+   "priority": 0,
+   "delay": 1.5,
+   "dwell": 3.0,
+   "tags": "[quiet, disgusted]",
+   "text": "Water everywhere. The pipes must have burst years ago."
+  },
+  {
+   "id": "bsm_pipes",
+   "cue": "pipe_knock",
+   "sound": "vo_claire_bsm_pipes",
+   "priority": 1,
+   "delay": 2.2,
+   "tags": "[holding her breath, then whispering]",
+   "text": "It's the pipes. It's just the pipes."
+  },
+  {
+   "id": "bsm_storage",
+   "cue": "enter:BsmStorage",
+   "sound": "vo_claire_bsm_storage",
+   "priority": 0,
+   "delay": 1.5,
+   "dwell": 2.5,
+   "tags": "[quietly, uneasy]",
+   "text": "Who just leaves all of this behind...?"
+  }
+ ]
 }

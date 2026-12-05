@@ -23,6 +23,8 @@ const ESCALATION_TIME := 900.0
 const MAX_BIAS := 2.5
 
 var settle_chance := 0.5
+## Chance that it stays on when its rest is over (see [method stays_anyway]).
+var stay_chance := 0.25
 var primed_settle_chance := 0.7
 var rng := RandomNumberGenerator.new()
 var elapsed := 0.0
@@ -60,12 +62,21 @@ func settle_duration(remaining_fraction: float, full_duration: float) -> float:
 	return clampf(natural * rng.randf_range(0.6, 1.1), SETTLE_DURATION.x, SETTLE_DURATION.y)
 
 
-## Seconds to rest at a place before moving on.
+## Seconds to rest at a place before moving on (Operation 005: much longer and more
+## irregular than before; three mannequins should rarely move close together).
 func dwell_time() -> float:
-	var t := rng.randf_range(9.0, 48.0) * lerpf(1.0, 0.6, escalation())
-	if rng.randf() < 0.15:
-		t += rng.randf_range(30.0, 70.0)  # sometimes it simply stays
+	var t := rng.randf_range(45.0, 130.0) * lerpf(1.0, 0.8, escalation())
+	var r := rng.randf()
+	if r < 0.3:
+		t += rng.randf_range(60.0, 180.0)  # it simply stays
+	elif r < 0.42:
+		t *= 0.45  # now and then sooner than expected
 	return t
+
+
+## Whether, when its rest is over, it decides to stay a while longer instead of moving.
+func stays_anyway() -> bool:
+	return rng.randf() < stay_chance
 
 
 ## Picks the next resting place. `candidates` holds anchor dictionaries (see MannequinNav)
@@ -107,9 +118,9 @@ func remember(anchor_name: String) -> void:
 ## Chance per second, while resting unobserved, to prepare a movement that will only be
 ## finished when the player next looks.
 func prime_rate() -> float:
-	return 0.05
+	return 0.015
 
 
 ## Chance per second, while only seen in a mirror, to make a small movement.
 func mirror_perform_rate() -> float:
-	return 0.35
+	return 0.18

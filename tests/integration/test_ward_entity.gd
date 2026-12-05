@@ -14,6 +14,8 @@ func before_all() -> void:
 	add_child(_main)
 	_player = _main.get_node("Player")
 	_m = _main.get_node("MannequinFemale")
+	_m.brain.stay_chance = 0.0      # moves as soon as its rest is over
+	Mannequin.reset_stagger()
 	_nav = _main.get_node("Room/MannequinNav")
 	await wait_physics_frames(4)
 

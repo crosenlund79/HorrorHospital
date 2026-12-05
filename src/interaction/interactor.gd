@@ -96,13 +96,25 @@ func find_target() -> Node:
 	var q := PhysicsRayQueryParameters3D.create(from, to, HospitalRoom.WORLD_LAYER | INTERACT_LAYER)
 	q.collide_with_areas = true
 	var body := get_parent()
+	var exclude: Array[RID] = []
 	if body is CollisionObject3D:
-		q.exclude = [(body as CollisionObject3D).get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty():
-		return null
-	_last_hit = hit["position"]
-	return interactive_of(hit["collider"])
+		exclude.append((body as CollisionObject3D).get_rid())
+	q.exclude = exclude
+	var space := get_world_3d().direct_space_state
+	# Furniture uses coarse box colliders (a bed's box reaches its headboard and is
+	# mostly air); the ray looks past up to two of them, never past walls or doors.
+	# (Operation 005: the reposed doll lies inside its bed's box.)
+	for i in 3:
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return null
+		var target := interactive_of(hit["collider"])
+		if target != null or String((hit["collider"] as Node).name) != "PropCollision" or i == 2:
+			_last_hit = hit["position"]
+			return target
+		exclude.append((hit["collider"] as CollisionObject3D).get_rid())
+		q.exclude = exclude
+	return null
 
 
 static func interactive_of(n: Object) -> Node:

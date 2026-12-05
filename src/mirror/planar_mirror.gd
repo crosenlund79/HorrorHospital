@@ -11,8 +11,11 @@ extends Node3D
 ## camera's exposure and the found-footage pipeline apply to it like to everything else.
 ## It renders whatever is in the world, the mannequin included: nothing is scripted.
 ##
-## The mirror only renders while its rectangle is in the player camera's view and its
-## front faces the camera. There is no player body, so the player has no reflection.
+## The mirror only renders while its rectangle is in the player camera's view, its
+## front faces the camera and some of the glass is in line of sight (walls and closed
+## doors hide it). Operation 005: without the line-of-sight test both mirrors rendered,
+## hidden behind the corridor walls, whenever the player looked along the corridor; each
+## costs more than the main view and they flicked on and off as the view turned.
 
 const GROUP := &"mirrors"
 ## Visual layer of mirror surfaces; mirror cameras do not render it.
@@ -33,6 +36,9 @@ var mirror_camera: Camera3D
 var surface: MeshInstance3D
 var _material: ShaderMaterial
 var _rendering := false
+## Seconds the glass stays "in sight" after the last clear ray (no flicker at doorways).
+const SIGHT_HOLD := 0.35
+var _sight_hold := 0.0
 
 
 func _ready() -> void:
@@ -88,6 +94,11 @@ func _setup_environment() -> void:
 	env.tonemap_exposure = 1.0
 	env.glow_enabled = false
 	env.ssr_enabled = false
+	# Operation 005: no second SDFGI. Each mirror kept its own SDFGI cascades, which cost
+	# more than the main view and had to rebuild every time the mirror came into view
+	# (the worst hitches). Measured on the bathroom mirror, the reflection's mean
+	# brightness differs by 0.05% without it; SSIL, SSAO and fog stay.
+	env.sdfgi_enabled = false
 	mirror_camera.environment = env
 
 
@@ -104,9 +115,17 @@ func is_rendering() -> bool:
 	return _rendering
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var on := cam != null and is_visible_in_tree() and _faces(cam) and _in_view(cam)
+	if on:
+		if _glass_in_sight(cam.global_position):
+			_sight_hold = SIGHT_HOLD
+		else:
+			_sight_hold -= delta
+			on = _sight_hold > 0.0
+	else:
+		_sight_hold = 0.0
 	if on:
 		update_camera(cam.global_position)
 	if on != _rendering:
@@ -146,6 +165,21 @@ static func compute_camera(eye: Vector3, plane: Dictionary, height: float) -> Di
 		"offset": Vector2(rel.dot(ax), -rel.dot(ay)),
 		"near": d,
 	}
+
+
+## Whether a straight line from [param eye] reaches any of five points on the glass
+## without passing through world geometry (walls, door leaves, furniture).
+func _glass_in_sight(eye: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var hx := global_basis.x * size.x * 0.42
+	var hy := global_basis.y * size.y * 0.38
+	var front := global_basis.z.normalized() * 0.03
+	var c := global_position + front
+	for p in [c, c - hx - hy, c + hx - hy, c + hx + hy, c - hx + hy]:
+		var q := PhysicsRayQueryParameters3D.create(eye, p, HospitalRoom.WORLD_LAYER)
+		if space.intersect_ray(q).is_empty():
+			return true
+	return false
 
 
 func _faces(cam: Camera3D) -> bool:

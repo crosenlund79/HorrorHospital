@@ -64,8 +64,12 @@ DOORS = {
     "Store": ("corr_s", -6.5, -5.6, "closed"),
     "NurseDoor": ("corr_s", -1.25, -0.35, "none"),
     "Bath": ("corr_s", 0.6, 1.5, "open"),
-    "Linen": ("corr_s", 6.0, 6.9, "closed"),
+    # Operation 005: the old linen-room door is now the elevator's landing (portal, doors
+    # and shaft come from tools/blender/build_op005.py; nothing is built here)
+    "Lift": ("corr_s", 5.85, 7.15, "lift"),
 }
+# Operation 005: the elevator shaft passes through the floor slab here (x0, x1, z0, z1)
+SHAFT_HOLE = (5.0, 8.0, 1.25, 4.45)
 COUNTER = (-3.6, -1.6, 1.05, 2.3)
 
 
@@ -228,7 +232,7 @@ def wall_openings():
 def door_openings():
     d = {"corr_n": [], "corr_s": []}
     for name, (wall, a0, a1, kind) in DOORS.items():
-        d[wall].append((a0, a1, 0.0, DOOR_H if kind != "open2" else 2.2))
+        d[wall].append((a0, a1, 0.0, DOOR_H if kind not in ("open2", "lift") else 2.2))
     d["corr_s"].append((COUNTER[0], COUNTER[1], COUNTER[2], COUNTER[3]))
     return d
 
@@ -289,7 +293,7 @@ def build_shell():
             # thresholds under the corridor doorways
             for name, (wall, a0, a1, kind) in DOORS.items():
                 z0, z1 = (-1.25, -1.1) if wall == "corr_n" else (1.1, 1.25)
-                if kind != "closed":
+                if kind not in ("closed", "lift"):
                     add_box(bmx, (a0, -0.02, z0), (a1, 0.0, z1))
         ob = new_obj("tile__Floor_" + mat.split("_")[1].capitalize(), bmx, [mat])
         finish(ob, 1.0, 10)
@@ -309,7 +313,12 @@ def build_shell():
         objs.append(ob)
 
     bmx = bmesh.new()
-    add_box(bmx, (OUTER[0], -SLAB - 0.05, OUTER[2]), (OUTER[1], -0.03, OUTER[3]))
+    hx0, hx1, hz0, hz1 = SHAFT_HOLE
+    y0, y1 = -SLAB - 0.05, -0.03
+    add_box(bmx, (OUTER[0], y0, OUTER[2]), (OUTER[1], y1, hz0))
+    add_box(bmx, (OUTER[0], y0, hz1), (OUTER[1], y1, OUTER[3]))
+    add_box(bmx, (OUTER[0], y0, hz0), (hx0, y1, hz1))
+    add_box(bmx, (hx1, y0, hz0), (OUTER[1], y1, hz1))
     ob = finish(new_obj("concrete__Slab", bmx, ["wall_exterior"]), 1.0)
     objs.append(ob)
 
@@ -510,7 +519,7 @@ def build_doors():
     for name, (wall, a0, a1, kind) in DOORS.items():
         z0, z1 = (-1.25, -1.1) if wall == "corr_n" else (1.1, 1.25)
         top = 2.2 if kind == "open2" else DOOR_H
-        if kind != "none":
+        if kind not in ("none", "lift"):
             # pressed-steel frame around the opening, both faces
             for (zz0, zz1) in ((z0 - 0.012, z0), (z1, z1 + 0.012)):
                 add_box(frames, (a0 - fw, 0, zz0), (a0, top + fw, zz1), bevel=0.004)

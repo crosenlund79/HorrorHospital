@@ -1120,7 +1120,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3, 3)
 
 [node name="Doll" type="Node3D" parent="Interactables"]
 script = ExtResource("32")
-transform = Transform3D(-0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, -0.96126, -6.73, 0.69, -1.53)
+transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, -6.73, 0.69, -1.53)
 model = ExtResource("33")
 sound = "doll_interact"
 zone_size = Vector3(0.3, 0.36, 0.34)

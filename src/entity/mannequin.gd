@@ -27,7 +27,7 @@ enum State { RESTING, TRAVELLING }
 @export var start_anchor := ""
 @export var step_length := 0.5
 ## Seconds of rest before the first relocation.
-@export var first_dwell := Vector2(25.0, 45.0)
+@export var first_dwell := Vector2(50.0, 140.0)
 @export var player_path: NodePath
 @export var debug_log := false
 ## "male", "female" or "child".
@@ -53,6 +53,15 @@ var seen_mirror := false
 var settling := false
 var anchor: Dictionary = {}
 var dwell := 0.0
+## Seconds that must pass after one mannequin starts relocating before another may
+## (shared by all mannequins; Operation 005).
+const MIN_GAP_BETWEEN_MOVES := Vector2(30.0, 75.0)
+static var _stagger_until_ms := 0
+
+
+## Lets the next relocation start without waiting for the shared gap (tests).
+static func reset_stagger() -> void:
+	_stagger_until_ms = 0
 
 var _settle_speed := 1.0
 var _target: Dictionary = {}
@@ -246,7 +255,17 @@ func _next_motion(delta: float) -> void:
 
 func _rest(delta: float) -> void:
 	dwell -= delta * (3.0 if seen_mirror else 1.0)
-	if dwell <= 0.0 and nav != null and _begin_relocation():
+	if dwell <= 0.0 and nav != null and not seen_mirror:
+		var now := Time.get_ticks_msec()
+		if now < _stagger_until_ms:
+			# another mannequin moved recently: wait an irregular while longer
+			dwell = brain.rng.randf_range(10.0, 35.0)
+		elif brain.stays_anyway():
+			dwell = brain.dwell_time() * 0.5
+		elif _begin_relocation():
+			_stagger_until_ms = now + int(brain.rng.randf_range(MIN_GAP_BETWEEN_MOVES.x, MIN_GAP_BETWEEN_MOVES.y) * 1000.0)
+			return
+	elif dwell <= 0.0 and nav != null and _begin_relocation():
 		return
 	if current != null:
 		# parked, waiting to be caught; seen in a mirror it simply finishes

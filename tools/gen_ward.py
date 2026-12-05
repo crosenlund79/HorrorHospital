@@ -400,7 +400,7 @@ for n, ((x, z), sign, ang, init, wp) in DOORS_FUNCTIONAL.items():
     node(n, "Node3D", "Doors", script=DOOR, props={
         "transform": TR((x, 0, z), rot_y(0)), "leaf_name": '"%s"' % n, "open_sign": "%g" % sign,
         "open_angle_deg": "%g" % ang, "initial_angle_deg": "%g" % init, "nav_waypoint": '"%s"' % wp})
-for n, pos, yaw, size in (("StoreDoor", (-6.05, 0, 1.175), 0, (0.9, 2.1, 0.2)), ("LinenDoor", (6.45, 0, 1.175), 0, (0.9, 2.1, 0.2)),
+for n, pos, yaw, size in (("StoreDoor", (-6.05, 0, 1.175), 0, (0.9, 2.1, 0.2)),
                           ("ExitDoor", (8.08, 0, 0.0), 90, (1.5, 2.3, 0.16))):
     node(n, "Node3D", "Doors", script=LOCKED, props={"transform": TR(pos, rot_y(yaw)), "size": "Vector3(%g, %g, %g)" % size})
 
@@ -424,12 +424,10 @@ node("Doll", "Node3D", "Interactables", script=PROP, props={
 node("Crib", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.72, 0, -3.92), rot_y(0)), "model": E("PackedScene", "res://assets/models/crib.glb"),
     "sound": '"crib_interact"', "zone_size": "Vector3(1.3, 1.1, 0.75)", "zone_centre": "Vector3(0, 0.55, 0)",
-    "grip_kind": '"press"', "lift": "false",
     "solid_size": "Vector3(1.26, 1.08, 0.72)", "solid_centre": "Vector3(0, 0.54, 0)"})
 node("Cane", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.3, 0, 1.75), mat3_mul(rot_z(-12.5), rot_y(90))), "model": E("PackedScene", "res://assets/models/cane.glb"),
-    "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)",
-    "grip_point": "Vector3(0.03, 0.86, 0)"})
+    "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)"})
 
 # the burn ward: sign above room B's door (corridor side) and the covered figure inside
 sign_mesh = S("QuadMesh", "size = Vector2(0.72, 0.18)")
