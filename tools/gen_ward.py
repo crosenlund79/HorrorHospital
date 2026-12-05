@@ -48,10 +48,19 @@ def rot_z(deg):
 
 
 def T(pos, m=None):
+    # NOTE: writes the TRANSPOSE of m (Godot's text format lists basis rows), so the
+    # rotation applied in Godot is the inverse of m. The props and lights placed with T
+    # were tuned visually with this behaviour and are left as they are; new placements
+    # whose facing matters (mirrors, mannequin anchors) use TR.
     m = m or [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
-    # Godot Transform3D(xx, xy, xz, yx, yy, yz, zx, zy, zz, ox, oy, oz) lists basis COLUMNS
     cols = [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]]
     return "Transform3D(%s)" % ", ".join("%.6g" % v for v in cols + list(pos))
+
+
+def TR(pos, m):
+    """Transform with basis m (rows), exactly as given."""
+    rows = [m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2], m[2][0], m[2][1], m[2][2]]
+    return "Transform3D(%s)" % ", ".join("%.6g" % v for v in rows + list(pos))
 
 
 def node(name, typ=None, parent=".", inst=None, props=None, script=None):
@@ -203,7 +212,8 @@ for (name, scene, pos, basis, acoustic, collide) in props:
     node(name, parent="Props", inst=scene, props={"transform": T(pos, basis)})
 
 env = S("Environment", "\n".join([
-    "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 1",
+    "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 2",
+    "ambient_light_color = Color(0.36, 0.4, 0.5, 1)", "ambient_light_energy = 0.05",
     "reflected_light_source = 1", "tonemap_mode = 4", "tonemap_exposure = 1.0",
     "ssr_enabled = true", "ssr_max_steps = 48", "ssr_fade_in = 0.2", "ssr_fade_out = 2.5",
     "ssao_enabled = true", "ssao_radius = 0.9", "ssao_intensity = 1.6", "ssao_power = 1.3", "ssao_light_affect = 0.15",
@@ -238,17 +248,24 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
     pos = (ox + off[0][0], (y0 + y1) / 2 + 0.45, oz + off[2][0])
     node("SkyGlow" + name, "SpotLight3D", "Lights", props={
         "transform": T(pos, basis), "light_color": col((0.56, 0.64, 0.82)),
-        "light_energy": "%g" % (0.5 if name == "Bath" else 0.95), "light_indirect_energy": "2.0",
+        "light_energy": "%g" % (2.8 if name == "Bath" else 1.3), "light_indirect_energy": "2.0",
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.9",
         "shadow_enabled": "true", "shadow_blur": "2.5", "spot_range": "9.0", "spot_attenuation": "1.2",
-        "spot_angle": "58.0", "spot_angle_attenuation": "1.2"})
+        "spot_angle": "%g" % (72.0 if name == "Bath" else 58.0), "spot_angle_attenuation": "1.2"})
 # warm sodium street light far outside the corridor's end window (light only; nothing visible)
 sb = mat3_mul(rot_y(-90), rot_x(-14))
 node("StreetGlow", "SpotLight3D", "Lights", props={
-    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "1.6",
+    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "3.0",
     "light_indirect_energy": "2.0", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
     "light_size": "0.6", "shadow_enabled": "true", "shadow_blur": "2.0", "spot_range": "18.0",
-    "spot_attenuation": "1.3", "spot_angle": "24.0", "spot_angle_attenuation": "1.4"})
+    "spot_attenuation": "1.1", "spot_angle": "30.0", "spot_angle_attenuation": "1.4"})
+# overcast night sky seen through the corridor's end window: a cool, low light that
+# carries down the corridor (TR: exact basis; -Z of the light points along +X)
+node("CorridorSkyGlow", "SpotLight3D", "Lights", props={
+    "transform": TR((-9.6, 2.1, 0.0), mat3_mul(rot_y(-90), rot_x(-5))), "light_color": col((0.56, 0.64, 0.82)),
+    "light_energy": "1.6", "light_indirect_energy": "2.0", "light_cull_mask": "1048573",
+    "light_volumetric_fog_energy": "0.3", "light_size": "1.0", "shadow_enabled": "true", "shadow_blur": "2.5",
+    "spot_range": "22.0", "spot_attenuation": "0.9", "spot_angle": "34.0", "spot_angle_attenuation": "1.3"})
 node("Lightning", "DirectionalLight3D", "Lights", props={
     "transform": "Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)",
     "visible": "false", "light_color": col((0.78, 0.84, 1.0)), "light_energy": "0.0",
@@ -316,13 +333,21 @@ for name in ("RoomA", "RoomB", "Ward0", "Ward1"):
         "transform": T((0, 1.6, 0.04)), "volume_db": "0.0", "volume_variation_db": "3.0", "pitch_variation": "0.06",
         "steam_config": GLASS_SRC, "native_unit_size": "0.8", "native_volume_offset_db": "3.1"})
 
+# ---- real-time mirrors on the west walls (glass 16 mm in front of the wall, see build_ward.mirror_frame)
+MIRROR = E("Script", "res://src/mirror/planar_mirror.gd")
+node("Mirrors", "Node3D")
+node("BathroomMirror", "Node3D", "Mirrors", script=MIRROR, props={
+    "transform": TR((0.091, 1.55, 3.05), rot_y(90)), "size": "Vector2(1.5, 0.66)", "desilvering": "0.55", "grime": "0.4"})
+node("RoomAMirror", "Node3D", "Mirrors", script=MIRROR, props={
+    "transform": TR((0.091, 1.5, -3.75), rot_y(90)), "size": "Vector2(0.5, 0.6)", "desilvering": "0.45", "grime": "0.3"})
+
 # ---- mannequin routes and resting places (src/entity/mannequin_nav.gd)
 NAV = E("Script", "res://src/entity/mannequin_nav.gd")
 WAYPOINTS = {
-    "C0": ((-7.1, -0.15), ["C1"]), "C1": ((-5.0, -0.2), ["C0", "C2"]), "C2": ((-3.9, -0.3), ["C1", "C3", "DWard"]),
+    "C0": ((-7.0, -0.55), ["C1"]), "C1": ((-5.0, -0.5), ["C0", "C2"]), "C2": ((-3.9, -0.3), ["C1", "C3", "DWard"]),
     "C3": ((-0.8, 0.1), ["C2", "C4", "DNurse"]), "C4": ((1.1, 0.0), ["C3", "C5", "DRoomA", "DBath"]),
     "C5": ((3.0, -0.3), ["C4", "C6"]), "C6": ((5.25, -0.2), ["C5", "C7", "DRoomB"]), "C7": ((7.2, 0.0), ["C6"]),
-    "DWard": ((-3.9, -1.85), ["C2", "W1"]), "W0": ((-6.5, -3.9), ["W1"]), "W1": ((-3.9, -3.9), ["DWard", "W0", "W2"]),
+    "DWard": ((-3.9, -1.85), ["C2", "W1"]), "W0": ((-6.5, -3.9), ["W1"]), "W1": ((-3.9, -3.9), ["DWard", "W0", "W2", "WB"]), "WB": ((-3.3, -4.4), ["W1"]),
     "W2": ((-1.4, -3.9), ["W1"]),
     "DRoomA": ((1.15, -1.85), ["C4", "A0"]), "A0": ((1.3, -3.0), ["DRoomA", "A1"]), "A1": ((1.45, -5.4), ["A0"]),
     "DRoomB": ((5.25, -1.85), ["C6", "B0"]), "B0": ((5.25, -2.8), ["DRoomB", "B1"]),
@@ -337,7 +362,7 @@ ANCHORS = {
     "CorridorMid": ((2.2, 0.75), 180, "stand_head_tilt", "C5"),
     "CorridorEast": ((7.35, 0.35), -90, "stand", "C7"),
     "WardAisle": ((-5.2, -3.75), 90, "stand_arms_out", "W0"),
-    "WardBedSit": ((-3.72, -5.4), 90, "sit", "W1"),
+    "WardBedSit": ((-3.72, -5.4), 90, "sit", "WB"),
     "WardWindow": ((-2.2, -6.2), 180, "stand_head_down", "W2"),
     "RoomASink": ((0.98, -3.75), -90, "stand_head_down", "A0"),
     "RoomACorner": ((1.4, -6.15), 10, "stand", "A1"),
@@ -354,7 +379,7 @@ for n, ((x, z), links) in WAYPOINTS.items():
         "transform": T((x, 0, z)), "metadata/links": "PackedStringArray(%s)" % ", ".join('"%s"' % l for l in links)})
 for n, ((x, z), yaw, pose, via) in ANCHORS.items():
     node(n, "Marker3D", "MannequinNav", props={
-        "transform": T((x, 0, z), rot_y(yaw)), "metadata/pose": '"%s"' % pose, "metadata/via": '"%s"' % via})
+        "transform": TR((x, 0, z), rot_y(yaw)), "metadata/pose": '"%s"' % pose, "metadata/via": '"%s"' % via})
 
 node("Storm", "Node3D", script=STORM, props={
     "lightning_light_path": 'NodePath("../Lights/Lightning")', "sky_flash_path": 'NodePath("../Lights/SkyFlash")',

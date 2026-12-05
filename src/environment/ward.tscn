@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://src/environment/room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ward_shell.glb" id="2"]
@@ -25,12 +25,15 @@
 [ext_resource type="PackedScene" path="res://assets/models/medical_box/medical_box.gltf" id="23"]
 [ext_resource type="PackedScene" path="res://assets/models/metal_jug/metal_jug.gltf" id="24"]
 [ext_resource type="PackedScene" path="res://assets/models/pull_chain_light_socket/pull_chain_light_socket.gltf" id="25"]
-[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="26"]
+[ext_resource type="Script" path="res://src/mirror/planar_mirror.gd" id="26"]
+[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="27"]
 
 [sub_resource type="Environment" id="s1"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
-ambient_light_source = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.4, 0.5, 1)
+ambient_light_energy = 0.05
 reflected_light_source = 1
 tonemap_mode = 4
 tonemap_exposure = 1.0
@@ -338,7 +341,7 @@ ambient_mode = 0
 [node name="SkyGlowWard0" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -5.9, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -347,13 +350,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowWard1" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -2.2, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -362,13 +365,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowRoomA" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 2.05, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -377,13 +380,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 6.1, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -392,13 +395,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowNurses" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, -2, 2.15, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -407,13 +410,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowBath" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, 2.8, 2.475, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.5
+light_energy = 2.8
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -422,13 +425,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 72
 spot_angle_attenuation = 1.2
 
 [node name="SkyGlowCorridorEnd" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-6.12323e-17, 0, 1, 0.451, 0.892, 2.76158e-17, -0.892, 0.451, -5.46192e-17, -8.5, 2.15, -1.71451e-17)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.95
+light_energy = 1.3
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -437,13 +440,13 @@ shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 9.0
 spot_attenuation = 1.2
-spot_angle = 58.0
+spot_angle = 58
 spot_angle_attenuation = 1.2
 
 [node name="StreetGlow" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(6.12323e-17, 0, 1, 0.241922, 0.970296, -1.48134e-17, -0.970296, 0.241922, 5.94135e-17, -14, 3.15, 0.3)
 light_color = Color(1, 0.6, 0.3, 1)
-light_energy = 1.6
+light_energy = 3.0
 light_indirect_energy = 2.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.35
@@ -451,9 +454,24 @@ light_size = 0.6
 shadow_enabled = true
 shadow_blur = 2.0
 spot_range = 18.0
-spot_attenuation = 1.3
-spot_angle = 24.0
+spot_attenuation = 1.1
+spot_angle = 30.0
 spot_angle_attenuation = 1.4
+
+[node name="CorridorSkyGlow" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(6.12323e-17, 0.0871557, -0.996195, 0, 0.996195, 0.0871557, 1, -5.33675e-18, 6.09993e-17, -9.6, 2.1, 0)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 1.6
+light_indirect_energy = 2.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.3
+light_size = 1.0
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 22.0
+spot_attenuation = 0.9
+spot_angle = 34.0
+spot_angle_attenuation = 1.3
 
 [node name="Lightning" type="DirectionalLight3D" parent="Lights"]
 transform = Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)
@@ -796,15 +814,31 @@ steam_config = ExtResource("6")
 native_unit_size = 0.8
 native_volume_offset_db = 3.1
 
-[node name="MannequinNav" type="Node3D" parent="."]
+[node name="Mirrors" type="Node3D" parent="."]
+
+[node name="BathroomMirror" type="Node3D" parent="Mirrors"]
 script = ExtResource("26")
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.55, 3.05)
+size = Vector2(1.5, 0.66)
+desilvering = 0.55
+grime = 0.4
+
+[node name="RoomAMirror" type="Node3D" parent="Mirrors"]
+script = ExtResource("26")
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.5, -3.75)
+size = Vector2(0.5, 0.6)
+desilvering = 0.45
+grime = 0.3
+
+[node name="MannequinNav" type="Node3D" parent="."]
+script = ExtResource("27")
 
 [node name="C0" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, -0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -0.55)
 metadata/links = PackedStringArray("C1")
 
 [node name="C1" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -0.5)
 metadata/links = PackedStringArray("C0", "C2")
 
 [node name="C2" type="Marker3D" parent="MannequinNav"]
@@ -841,7 +875,11 @@ metadata/links = PackedStringArray("W1")
 
 [node name="W1" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -3.9)
-metadata/links = PackedStringArray("DWard", "W0", "W2")
+metadata/links = PackedStringArray("DWard", "W0", "W2", "WB")
+
+[node name="WB" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, -4.4)
+metadata/links = PackedStringArray("W1")
 
 [node name="W2" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -3.9)
@@ -904,72 +942,72 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 0, 3)
 metadata/links = PackedStringArray("Ba0")
 
 [node name="CorridorWest" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, -7.5, 0, 0.3)
+transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, -7.5, 0, 0.3)
 metadata/pose = "stand_head_down"
 metadata/via = "C0"
 
 [node name="CorridorMid" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 2.2, 0, 0.75)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 2.2, 0, 0.75)
 metadata/pose = "stand_head_tilt"
 metadata/via = "C5"
 
 [node name="CorridorEast" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7.35, 0, 0.35)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.35, 0, 0.35)
 metadata/pose = "stand"
 metadata/via = "C7"
 
 [node name="WardAisle" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -5.2, 0, -3.75)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -5.2, 0, -3.75)
 metadata/pose = "stand_arms_out"
 metadata/via = "W0"
 
 [node name="WardBedSit" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3.72, 0, -5.4)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -3.72, 0, -5.4)
 metadata/pose = "sit"
-metadata/via = "W1"
+metadata/via = "WB"
 
 [node name="WardWindow" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -2.2, 0, -6.2)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.2, 0, -6.2)
 metadata/pose = "stand_head_down"
 metadata/via = "W2"
 
 [node name="RoomASink" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.98, 0, -3.75)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.98, 0, -3.75)
 metadata/pose = "stand_head_down"
 metadata/via = "A0"
 
 [node name="RoomACorner" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 1.4, 0, -6.15)
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 1.4, 0, -6.15)
 metadata/pose = "stand"
 metadata/via = "A1"
 
 [node name="RoomBWindow" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 6.1, 0, -6.1)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.1, 0, -6.1)
 metadata/pose = "stand_head_tilt"
 metadata/via = "B2"
 
 [node name="RoomBCorner" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.55, 0, -3.3)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7.55, 0, -3.3)
 metadata/pose = "stand_head_down"
 metadata/via = "B1"
 
 [node name="NurseCounter" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -2.6, 0, 1.8)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.6, 0, 1.8)
 metadata/pose = "stand"
 metadata/via = "N1"
 
 [node name="NurseBack" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -1.5, 0, 4.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.5, 0, 4.15)
 metadata/pose = "stand_head_down"
 metadata/via = "N1"
 
 [node name="BathMirror" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.85, 0, 3.05)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.85, 0, 3.05)
 metadata/pose = "stand"
 metadata/via = "Ba1"
 
 [node name="BathCubicle" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 1.95, 0, 3.55)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 1.95, 0, 3.55)
 metadata/pose = "stand_reach"
 metadata/via = "Ba2"
 

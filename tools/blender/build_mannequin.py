@@ -261,6 +261,7 @@ def face_uv(ob):
         for loop in f.loops:
             co = loop.vert.co
             x, y = co.x, co.z
+            # projected straight through the head; the shader keeps it to the front
             loop[uv].uv = (0.5 + x / 0.2, (y + 0.02) / 0.24)
     bm.to_mesh(me)
     bm.free()

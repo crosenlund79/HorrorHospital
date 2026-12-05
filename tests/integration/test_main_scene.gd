@@ -27,7 +27,7 @@ func test_steam_audio_runtime_listener_and_geometry() -> void:
 	assert_true(listener.get_parent() is Camera3D, "listener follows the camera")
 	var room: HospitalRoom = _main.get_node("Room")
 	assert_gt(room.acoustic_meshes.size(), 10, "room surfaces registered as Steam Audio geometry")
-	assert_eq(room.panes.size(), 2)
+	assert_eq(room.panes.size(), 38, "every window pane of the ward")
 	var server := Engine.get_singleton("ResonanceServer")
 	assert_true(server.call("is_initialized"))
 	assert_gt(int(server.call("get_global_triangle_count")), 1000)
@@ -35,22 +35,23 @@ func test_steam_audio_runtime_listener_and_geometry() -> void:
 
 func test_glass_and_exterior_materials_are_assigned() -> void:
 	var room: HospitalRoom = _main.get_node("Room")
-	var glass := room.find_child("glass__Pane0", true, false)
+	var glass := room.find_child("glass__RoomA_0", true, false)
 	var geo := glass.get_node("Acoustic")
 	assert_eq(geo.get("material").resource_path, "res://assets/acoustics/glass.tres")
 
 
 func test_soundscape_emitters_use_steam_audio() -> void:
 	var emitters := get_tree().get_nodes_in_group(SpatialEmitter.GROUP)
-	assert_eq(emitters.size(), 11)
+	# 7 rain-on-glass, 7 outside rain, 3 wind, 2 drips, 4 scratch, thunder, footsteps, 4 mannequin
+	assert_eq(emitters.size(), 29)
 	for e in emitters:
 		assert_eq((e as SpatialEmitter).get_effective_backend(), SpatialEmitter.Backend.STEAM_AUDIO, e.name)
 
 
 func test_exterior_rain_is_heard_through_the_glass() -> void:
-	# From the spawn point, RainOutside1 is seen through the right-hand pane.
+	# From the spawn point in room A, RainOutsideNorth2 is behind room A's window.
 	await wait_seconds(1.0)
-	var e := _main.get_node("Room/Soundscape/RainOutside1") as SpatialEmitter
+	var e := _main.get_node("Room/Soundscape/RainOutsideNorth2") as SpatialEmitter
 	var out: Dictionary = e.get_steam_player().call("get_outputs")
 	assert_lt(float(out["occlusion"]), 0.5, "direct path is blocked by the window")
 	var t: Array = out["transmission"]
@@ -59,7 +60,7 @@ func test_exterior_rain_is_heard_through_the_glass() -> void:
 
 
 func test_pane_radiation_reaches_the_room_unfiltered() -> void:
-	var e := _main.get_node("Room/Soundscape/RainOnGlass1") as SpatialEmitter
+	var e := _main.get_node("Room/Soundscape/RainOnGlassRoomA") as SpatialEmitter
 	var out: Dictionary = e.get_steam_player().call("get_outputs")
 	assert_almost_eq(float(out["occlusion"]), 1.0, 0.01)
 

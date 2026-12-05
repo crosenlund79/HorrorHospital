@@ -16,7 +16,13 @@ uniform float chip_level = 0.22;
 uniform float grime = 0.35;
 uniform float paint_roughness = 0.42;
 uniform bool use_face = false;
-uniform sampler2D face_tex : source_color, hint_default_transparent, filter_linear_mipmap;
+uniform sampler2D face_tex : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;
+
+varying float facing;
+
+void vertex() {
+	facing = NORMAL.z; // model space: the face projection only applies to the front of the head
+}
 
 void fragment() {
 	vec2 m = UV * uv_to_m;
@@ -26,7 +32,7 @@ void fragment() {
 	col *= mix(vec3(1.0), vec3(1.0, 0.93, 0.8), n * 0.55);
 	if (use_face) {
 		vec4 f = texture(face_tex, UV);
-		col = mix(col, f.rgb, f.a);
+		col = mix(col, f.rgb, f.a * smoothstep(0.05, 0.3, facing));
 	}
 	vec3 pk = texture(chip_tex, m * chip_scale).rgb;
 	// chips cluster in a few worn areas instead of covering the figure evenly
