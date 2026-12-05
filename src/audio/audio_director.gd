@@ -153,7 +153,7 @@ func travel(sound: String, points: PackedVector3Array, speed: float, interval: f
 		loop = loop_at(sound, carrier, opts)
 	else:
 		var jitter: float = opts.get("interval_jitter", 0.0)
-		_repeat(carrier, sound, interval, jitter, opts)
+		_repeat(carrier.get_instance_id(), sound, interval, jitter, opts)
 	tw.tween_interval(linger)
 	tw.tween_callback(func():
 		if loop != null:
@@ -162,12 +162,13 @@ func travel(sound: String, points: PackedVector3Array, speed: float, interval: f
 	return carrier
 
 
-func _repeat(carrier: Node3D, sound: String, interval: float, jitter: float, opts: Dictionary) -> void:
-	if not is_instance_valid(carrier) or carrier.is_queued_for_deletion():
+func _repeat(carrier_id: int, sound: String, interval: float, jitter: float, opts: Dictionary) -> void:
+	var carrier := instance_from_id(carrier_id) as Node3D
+	if carrier == null or carrier.is_queued_for_deletion():
 		return
 	play_at(sound, carrier.global_position, opts)
 	var t := interval + _rng.randf_range(-jitter, jitter)
-	get_tree().create_timer(maxf(t, 0.05)).timeout.connect(_repeat.bind(carrier, sound, interval, jitter, opts))
+	get_tree().create_timer(maxf(t, 0.05)).timeout.connect(_repeat.bind(carrier_id, sound, interval, jitter, opts))
 
 
 # ---------------------------------------------------------------- non-spatial

@@ -672,8 +672,8 @@ func _scripted_tick(delta: float) -> void:
 
 
 ## Detaches the head as a free rigid body (an egg-shaped shell that rolls and wobbles).
-## Returns the body; calling it again returns the same one.
-func detach_head(impulse := Vector3.ZERO) -> RigidBody3D:
+## [param velocity] (m/s) is given to it. Returns the body; calling it again returns the same one.
+func detach_head(velocity := Vector3.ZERO) -> RigidBody3D:
 	if head_body != null:
 		return head_body
 	set_scripted(true)
@@ -689,9 +689,9 @@ func detach_head(impulse := Vector3.ZERO) -> RigidBody3D:
 	head_body.physics_material_override = pm
 	h.visible = false
 	rig.head_detached = true
-	head_body.apply_central_impulse(impulse)
-	head_body.apply_torque_impulse(Vector3(brain.rng.randf_range(-1, 1), brain.rng.randf_range(-0.4, 0.4),
-			brain.rng.randf_range(-1, 1)) * 0.04)
+	head_body.linear_velocity = velocity
+	head_body.angular_velocity = Vector3(brain.rng.randf_range(-1, 1), brain.rng.randf_range(-0.4, 0.4),
+			brain.rng.randf_range(-1, 1)) * 3.0
 	_unseen_for = 0.0
 	return head_body
 

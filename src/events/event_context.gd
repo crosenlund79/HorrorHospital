@@ -243,6 +243,51 @@ func collapse(m: Node, push := Vector3.ZERO) -> void:
 		m.call("collapse", push)
 
 
-## Detaches the head; returns its rigid body (or null).
-func detach_head(m: Node, impulse := Vector3.ZERO) -> RigidBody3D:
-	return m.call("detach_head", impulse) as RigidBody3D if m else null
+## Detaches the head (given [param velocity] in m/s); returns its rigid body (or null).
+func detach_head(m: Node, velocity := Vector3.ZERO) -> RigidBody3D:
+	return m.call("detach_head", velocity) as RigidBody3D if m else null
+
+
+# ---------------------------------------------------------------- observation
+
+## True when the player directly sees any of [param points] (walls and doors block the
+## view; the view is widened for peripheral vision as for the mannequins).
+func is_seen(points: PackedVector3Array, extra_margin_deg := 6.0) -> bool:
+	var vp := owner.get_viewport()
+	var cam := vp.get_camera_3d() if vp else null
+	if cam == null:
+		return false
+	var half := Visibility.half_fov(cam, vp.get_visible_rect().size.aspect())
+	var ex: Array[RID] = []
+	var p := player()
+	if p:
+		ex.append(p.get_rid())
+	for m in mannequins():
+		var b := m.get_node_or_null("Body") as CollisionObject3D
+		if b:
+			ex.append(b.get_rid())
+	return Visibility.any_directly_seen(owner.get_world_3d().direct_space_state, cam.global_transform, half,
+			deg_to_rad(Visibility.PERIPHERAL_MARGIN_DEG + extra_margin_deg), points, ex)
+
+
+## Waits until none of [param points] is seen (or [param timeout] seconds pass). Returns
+## true when they became unseen.
+func wait_unseen(points: PackedVector3Array, timeout := 60.0) -> bool:
+	var t := 0.0
+	while is_seen(points):
+		if t >= timeout:
+			return false
+		await wait(0.2)
+		t += 0.2
+	return true
+
+
+## Waits until the player is within [param radius] (horizontally) of any of [param points].
+func wait_near(points: PackedVector3Array, radius: float) -> void:
+	while true:
+		var p := player()
+		if p:
+			for q in points:
+				if Vector2(q.x - p.global_position.x, q.z - p.global_position.z).length() <= radius:
+					return
+		await wait(0.1)

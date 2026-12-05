@@ -55,3 +55,27 @@ whether anything looks or feels right.
 7. Lighting: rooms and corridor are dim but readable in found-footage mode; check the clean
    view (F1) on the target GPU.
 
+
+## Operation 002 — additional manual checklist
+
+`tests/integration/test_op002.gd` covers doors and route blocking (both ward leaves), the
+master fuse and switch memory, the three variants (joints, fingers, sizes), scripted
+posing, head detachment, ragdoll collapse and reassembly, simultaneous event steps, silent
+missing audio and once-per-session encounters. None of it judges look or feel.
+
+1. E on each door, pull cord, the fuse, the doll, crib and cane; locked doors rattle.
+2. Fuse off with some bulbs on: the ward goes dark; fuse on: the same bulbs come back.
+3. Close room A's door while a mannequin is inside and watch it stay there.
+4. Doll (ward): the heads snap off, drop, bounce and roll - visibly turning and wobbling,
+   not sliding - to you through doorways, wherever you stand; each rolls out and settles.
+5. Cane (nurses' station): screams and running feet race past to the exit (voices and feet
+   apart); the three figures are found frozen at the doors; at about 2 m they collapse with
+   a blow far too heavy, then lie still.
+6. Burn ward (room B): entering brings the fire roar and a muffled scream from under the
+   blanket; nothing visible changes; the ambience returns.
+7. Sink (room A): mirror, then basin: wooziness, the view held on the drain, spiders pour
+   out and vanish over the rim; control comes back slowly; under the sink is nothing.
+   Toggle F1 during it: the distortion is the same with and without found footage.
+8. Spiders and cockroaches appear now and then and flee when approached.
+9. Supply a sound with only one variation (e.g. `custom/audio/door_open.wav`) and with
+   none: nothing waits or breaks.

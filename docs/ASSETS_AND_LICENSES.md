@@ -1,6 +1,6 @@
 # External assets, code and licences
 
-Everything shipped with Operation 001 that was not written from scratch for this project.
+Everything shipped with Operation 002 that was not written from scratch for this project.
 All listed licences permit commercial use.
 
 ## Engine and libraries
@@ -27,16 +27,19 @@ Downloaded from <https://polyhaven.com> (1k texture sets); textures renamed with
 | `metal_office_desk`, `worn_metal_rack`, `industrial_storage_cart` | Nurses' station furniture |
 | `clipboard`, `vintage_stapler`, `medical_box`, `metal_jug` | Small props |
 | `cardboard_box_01`, `metal_trash_can` | Debris props |
-| `pull_chain_light_socket` | Dead ceiling light sockets |
 
 Modelled procedurally in Blender (original work):
 
 - `tools/blender/build_ward.py`: the ward shell (corridor, ward, two patient rooms,
   nurses' station, bathroom), steel Crittall windows, doors, radiators, pipes, counter,
   basins, clawfoot bath, WC cubicles, mirror frames, plaster debris, mattresses.
-- `tools/blender/build_mannequin.py`: Entity 001, the articulated vintage mannequin
-  (rigid segments with joint pivots). Its painted face (`template_mannequin_face.png`)
-  is drawn by `tools/make_mannequin_face.py`.
+- `tools/blender/build_mannequin.py`: the three articulated mannequins (male, female,
+  child; rigid segments with joint pivots, two-segment fingers, featureless oval heads).
+- `tools/blender/build_ward.py` (Operation 002): the five door leaves with kick plates
+  and lever handles (`door_leaves.glb`).
+- `tools/blender/build_props.py` (Operation 002): hanging bulb with pull cord, master fuse
+  board, crib, walking cane, doll, the fire-blanket figure (cloth draped by a small
+  position-based solver over a hidden kneeling form) and the spider and cockroach.
 
 ## Textures (CC0 1.0)
 
@@ -58,7 +61,8 @@ Resized, recoloured or channel-packed by `tools/make_ward_textures.py` (ward) an
 | Poly Haven `rough_linen` | CC0 | `template_linen_*` (mattress ticking surface) |
 | Poly Haven `beige_wall_001` | CC0 | `template_wall_albedo` (asset-resolver fallback example) |
 | ambientCG `Metal009` | CC0 | `template_steel_*` (tarnished chrome) |
-| Procedural (original) | — | `template_decay_noise`, `template_ticking_albedo`, `template_mannequin_face` |
+| ambientCG `Fabric031` | CC0 | `template_blanket_weave_*` (fire blanket weave; recoloured by `tools/make_op002_textures.py`) |
+| Procedural (original) | — | `template_decay_noise`, `template_ticking_albedo`, `template_blanket_stains`, `template_burn_sign_*` (lettering in GNU FreeSans Bold, rasterised; the font itself is not shipped) |
 
 ## Audio (ElevenLabs Sound Effects, generated for this project)
 
@@ -93,6 +97,10 @@ Cut from the generated takes by `tools/process_mannequin_audio.py`.
 Operation 001: 792 (counter 18,468 → 19,260, read before the batch and afterwards). Project
 total 2,222. The counter rose by 3,833 between the two operations without any generation from
 this project (other use of the account, or delayed accounting); that amount is not included.
+
+Operation 002: no audio was generated and no ElevenLabs credits were used. Audio delivered
+by the user is in `assets/audio/_inbox/`; its provenance and licences are the user's
+records.
 
 ## Shaders and code
 

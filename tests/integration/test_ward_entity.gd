@@ -50,7 +50,9 @@ func test_route_graph_is_connected_and_every_anchor_reachable() -> void:
 
 func test_route_legs_are_not_blocked_by_walls() -> void:
 	var space := _space()
-	var exclude: Array[RID] = [_m.body.get_rid(), (_player as CollisionObject3D).get_rid()]
+	var exclude: Array[RID] = [(_player as CollisionObject3D).get_rid()]
+	for m in _main.get_tree().get_nodes_in_group(Mannequin.GROUP):
+		exclude.append(m.body.get_rid())
 	for c in _nav.get_children():
 		if not c.has_meta("links"):
 			continue

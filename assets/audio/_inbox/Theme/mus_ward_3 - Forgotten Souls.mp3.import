@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://igru70ja7tig"
+path="res://.godot/imported/mus_ward_3 - Forgotten Souls.mp3-257b6e8d1aab62581b1467875571a741.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/_inbox/Theme/mus_ward_3 - Forgotten Souls.mp3"
+dest_files=["res://.godot/imported/mus_ward_3 - Forgotten Souls.mp3-257b6e8d1aab62581b1467875571a741.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

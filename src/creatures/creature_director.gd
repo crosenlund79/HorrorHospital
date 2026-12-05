@@ -23,6 +23,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	add_to_group(&"creature_director")
 	_rng.randomize()
 	var src := MODELS.instantiate()
 	for n in ["Spider", "Roach"]:
