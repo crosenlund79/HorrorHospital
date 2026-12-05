@@ -1,6 +1,7 @@
 extends GutTest
 ## AssetResolver contract (assets/README.md): override precedence, missing and invalid
-## fallback, supported formats (PNG graphics, OGG audio) and override-root selection,
+## fallback, supported formats (PNG graphics; OGG, WAV, MP3 audio), variation sets and
+## override-root selection,
 ## all against an injected temporary override folder.
 
 const FALLBACK_TEXTURE := "wall_albedo"          # res://assets/graphics/template_wall_albedo.jpg
@@ -126,3 +127,61 @@ func test_default_override_root_in_development_is_project_custom() -> void:
 func test_logical_name_from_template_path() -> void:
 	assert_eq(AssetResolver.logical_name_from_path("res://assets/graphics/template_linen_albedo.jpg"), "linen_albedo")
 	assert_eq(AssetResolver.logical_name_from_path("res://assets/models/wall_clock/textures/foo.jpg"), "")
+
+
+# ---- Operation 002: variation sets and WAV/MP3
+
+func _write_wav(rel: String, seconds := 0.2) -> void:
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = 22050
+	var data := PackedByteArray()
+	data.resize(int(22050 * seconds) * 2)
+	for i in range(0, data.size(), 2):
+		data.encode_s16(i, int(sin(i * 0.05) * 8000.0))
+	w.data = data
+	assert_eq(w.save_to_wav(_root.path_join(rel)), OK)
+
+
+func test_packaged_variation_set_is_found_in_number_order() -> void:
+	var r := AssetResolver.new(_root)
+	var set := r.get_audio_set("mannequin_creak")
+	assert_eq(set.size(), 6)
+	assert_eq(set[0].resource_path, "res://assets/audio/template_mannequin_creak_1.ogg")
+	assert_eq(r.get_audio_set("footstep").size(), 25)
+
+
+func test_missing_sound_gives_an_empty_set() -> void:
+	assert_eq(AssetResolver.new(_root).get_audio_set("no_such_sound").size(), 0)
+
+
+func test_wav_override_loads_at_runtime() -> void:
+	_write_wav("audio/door_open.wav")
+	var set := AssetResolver.new(_root).get_audio_set("door_open")
+	assert_eq(set.size(), 1)
+	assert_true(set[0] is AudioStreamWAV)
+	assert_gt(set[0].get_length(), 0.1)
+
+
+func test_user_variations_any_count_and_single_file() -> void:
+	_write_wav("audio/door_close_1.wav")
+	_write_wav("audio/door_close_2.wav")
+	_write_wav("audio/door_close_7.wav")
+	_write_wav("audio/door_closed.wav")       # a different sound, not a variation
+	_write_wav("audio/door_close_x.wav")      # not a numbered variation
+	assert_eq(AssetResolver.new(_root).get_audio_set("door_close").size(), 3)
+
+
+func test_numbered_override_replaces_one_packaged_variation() -> void:
+	_write_bytes("audio/mannequin_creak_2.ogg", _valid_ogg_bytes())
+	var set := AssetResolver.new(_root).get_audio_set("mannequin_creak")
+	assert_eq(set.size(), 6)
+	assert_eq(set[1].resource_path, "", "variation 2 comes from the user file")
+	assert_eq(set[0].resource_path, "res://assets/audio/template_mannequin_creak_1.ogg")
+
+
+func test_unnumbered_override_replaces_the_whole_packaged_set() -> void:
+	_write_wav("audio/mannequin_creak.wav")
+	var set := AssetResolver.new(_root).get_audio_set("mannequin_creak")
+	assert_eq(set.size(), 1)
+	assert_true(set[0] is AudioStreamWAV)

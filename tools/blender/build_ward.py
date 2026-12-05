@@ -463,6 +463,44 @@ def door_leaf(bmx, hinge, width, angle_deg, inward, axis="x", mat=0, thick=0.045
     return new
 
 
+# Functional door leaves (Operation 002), Godot space: hinge (x, z) on the leaf's centre
+# line, width, extension along +X (+1) or -X (-1), leaf height. The opening sign and the
+# initial angle live in tools/gen_ward.py (DOORS_FUNCTIONAL).
+DOOR_LEAVES = {
+    "RoomA": ((0.615, -1.28), 1.07, 1, DOOR_H - 0.01),
+    "RoomB": ((4.715, -1.28), 1.07, 1, DOOR_H - 0.01),
+    "Bath": ((0.615, 1.28), 0.87, 1, DOOR_H - 0.01),
+    "WardL": ((-4.59, -1.28), 0.69, 1, 2.19),
+    "WardR": ((-3.21, -1.28), 0.69, -1, 2.19),
+}
+
+
+def build_door_leaves():
+    """One closed leaf per functional door, modelled around its hinge (local origin):
+    flush timber leaf, chrome kick plates and lever handles on both faces."""
+    objs = []
+    t = 0.045
+    for name, ((hx, hz), w, ext, h) in DOOR_LEAVES.items():
+        wood = bmesh.new()
+        metal = bmesh.new()
+        x0, x1 = (0.0, w) if ext > 0 else (-w, 0.0)
+        add_box(wood, (x0, 0.012, -t / 2), (x1, h, t / 2), bevel=0.004)
+        # kick plates and finger plates on both faces
+        for s_ in (-1, 1):
+            zf = s_ * (t / 2 + 0.0015)
+            add_box(metal, (x0 + 0.03, 0.03, min(zf, zf + s_ * 0.002)), (x1 - 0.03, 0.26, max(zf, zf + s_ * 0.002)), bevel=0.001)
+            hx_ = (x1 - 0.075) if ext > 0 else (x0 + 0.075)
+            add_box(metal, (hx_ - 0.025, 0.93, min(zf, zf + s_ * 0.006)), (hx_ + 0.025, 1.13, max(zf, zf + s_ * 0.006)), bevel=0.002)
+            lever_end = hx_ - 0.12 * ext
+            add_tube_path(metal, [(hx_, 1.05, zf + s_ * 0.006), (hx_, 1.05, zf + s_ * 0.05),
+                                  (lever_end, 1.05, zf + s_ * 0.05)], 0.009, segs=10)
+        ob = finish(new_obj("Leaf_" + name, wood, ["door_paint"]), 1.0, 30)
+        set_colors(ob, lambda p, n, c: (0.0, 0.7, None))
+        objs.append(ob)
+        objs.append(finish(new_obj("LeafHardware_" + name, metal, ["chrome_tarnished"]), 1.0, 60))
+    return objs
+
+
 def build_doors():
     objs = []
     leaves = bmesh.new()
@@ -481,22 +519,10 @@ def build_doors():
             add_box(frames, (a0, 0, z0), (a0 + 0.012, top, z1))
             add_box(frames, (a1 - 0.012, 0, z0), (a1, top, z1))
             add_box(frames, (a0, top - 0.012, z0), (a1, top, z1))
-        room_side = -1.0 if wall == "corr_n" else 1.0  # leaves swing into the rooms
         zc = (z0 + z1) / 2
-        if kind == "open":
-            hz = z0 if wall == "corr_n" else z1
-            ang = {"RoomA": 96.0, "RoomB": 78.0, "Bath": 101.0}[name]
-            door_leaf(leaves, (a0 + 0.015, hz + room_side * 0.03), (a1 - a0) - 0.03, ang,
-                      1.0 if wall == "corr_n" else -1.0)
-        elif kind == "open2":
-            w = (a1 - a0) / 2 - 0.01
-            hz = z0
-            door_leaf(leaves, (a0 + 0.01, hz - 0.03), w, 92.0, 1.0, height=2.19)
-            # right leaf ajar ~25 degrees, hinged at a1
-            new = door_leaf(leaves, (a1 - 0.01 - w, hz - 0.03), w, 0.0, 1.0, height=2.19)
-            bmesh.ops.rotate(leaves, verts=new, cent=G(a1 - 0.01, 0, hz - 0.03),
-                             matrix=Matrix.Rotation(math.radians(-27.0), 3, "Z"))
-        elif kind == "closed":
+        # "open"/"open2" doors are functional in Operation 002: their leaves are built
+        # separately (build_door_leaves) and hinged in Godot (src/props/door.gd).
+        if kind == "closed":
             add_box(leaves, (a0 + 0.01, 0.012, zc - 0.022), (a1 - 0.01, top - 0.006, zc + 0.022), bevel=0.004)
             hx = a1 - 0.1
             for s in (-1, 1):
@@ -775,6 +801,8 @@ def main():
     export(OUT + "/ward_shell.glb", objs)
     reset()
     export(OUT + "/mattress.glb", build_mattress())
+    reset()
+    export(OUT + "/door_leaves.glb", build_door_leaves())
 
 
 main()

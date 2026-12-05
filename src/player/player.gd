@@ -28,10 +28,7 @@ func _ready() -> void:
 	rotation.y = 0.0
 	head.rotation.y = _yaw
 	_pitch = mount.rotation.x
-	var names := PackedStringArray()
-	for i in range(1, 26):
-		names.append("footstep_%02d" % i)
-	footsteps.set_sounds(names)
+	footsteps.set_sounds(PackedStringArray(["footstep"]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
