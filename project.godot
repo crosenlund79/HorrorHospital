@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; Operation 000 - The Room (audiovisual prototype)
+; Operation 001 - The Ward (audiovisual and supernatural-behaviour sandbox)
 
 config_version=5
 
 [application]
 
-config/name="Operation 000 - The Room"
+config/name="Operation 001 - The Ward"
 config/description="Audiovisual quality prototype: one hospital room at night."
 run/main_scene="res://src/app/main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")

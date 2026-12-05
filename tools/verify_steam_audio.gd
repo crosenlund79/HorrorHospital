@@ -27,9 +27,14 @@ func _run() -> void:
 	print("acoustic meshes=", room.acoustic_meshes.size())
 	# Start the event emitters so every source has a live simulation handle.
 	current_scene.get_node("Room/Storm").call("strike", 0.5)
-	var scratches = current_scene.get_node("Room/Soundscape/GlassScratches")
-	scratches.call("_on_timeout")
+	for scratches in current_scene.get_node("Room/Soundscape").get_children():
+		if scratches is GlassScratches:
+			scratches.call("_on_timeout")
 	current_scene.get_node("Player").call("_step")
+	var mannequin := current_scene.get_node_or_null("Mannequin")
+	if mannequin:
+		for cue in ["step", "creak", "friction", "settle"]:
+			mannequin.call("_cue", cue)
 	await create_timer(1.5).timeout
 	for e in get_nodes_in_group(SpatialEmitter.GROUP):
 		var emitter := e as SpatialEmitter

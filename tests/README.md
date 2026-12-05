@@ -32,3 +32,26 @@ Manual checklist (headphones, Windows build, normal listening level):
 8. Wait for lightning: the room flashes cold through the window; thunder follows after a distance-dependent delay.
 9. Nothing outside the window is ever visible beyond rain on the glass and the flash glow.
 10. Esc quits cleanly.
+
+## Operation 001 — additional manual checklist
+
+Automated tests cover the visibility maths, mirror camera maths, entity rules (settle limits,
+destination choice) and the ward/entity contracts (walls block sight, doorways do not, frozen
+while watched, moves when unwatched, mirror sight is not direct sight). They do not judge
+whether anything looks or feels right.
+
+1. Look at the mannequin, then slowly sweep it to the edge of the screen and just past: it
+   must not move while any part is near the frame edge.
+2. Look away (or step behind a wall) for half a minute and come back: it has gone or changed
+   pose, and you never see a jump.
+3. Watch a doorway it is likely to pass; turn towards it quickly. Sometimes it is caught
+   mid-step and stays frozen, sometimes a foot, arm or head finishes the last bit.
+4. Room A and bathroom mirrors: the reflection is perspective-correct while you move; with the
+   figure behind you, it may move in the mirror; turning round freezes it.
+5. Its steps, creaks and scrapes come from where it is, are muffled behind walls and carry
+   through open doors; long stretches stay silent.
+6. Over ~15 minutes its resting places drift slightly towards where you spend time, but it
+   never follows you directly or approaches closer than about two metres to rest.
+7. Lighting: rooms and corridor are dim but readable in found-footage mode; check the clean
+   view (F1) on the target GPU.
+
