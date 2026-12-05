@@ -17,7 +17,15 @@ This file **records** decisions and approvals; it never grants them. Only the us
 
 ## Current approved development objective
 
-**Status: Delivered for review** (Operation 001 — The Ward, branch `claude/exciting-allen-y88rck`). Operation 000 was delivered; its backup point is commit `eb12a74` (local tag `backup-20261204`; the remote refuses tag pushes, the commit is on the pushed branch).
+**Status: Phase A delivered for review** (Operation 002 — Something Stirs, branch `claude/exciting-allen-y88rck`).
+
+- **User approval (reference / summary):** User's task message "Operation 002 — Something Stirs" in this conversation approves **Phase A only**: review the project and audio library and produce a consolidated audio production manifest. No audio generation, no ElevenLabs credits; the user produces the audio.
+- **Deliverable:** `docs/AUDIO_MANIFEST.md`.
+- **Phase B** (mannequin redesign, E interactions, doors, bulbs and master fuse, reusable event system, the Doll / Walking Cane / Burn Ward / Sink encounters, spiders and cockroaches, audio infrastructure, Windows build) is specified in the same message but **not approved to start**; it waits for the user's approval of the manifest.
+
+### Previously delivered: Operation 001 — The Ward
+
+**Status: Delivered for review** (branch `claude/exciting-allen-y88rck`). Operation 000 was delivered; its backup point is commit `eb12a74` (local tag `backup-20261204`; the remote refuses tag pushes, the commit is on the pushed branch).
 
 - **User approval (reference / summary):** User's task message "Operation 001 — The Ward" in this conversation. ElevenLabs re-approved in conversation under the original 15,000-credit cap (shared with Operation 000).
 - **Objective:** Expand Operation 000 into a small abandoned 1950s–60s hospital ward with one supernatural entity (the mannequin) and real-time mirrors, preserving the found-footage pipeline, first-person controls, Steam Audio, rain, thunder, window scratching and the F1/F2 comparison controls.
