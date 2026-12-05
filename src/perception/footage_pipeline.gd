@@ -88,6 +88,13 @@ func toggle() -> void:
 	set_enabled(not enabled)
 
 
+## Caps how far the automatic exposure may brighten a dark scene (Operation 005: the
+## basement stays dark). A negative value restores [member ae_max_sensitivity].
+func set_exposure_limit(max_sensitivity: float) -> void:
+	if _attrs:
+		_attrs.auto_exposure_max_sensitivity = ae_max_sensitivity if max_sensitivity < 0.0 else minf(max_sensitivity, ae_max_sensitivity)
+
+
 func get_target_camera() -> Camera3D:
 	return _camera
 

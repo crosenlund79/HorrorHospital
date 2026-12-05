@@ -1,0 +1,36 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/elevator/elevator.gd" id="1"]
+[ext_resource type="Script" path="res://src/environment/room.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/elev_shaft.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/elev_car.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/elev_landing.glb" id="5"]
+[ext_resource type="Script" path="res://src/elevator/elevator_hands_encounter.gd" id="6"]
+
+[node name="Elevator" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 1.1)
+script = ExtResource("1")
+
+[node name="Shaft" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Model" parent="Shaft" instance=ExtResource("3")]
+
+[node name="Car" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Model" parent="Car" instance=ExtResource("4")]
+
+[node name="LandingWard" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Model" parent="LandingWard" instance=ExtResource("5")]
+
+[node name="LandingBasement" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.4, 0)
+script = ExtResource("2")
+
+[node name="Model" parent="LandingBasement" instance=ExtResource("5")]
+
+[node name="ElevatorHands" type="Node3D" parent="."]
+script = ExtResource("6")

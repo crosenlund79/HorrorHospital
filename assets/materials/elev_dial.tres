@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/graphics/template_elev_dial.png" id="1"]
+
+[resource]
+resource_name = "elev_dial"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.35
+texture_filter = 5

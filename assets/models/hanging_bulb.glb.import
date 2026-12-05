@@ -49,6 +49,30 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/brass.tres",
 "use_external/path": "res://assets/materials/brass.tres"
 },
+"bsm_ceiling": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_ceiling.tres"
+},
+"bsm_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_floor.tres"
+},
+"bsm_pipe": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_pipe.tres"
+},
+"bsm_sign": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_sign.tres"
+},
+"bsm_wall": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_wall.tres"
+},
+"bsm_wall_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_wall_paint.tres"
+},
 "bulb_glass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/bulb_glass.tres",
@@ -93,6 +117,26 @@ _subresources={
 "door_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/door_paint.tres"
+},
+"elev_dial": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_dial.tres"
+},
+"elev_door": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_door.tres"
+},
+"elev_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_floor.tres"
+},
+"elev_panel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_panel.tres"
+},
+"elev_wall": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_wall.tres"
 },
 "fire_blanket": {
 "use_external/enabled": true,
@@ -146,6 +190,10 @@ _subresources={
 "slate": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/slate.tres"
+},
+"void_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/void_black.tres"
 },
 "wall_bath": {
 "use_external/enabled": true,

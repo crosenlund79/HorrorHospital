@@ -1,0 +1,125 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/basement/basement.gd" id="1"]
+[ext_resource type="Script" path="res://src/environment/room.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/basement_shell.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/old_bed_frame/old_bed_frame.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/wheelchair_01/wheelchair_01.gltf" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/cardboard_box_01/cardboard_box_01.gltf" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_trash_can/metal_trash_can.gltf" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial_storage_cart/industrial_storage_cart.gltf" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/worn_metal_rack/worn_metal_rack.gltf" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_stool_02/metal_stool_02.gltf" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_office_desk/metal_office_desk.gltf" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/mattress.glb" id="12"]
+
+[node name="Basement" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.4, 0)
+visible = false
+script = ExtResource("1")
+
+[node name="Level" type="Node3D" parent="."]
+script = ExtResource("2")
+extra_acoustics = {
+"StoreRack0": "metal",
+"StoreRack1": "metal",
+"StoreRack2": "metal",
+"StoreBox0": "fabric",
+"StoreBox1": "fabric",
+"StoreBox2": "fabric",
+"StoreBox3": "fabric",
+"StoreBox4": "fabric",
+"StoreBed0": "metal",
+"StoreBed1": "metal",
+"StoreMattress": "fabric",
+"StoreWheelchair": "metal",
+"LaundryCart": "metal",
+"LaundryTrash": "metal",
+"LaundryStool": "metal",
+"LaundryBox": "fabric",
+"ElecDesk": "metal",
+"ElecStool": "metal",
+"CorrBox0": "fabric",
+"CorrBox1": "fabric",
+"CorrTrash": "metal",
+"CorrWheelchair": "metal",
+"LobbyBed": "metal",
+"LobbyTrash": "metal"
+}
+collide_props = Array[NodePath]([NodePath("Props/StoreRack0"), NodePath("Props/StoreRack1"), NodePath("Props/StoreRack2"), NodePath("Props/StoreBox0"), NodePath("Props/StoreBox1"), NodePath("Props/StoreBox2"), NodePath("Props/StoreBox3"), NodePath("Props/StoreBox4"), NodePath("Props/StoreBed0"), NodePath("Props/StoreBed1"), NodePath("Props/StoreMattress"), NodePath("Props/StoreWheelchair"), NodePath("Props/LaundryCart"), NodePath("Props/LaundryTrash"), NodePath("Props/LaundryStool"), NodePath("Props/LaundryBox"), NodePath("Props/ElecDesk"), NodePath("Props/ElecStool"), NodePath("Props/CorrBox0"), NodePath("Props/CorrBox1"), NodePath("Props/CorrTrash"), NodePath("Props/CorrWheelchair"), NodePath("Props/LobbyBed"), NodePath("Props/LobbyTrash")])
+
+[node name="Shell" parent="Level" instance=ExtResource("3")]
+
+[node name="Props" type="Node3D" parent="Level"]
+
+[node name="StoreRack0" parent="Level/Props" instance=ExtResource("9")]
+transform = Transform3D(6.12323e-17, -0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -13.62, 0, 1.1)
+
+[node name="StoreRack1" parent="Level/Props" instance=ExtResource("9")]
+transform = Transform3D(6.12323e-17, -0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -13.62, 0, 2.25)
+
+[node name="StoreRack2" parent="Level/Props" instance=ExtResource("9")]
+transform = Transform3D(0.0348995, -0, 0.999391, 0, 1, 0, -0.999391, 0, 0.0348995, -13.62, 0, 3.4)
+
+[node name="StoreBox0" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.173648, -0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -13.5, 0.62, 1.05)
+
+[node name="StoreBox1" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, -13.55, 1.32, 2.3)
+
+[node name="StoreBox2" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.939693, -0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -12.6, 0.17, 4.5)
+
+[node name="StoreBox3" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.978148, -0, -0.207912, 0, 1, 0, 0.207912, -0, 0.978148, -12.2, 0.17, 4.55)
+
+[node name="StoreBox4" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.990268, -0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -12.4, 0.51, 4.5)
+
+[node name="StoreBed0" parent="Level/Props" instance=ExtResource("4")]
+transform = Transform3D(0.978148, -0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -9.6, 0, 3.6)
+
+[node name="StoreBed1" parent="Level/Props" instance=ExtResource("4")]
+transform = Transform3D(0.104528, -0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, -8, 0, 1.6)
+
+[node name="StoreMattress" parent="Level/Props" instance=ExtResource("12")]
+transform = Transform3D(1.48134e-17, -5.94135e-17, 1, 0.970296, 0.241922, 0, -0.241922, 0.970296, 6.12323e-17, -7.62, 0.95, 3.6)
+
+[node name="StoreWheelchair" parent="Level/Props" instance=ExtResource("5")]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, -11.6, 0, 0.9)
+
+[node name="LaundryCart" parent="Level/Props" instance=ExtResource("8")]
+transform = Transform3D(0.997564, -0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -3.3, 0, -6.6)
+
+[node name="LaundryTrash" parent="Level/Props" instance=ExtResource("7")]
+transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, -8.5, 0.07, -2.95)
+
+[node name="LaundryStool" parent="Level/Props" instance=ExtResource("10")]
+transform = Transform3D(0.866025, -0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -4, 0, -3)
+
+[node name="LaundryBox" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.766044, -0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -8.4, 0.17, -5.3)
+
+[node name="ElecDesk" parent="Level/Props" instance=ExtResource("11")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 2.3, 0, -2.95)
+
+[node name="ElecStool" parent="Level/Props" instance=ExtResource("10")]
+transform = Transform3D(0.34202, -0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 1.2, 0, -3.7)
+
+[node name="CorrBox0" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.965926, -0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -6.2, 0.17, -1.9)
+
+[node name="CorrBox1" parent="Level/Props" instance=ExtResource("6")]
+transform = Transform3D(0.866025, -0, -0.5, 0, 1, 0, 0.5, -0, 0.866025, -12.6, 0.17, -0.55)
+
+[node name="CorrTrash" parent="Level/Props" instance=ExtResource("7")]
+transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0.07, -0.5)
+
+[node name="CorrWheelchair" parent="Level/Props" instance=ExtResource("5")]
+transform = Transform3D(0.34202, -0, -0.939693, 0, 1, 0, 0.939693, -0, 0.34202, -9, 0, -1.75)
+
+[node name="LobbyBed" parent="Level/Props" instance=ExtResource("4")]
+transform = Transform3D(6.12323e-17, -0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.25, 0, -1)
+
+[node name="LobbyTrash" parent="Level/Props" instance=ExtResource("7")]
+transform = Transform3D(1, -0, 0, 0, 1, 0, -0, 0, 1, 8, 0.07, -2.25)

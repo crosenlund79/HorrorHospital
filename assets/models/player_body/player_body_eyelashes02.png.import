@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwkw2aaf45625"
-path="res://.godot/imported/player_body_eyelashes02.png-4af2aacb3d2a5828af6f1d096d0b0d8c.ctex"
+path.s3tc="res://.godot/imported/player_body_eyelashes02.png-4af2aacb3d2a5828af6f1d096d0b0d8c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "95b65a0d75e981c13d27c1081294645c"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/player_body/player_body_eyelashes02.png"
-dest_files=["res://.godot/imported/player_body_eyelashes02.png-4af2aacb3d2a5828af6f1d096d0b0d8c.ctex"]
+dest_files=["res://.godot/imported/player_body_eyelashes02.png-4af2aacb3d2a5828af6f1d096d0b0d8c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

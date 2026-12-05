@@ -6,6 +6,8 @@ extends Node
 ## encounter, then it settles again. Missing audio simply means silence.
 
 const SOUND := "claire_breathing"
+## Operation 005: heavier, faster breathing used while she is frightened.
+const HEAVY := "claire_breathing_heavy"
 const CROSSFADE := 3.0
 ## Extra level (dB) during an encounter, and how long the heavier breathing lasts after.
 const ENCOUNTER_DB := 9.0
@@ -13,6 +15,7 @@ const SETTLE_SECONDS := 28.0
 
 var body: Node3D
 var _set: Array[AudioStream] = []
+var _heavy: Array[AudioStream] = []
 var _players: Array[AudioStreamPlayer] = []
 var _fade: Array[float] = [0.0, 0.0]
 var _idx := 0
@@ -26,6 +29,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.randomize()
 	_set = AssetResolver.shared().get_audio_set(SOUND)
+	_heavy = AssetResolver.shared().get_audio_set(HEAVY)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.name = "Breath%d" % i
@@ -72,7 +76,8 @@ func _start(first: bool) -> void:
 	var old := _idx
 	_idx = 1 - _idx
 	var p := _players[_idx]
-	p.stream = _set[_rng.randi_range(0, _set.size() - 1)]
+	var pool := _heavy if (_excite > 0.45 and not _heavy.is_empty()) else _set
+	p.stream = pool[_rng.randi_range(0, pool.size() - 1)]
 	var length := p.stream.get_length()
 	var start := _rng.randf_range(0.0, maxf(length * 0.5, 0.0)) if first else 0.0
 	p.play(start)

@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="2"]
 [ext_resource type="Resource" path="res://assets/audio/steam_footstep_source.tres" id="3"]
 [ext_resource type="Script" path="res://src/interaction/interactor.gd" id="4"]
 [ext_resource type="Script" path="res://src/player/player_body.gd" id="5"]
+[ext_resource type="Script" path="res://src/player/lighter.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="1"]
 radius = 0.24
@@ -32,6 +33,9 @@ far = 80.0
 [node name="ResonanceListener" type="ResonanceListener" parent="Head/Mount/Camera3D"]
 apply_reverb = true
 reverb_type = 0
+
+[node name="Lighter" type="Node3D" parent="Head/Mount/Camera3D"]
+script = ExtResource("6")
 
 [node name="Footsteps" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.05)

@@ -71,6 +71,18 @@ const LEVELS := {
 	"amb_room_tone": [-44.0, 0.0, 0.0], "enc_cane_impact_sub": [-15.0, 0.0, 0.0], "enc_woozy": [-28.0, 0.0, 0.0],
 	"claire_breathing": [-47.0, 0.0, 0.0], "claire_wake": [-30.0, 0.0, 0.0],
 	"amb_cabin_room": [-40.0, 0.0, 0.0], "amb_forest_night": [-42.0, 0.0, 0.0],
+	# Operation 005: Claire (non-spatial, her own breath), the elevator, the hands, the
+	# lighter, the basement
+	"claire_gasp": [-24.0, 1.5, 0.03], "claire_breathing_heavy": [-36.0, 0.0, 0.0],
+	"elev_motor_loop": [-27.0, 0.0, 0.0], "elev_rattle_loop": [-31.0, 0.0, 0.0], "elev_start": [-20.0, 1.0, 0.02],
+	"elev_stop": [-20.0, 1.0, 0.02], "elev_door_open": [-22.0, 1.0, 0.03], "elev_door_close": [-22.0, 1.0, 0.03],
+	"elev_bell": [-26.0, 0.5, 0.01], "elev_button": [-31.0, 2.0, 0.05], "elev_halt_screech": [-10.0, 0.5, 0.02],
+	"elev_doors_forced": [-17.0, 1.0, 0.03], "elev_door_strain": [-20.0, 2.0, 0.06],
+	"elev_door_slam_violent": [-8.0, 0.5, 0.02], "elev_restart": [-18.0, 0.5, 0.02],
+	"enc_beyond_doors": [-14.0, 0.0, 0.0], "enc_hands_dissolve": [-22.0, 0.5, 0.02],
+	"lighter_open": [-27.0, 1.5, 0.04], "lighter_close": [-26.0, 1.5, 0.04], "lighter_strike": [-25.0, 1.5, 0.05],
+	"lighter_strike_fail": [-27.0, 1.5, 0.05], "lighter_flame_loop": [-44.0, 0.0, 0.0],
+	"bsm_drip_puddle": [-33.0, 3.0, 0.1], "bsm_pipe_groan": [-29.0, 2.0, 0.05], "drip": [-38.0, 0.0, 0.0],
 }
 
 var _pool: Array[SpatialEmitter] = []

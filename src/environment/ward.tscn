@@ -1057,11 +1057,6 @@ script = ExtResource("28")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.05, 0, 1.175)
 size = Vector3(0.9, 2.1, 0.2)
 
-[node name="LinenDoor" type="Node3D" parent="Doors"]
-script = ExtResource("28")
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.45, 0, 1.175)
-size = Vector3(0.9, 2.1, 0.2)
-
 [node name="ExitDoor" type="Node3D" parent="Doors"]
 script = ExtResource("28")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 8.08, 0, 0)

@@ -58,6 +58,36 @@ damp_mat("bsm_floor", "bsm_floor", 0.33, (0.78, 0.76, 0.72), 0.9, 0.75, 0.8)
 damp_mat("bsm_ceiling", "bsm_ceiling", 0.33, (0.7, 0.69, 0.66), 0.5, 0.0, 0.3)
 orm_mat("elev_wall", "elev_wall", 0.8, (0.92, 0.95, 0.9))
 orm_mat("elev_floor", "elev_floor", 1.2, (0.75, 0.74, 0.72))
-orm_mat("elev_door", "elev_door", 0.9, (0.78, 0.78, 0.74))
+# doors and trim: the car's own green-grey steel, darker (the rusty_painted_metal set read as wood)
+orm_mat("elev_door", "elev_wall", 0.9, (0.5, 0.5, 0.45))
 orm_mat("bsm_pipe", "bsm_pipe", 1.5, (0.85, 0.8, 0.74))
+
+
+def tex_mat(name, png, rough, metal=0.0, extra=""):
+    s = '''[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/graphics/template_%s.png" id="1"]
+
+[resource]
+resource_name = "%s"
+albedo_texture = ExtResource("1")
+metallic = %g
+roughness = %g
+texture_filter = 5
+%s''' % (png, name, metal, rough, extra)
+    open(os.path.join(ROOT, name + ".tres"), "w").write(s)
+
+
+tex_mat("elev_dial", "elev_dial", 0.35)                 # enamel
+tex_mat("elev_panel", "elev_panel", 0.42, 0.85)        # engraved brass
+tex_mat("bsm_sign", "bsm_sign", 0.9)
+# the unlit black behind the mid-shaft opening: no light ever shows a surface there
+open(os.path.join(ROOT, "void_black.tres"), "w").write('''[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "void_black"
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0, 0, 0, 1)
+''')
 print("materials written")

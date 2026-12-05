@@ -14,6 +14,13 @@ extends Node
 ## - [code]locked_door[/code]: the player tried a locked door.
 ## - [code]power_off[/code]: the player switched the master fuse off.
 ## - [code]first_sight:mannequins[/code]: a mannequin is first clearly seen, close by.
+## - [code]first_sight:elevator[/code] / [code]first_sight:mirrors[/code] (Operation 005):
+##   the lift's landing doors, or a mirror's glass, first clearly seen close by.
+## - [code]enter:<zone>[/code] (Operation 005): the player has stayed [code]dwell[/code]
+##   seconds in a zone of [constant ZONES] (exploration observations).
+## - any other name: sent by the game through [method cue] (the elevator, the basement,
+##   the lighter: elevator_dead_button, elevator_descending, elevator_ascending,
+##   arrive:basement, dark_idle, lighter_first_lit, pipe_knock).
 ##
 ## Restraint: a line never starts while an encounter runs (it waits, and is dropped if it
 ## has waited too long), lines keep [member min_gap] seconds apart (priority 2 ignores
@@ -32,6 +39,16 @@ const VOICE_LUFS := -21.0
 const EXPIRE := 40.0
 ## Mannequin first-sight distance (m).
 const SIGHT_RANGE := 5.5
+## Observation zones (world AABBs) for the enter:<zone> cues.
+const ZONES := {
+	"Ward": AABB(Vector3(-8.0, -0.5, -6.6), Vector3(7.9, 3.5, 5.35)),
+	"Nurses": AABB(Vector3(-4.0, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
+	"Bathroom": AABB(Vector3(0.1, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
+	"CorridorWest": AABB(Vector3(-8.0, -0.5, -1.1), Vector3(2.6, 3.5, 2.2)),
+	"BsmBoiler": AABB(Vector3(-7.0, -14.9, 0.0), Vector3(7.0, 3.5, 6.5)),
+	"BsmTunnel": AABB(Vector3(-14.0, -14.9, -2.2), Vector3(13.0, 3.5, 2.0)),
+	"BsmStorage": AABB(Vector3(-14.0, -14.9, 0.0), Vector3(6.8, 3.5, 5.0)),
+}
 
 var lines: Dictionary = {}
 var min_gap := 25.0
@@ -45,6 +62,9 @@ var _last_end_s := -1000.0
 var _ctx: EventContext
 var _sight_cues: Array[String] = []
 var _sight_t := 0.0
+var _thing_cues := {}        # "elevator" / "mirrors" -> [line ids]
+var _zone_cues := {}         # zone -> [line ids]
+var _zone_time := {}
 
 
 static func of(tree: SceneTree) -> Monologue:
@@ -106,8 +126,16 @@ func is_speaking() -> bool:
 	return speaking != ""
 
 
+## Says every line whose cue is [param name] (events from the game, see the class notes).
+func cue(name: String) -> void:
+	for id in lines:
+		if String(lines[id].get("cue", "")) == name:
+			say(id)
+
+
 func _process(delta: float) -> void:
 	_watch_sight(delta)
+	_watch_zones(delta)
 	if speaking != "" or _queue.is_empty():
 		return
 	var now := _now()
@@ -181,7 +209,12 @@ func _wire() -> void:
 					if String(e.name) == arg:
 						e.connect("finished", say.bind(id, {}))
 			"first_sight":
-				_sight_cues.append(id)
+				if arg == "mannequins" or arg == "":
+					_sight_cues.append(id)
+				else:
+					_thing_cues[arg] = _thing_cues.get(arg, []) + [id]
+			"enter":
+				_zone_cues[arg] = _zone_cues.get(arg, []) + [id]
 	var p := tree.get_first_node_in_group(&"player")
 	if p:
 		for it in p.find_children("*", "Interactor", true, false):
@@ -211,8 +244,52 @@ static func _is_locked(target: Node) -> bool:
 	return false
 
 
+func _watch_zones(delta: float) -> void:
+	if _zone_cues.is_empty():
+		return
+	var pl := _ctx.player()
+	if pl == null or not pl.movement_enabled:
+		return
+	var at := pl.global_position + Vector3(0, 0.5, 0)
+	for zone in _zone_cues.keys():
+		if not ZONES.has(zone):
+			continue
+		if (ZONES[zone] as AABB).has_point(at):
+			_zone_time[zone] = float(_zone_time.get(zone, 0.0)) + delta
+			for id in _zone_cues[zone]:
+				if float(_zone_time[zone]) >= float(lines[id].get("dwell", 0.0)):
+					say(id)
+		else:
+			_zone_time[zone] = 0.0
+
+
+## Things other than mannequins: the elevator's landing doors, a mirror's glass.
+func _watch_things() -> void:
+	if _thing_cues.is_empty():
+		return
+	var eye := _ctx.eye()
+	for thing in _thing_cues.keys():
+		var points := PackedVector3Array()
+		var reach := 6.0
+		if thing == "elevator":
+			var e := Elevator.of(get_tree())
+			if e and e.floor == 3 and not e.moving:
+				points.append(e.to_global(Vector3(0, 1.4, -0.02)))
+		elif thing == "mirrors":
+			reach = 2.6
+			for m in get_tree().get_nodes_in_group(PlanarMirror.GROUP):
+				if (m as PlanarMirror).is_rendering():
+					points.append((m as Node3D).global_position + (m as Node3D).global_basis.z.normalized() * 0.06)
+		for p in points:
+			if p.distance_to(eye) <= reach and _ctx.is_seen(PackedVector3Array([p]), -10.0):
+				for id in _thing_cues[thing]:
+					say(id)
+				_thing_cues.erase(thing)
+				break
+
+
 func _watch_sight(delta: float) -> void:
-	if _sight_cues.is_empty():
+	if _sight_cues.is_empty() and _thing_cues.is_empty():
 		return
 	var pl := _ctx.player()
 	if pl == null or not pl.movement_enabled:
@@ -221,6 +298,9 @@ func _watch_sight(delta: float) -> void:
 	if _sight_t < 0.3:
 		return
 	_sight_t = 0.0
+	_watch_things()
+	if _sight_cues.is_empty():
+		return
 	var eye := _ctx.eye()
 	for m in _ctx.mannequins():
 		var n := m as Node3D

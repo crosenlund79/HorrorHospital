@@ -14,7 +14,6 @@ SETS = {
     "bsm_ceiling": "concrete_wall_004",
     "elev_wall": "green_metal_rust",
     "elev_floor": "metal_plate",
-    "elev_door": "rusty_painted_metal",
     "bsm_pipe": "rusty_metal_02",
 }
 
