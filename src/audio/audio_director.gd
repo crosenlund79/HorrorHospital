@@ -69,7 +69,7 @@ const LEVELS := {
 	# non-spatial layers (absolute LUFS; no distance)
 	"mus_encounter_swell": [-22.0, 0.0, 0.0], "mus_aftermath": [-32.0, 0.0, 0.0],
 	"amb_room_tone": [-44.0, 0.0, 0.0], "enc_cane_impact_sub": [-15.0, 0.0, 0.0], "enc_woozy": [-28.0, 0.0, 0.0],
-	"player_breathing": [-47.0, 0.0, 0.0], "player_wake": [-30.0, 0.0, 0.0],
+	"claire_breathing": [-47.0, 0.0, 0.0], "claire_wake": [-30.0, 0.0, 0.0],
 	"amb_cabin_room": [-40.0, 0.0, 0.0], "amb_forest_night": [-42.0, 0.0, 0.0],
 }
 

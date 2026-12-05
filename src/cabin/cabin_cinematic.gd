@@ -128,7 +128,7 @@ func _run() -> void:
 	# eyes open (twice: the first time they fall shut again)
 	await _wait(2.4)
 	if ad:
-		ad.play_2d("player_wake")
+		ad.play_2d("claire_wake")
 	await _eyes(0.25, 1.4)
 	await _wait(0.9)
 	await _eyes(1.0, 0.35)

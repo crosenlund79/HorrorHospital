@@ -1,11 +1,11 @@
 class_name PlayerBreathing
 extends Node
 ## The player's own breathing: very soft, close (non-spatial, Ambience bus), the
-## variations of player_breathing crossfading into each other so they never seam.
+## variations of claire_breathing crossfading into each other so they never seam.
 ## A little heavier while walking, clearly heavier during and for a while after an
 ## encounter, then it settles again. Missing audio simply means silence.
 
-const SOUND := "player_breathing"
+const SOUND := "claire_breathing"
 const CROSSFADE := 3.0
 ## Extra level (dB) during an encounter, and how long the heavier breathing lasts after.
 const ENCOUNTER_DB := 9.0
@@ -36,6 +36,12 @@ func _ready() -> void:
 		_last_pos = body.global_position
 	if not _set.is_empty():
 		_start(true)
+
+
+## Raises the breathing at once to [param amount] (0..1) of its encounter level; it
+## settles again by itself (e.g. on waking).
+func excite(amount: float) -> void:
+	_excite = maxf(_excite, clampf(amount, 0.0, 1.0))
 
 
 func _process(delta: float) -> void:

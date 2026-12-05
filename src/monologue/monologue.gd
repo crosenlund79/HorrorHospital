@@ -1,0 +1,234 @@
+class_name Monologue
+extends Node
+## Claire's inner monologue: short lines, each spoken at most once per session, with a
+## subtitle ([MonologueSubtitles]) and an optional, replaceable recording.
+##
+## Lines come from [constant DATA] (id, text, ElevenLabs tags, logical sound name, cue,
+## delay, priority). A recording is any variation of its sound name found by
+## [AssetResolver] (custom/audio/ first); without one the subtitle is shown alone, for a
+## time estimated from its length. Lines start from events ("cues"), wired here so the
+## encounters and props need not know about the monologue:
+## - [code]script[/code]: only by [method say] (opening sequence).
+## - [code]encounter_finished:<Encounter node name>[/code]: after that encounter ends.
+## - [code]interact:<node name>[/code]: the player used that node with E.
+## - [code]locked_door[/code]: the player tried a locked door.
+## - [code]power_off[/code]: the player switched the master fuse off.
+## - [code]first_sight:mannequins[/code]: a mannequin is first clearly seen, close by.
+##
+## Restraint: a line never starts while an encounter runs (it waits, and is dropped if it
+## has waited too long), lines keep [member min_gap] seconds apart (priority 2 ignores
+## the gap: the opening), and the music dips a little under a voice. The voice has its
+## own bus (Voice), untouched by the perception filter on the World bus.
+
+signal line_started(id: String)
+signal line_finished(id: String)
+
+const GROUP := &"monologue"
+const DATA := "res://assets/dialogue/claire_monologue.json"
+const BUS := &"Voice"
+## Loudness target (LUFS at 0 dB bus) of the recordings.
+const VOICE_LUFS := -21.0
+## Queued lines older than this are dropped (the moment has passed).
+const EXPIRE := 40.0
+## Mannequin first-sight distance (m).
+const SIGHT_RANGE := 5.5
+
+var lines: Dictionary = {}
+var min_gap := 25.0
+var spoken: Dictionary = {}
+var speaking := ""
+var subtitles: MonologueSubtitles
+
+var _queue: Array[Dictionary] = []
+var _player: AudioStreamPlayer
+var _last_end_s := -1000.0
+var _ctx: EventContext
+var _sight_cues: Array[String] = []
+var _sight_t := 0.0
+
+
+static func of(tree: SceneTree) -> Monologue:
+	return tree.get_first_node_in_group(GROUP) as Monologue if tree else null
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_load()
+	# (the sight test needs a 3D owner in the world)
+	var probe := Node3D.new()
+	probe.name = "SightProbe"
+	add_child(probe)
+	_ctx = EventContext.new(probe)
+	_player = AudioStreamPlayer.new()
+	_player.name = "Voice"
+	_player.bus = BUS if AudioServer.get_bus_index(BUS) >= 0 else &"Master"
+	add_child(_player)
+	subtitles = MonologueSubtitles.new()
+	subtitles.name = "Subtitles"
+	add_child(subtitles)
+	_wire.call_deferred()
+
+
+func _load() -> void:
+	var f := FileAccess.open(DATA, FileAccess.READ)
+	if f == null:
+		push_warning("Monologue: %s missing" % DATA)
+		return
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	if not d is Dictionary:
+		push_warning("Monologue: %s is not valid JSON" % DATA)
+		return
+	min_gap = float(d.get("min_gap_seconds", min_gap))
+	for l in d.get("lines", []):
+		lines[String(l["id"])] = l
+
+
+## Queues line [param id]. Returns false when it is unknown or was already spoken.
+## [param opts]: delay (s, overrides the line's own).
+func say(id: String, opts := {}) -> bool:
+	if not lines.has(id) or spoken.has(id) or _queue.any(func(q): return q["id"] == id):
+		return false
+	var l: Dictionary = lines[id]
+	var now := _now()
+	_queue.append({"id": id, "at": now + float(opts.get("delay", l.get("delay", 0.0))), "queued": now})
+	return true
+
+
+## Says [param id] and waits until it has finished (or was dropped).
+func say_and_wait(id: String, opts := {}) -> void:
+	if not say(id, opts):
+		return
+	while is_inside_tree() and (speaking == id or _queue.any(func(q): return q["id"] == id)):
+		await get_tree().process_frame
+
+
+func is_speaking() -> bool:
+	return speaking != ""
+
+
+func _process(delta: float) -> void:
+	_watch_sight(delta)
+	if speaking != "" or _queue.is_empty():
+		return
+	var now := _now()
+	var ad := AudioDirector.of(get_tree())
+	var busy := ad != null and ad.is_encounter_active()
+	for i in _queue.size():
+		var q: Dictionary = _queue[i]
+		var l: Dictionary = lines[q["id"]]
+		var pri := int(l.get("priority", 0))
+		if now - float(q["queued"]) > EXPIRE + float(l.get("delay", 0.0)):
+			_queue.remove_at(i)
+			return
+		if now < float(q["at"]):
+			continue
+		if pri < 2 and (busy or now - _last_end_s < min_gap):
+			continue
+		_queue.remove_at(i)
+		_speak(q["id"])
+		return
+
+
+func _speak(id: String) -> void:
+	var l: Dictionary = lines[id]
+	speaking = id
+	spoken[id] = true
+	var text := String(l.get("text", ""))
+	var set_ := AssetResolver.shared().get_audio_set(String(l.get("sound", "")))
+	var seconds := estimate_seconds(text)
+	if not set_.is_empty():
+		var s: AudioStream = set_[randi() % set_.size()]
+		_player.stream = s
+		_player.volume_db = VOICE_LUFS + AssetResolver.norm_db(s)
+		_player.play()
+		seconds = maxf(s.get_length(), 0.5)
+	if bool(GameSettings.get_value("game", "subtitles")):
+		subtitles.show_line(text, seconds + 0.5)
+	var music := MusicDirector.of(get_tree())
+	if music:
+		music.duck(-5.0, 0.6)
+	line_started.emit(id)
+	await get_tree().create_timer(seconds + 0.2, false).timeout
+	if music and is_instance_valid(music):
+		music.duck(0.0, 2.5)
+	speaking = ""
+	_last_end_s = _now()
+	line_finished.emit(id)
+
+
+## Reading time for a subtitle without a recording (about 2.6 words a second, which is
+## also how fast these lines are spoken, plus a pause for the ellipses).
+static func estimate_seconds(text: String) -> float:
+	var words := text.split(" ", false).size()
+	return clampf(0.6 + words / 2.6 + text.count("...") * 0.45, 1.6, 8.0)
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+# ---------------------------------------------------------------- cues
+
+func _wire() -> void:
+	var tree := get_tree()
+	for id in lines:
+		var cue := String(lines[id].get("cue", "script"))
+		var kind := cue.get_slice(":", 0)
+		var arg := cue.get_slice(":", 1) if cue.contains(":") else ""
+		match kind:
+			"encounter_finished":
+				for e in tree.get_nodes_in_group(Encounter.GROUP):
+					if String(e.name) == arg:
+						e.connect("finished", say.bind(id, {}))
+			"first_sight":
+				_sight_cues.append(id)
+	var p := tree.get_first_node_in_group(&"player")
+	if p:
+		for it in p.find_children("*", "Interactor", true, false):
+			(it as Interactor).interacted.connect(_on_interacted)
+
+
+func _on_interacted(target: Node) -> void:
+	if target == null:
+		return
+	for id in lines:
+		var cue := String(lines[id].get("cue", ""))
+		if cue == "interact:" + String(target.name):
+			say(id)
+		elif cue == "locked_door" and _is_locked(target):
+			say(id)
+		elif cue == "power_off" and target is FuseBox:
+			var grid := PowerGrid.of(get_tree())
+			if grid and not grid.powered:
+				say(id)
+
+
+static func _is_locked(target: Node) -> bool:
+	if target is Door:
+		return (target as Door).locked
+	if target is LockedDoor:
+		return not bool(target.get("opens"))
+	return false
+
+
+func _watch_sight(delta: float) -> void:
+	if _sight_cues.is_empty():
+		return
+	var pl := _ctx.player()
+	if pl == null or not pl.movement_enabled:
+		return
+	_sight_t += delta
+	if _sight_t < 0.3:
+		return
+	_sight_t = 0.0
+	var eye := _ctx.eye()
+	for m in _ctx.mannequins():
+		var n := m as Node3D
+		if n == null or n.global_position.distance_to(eye) > SIGHT_RANGE:
+			continue
+		var head := n.global_position + Vector3(0, 1.35, 0)
+		if _ctx.is_seen(PackedVector3Array([head, n.global_position + Vector3(0, 0.9, 0)]), -10.0):
+			for id in _sight_cues:
+				say(id)
+			_sight_cues.clear()
+			return

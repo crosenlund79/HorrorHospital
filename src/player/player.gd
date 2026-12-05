@@ -31,6 +31,9 @@ var _sway_t := 0.0
 var _sway_noise := FastNoiseLite.new()
 ## When true, footsteps are played by the body ([PlayerBody]) as each foot lands.
 var external_footsteps := false
+## Scripted offset of the view (yaw, pitch in radians) on top of the look, e.g. a shake
+## of the head; it does not change where the player is looking.
+var look_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -89,6 +92,12 @@ func play_footstep(at: Vector3) -> void:
 	footsteps.play()
 
 
+## Sets the view pitch (radians, negative = down), e.g. for a scripted start.
+func set_pitch(value: float) -> void:
+	_pitch = clampf(value, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
+	_apply_view()
+
+
 func is_look_locked() -> bool:
 	return _lock_point != Vector3.INF
 
@@ -115,8 +124,8 @@ func _apply_view() -> void:
 		sy = _sway_noise.get_noise_2d(_sway_t * 10.0, 3.0) * deg_to_rad(4.0) * sway_amount
 		sp = _sway_noise.get_noise_2d(_sway_t * 10.0, 41.0) * deg_to_rad(3.0) * sway_amount
 		sr = (_sway_noise.get_noise_2d(_sway_t * 7.0, 97.0) * 7.0 + sin(_sway_t * 1.7) * 2.0) * deg_to_rad(1.0) * sway_amount
-	head.rotation.y = _yaw + sy
-	mount.rotation = Vector3(_pitch + sp, 0.0, sr)
+	head.rotation.y = _yaw + sy + look_offset.x
+	mount.rotation = Vector3(_pitch + sp + look_offset.y, 0.0, sr)
 
 
 func _physics_process(delta: float) -> void:

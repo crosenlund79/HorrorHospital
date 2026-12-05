@@ -137,22 +137,26 @@ func _update_handheld(dt: float) -> void:
 	if mount == null:
 		return
 	var target := mount.global_basis.get_rotation_quaternion()
-	# critically/under-damped spring on rotation error -> inertia without wobble
-	var err_q := target * _q.inverse()
-	if err_q.w < 0.0:
-		err_q = -err_q
-	var angle := err_q.get_angle()
-	var err := Vector3.ZERO
-	if angle > 1e-6:
-		err = err_q.get_axis() * angle
+	# critically/under-damped spring on rotation error -> inertia without wobble; long
+	# frames (loading hitches) are split into small steps so the spring stays stable
 	var k := pow(TAU * follow_frequency, 2.0)
 	var c := 2.0 * sqrt(k) * follow_damping
-	_w += (err * k - _w * c) * dt
-	if _w.length() > 1e-7:
-		_q = (Quaternion(_w.normalized(), _w.length() * dt) * _q).normalized()
-	# keep the lag bounded (very fast flicks)
-	if angle > deg_to_rad(12.0):
-		_q = _q.slerp(target, 0.5)
+	var steps := clampi(ceili(dt / (1.0 / 120.0)), 1, 60)
+	var h := dt / steps
+	for _i in steps:
+		var err_q := target * _q.inverse()
+		if err_q.w < 0.0:
+			err_q = -err_q
+		var angle := err_q.get_angle()
+		var err := Vector3.ZERO
+		if angle > 1e-6:
+			err = err_q.get_axis() * angle
+		_w += (err * k - _w * c) * h
+		if _w.length() > 1e-7:
+			_q = (Quaternion(_w.normalized(), _w.length() * h) * _q).normalized()
+		# keep the lag bounded (very fast flicks)
+		if angle > deg_to_rad(12.0):
+			_q = _q.slerp(target, 0.5)
 
 	# walk detection from mount motion
 	var pos := mount.global_position

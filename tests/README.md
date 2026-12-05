@@ -111,3 +111,33 @@ sound or timing.
    Esc quits.
 9. Nurses' station: the desk now stands about half a metre from the west wall so the
    master fuse can be reached; check it still looks natural.
+
+## Operation 004 — additional manual checklist
+
+`tests/integration/test_op004.gd` covers the opening taking control and giving it back
+(both lines said, vision clear), the monologue (a line once only, its subtitle without a
+recording, waiting out an encounter, the spider line wired to the sink encounter), the
+highlight on the door in reach and not from across the room, settings persistence, the
+pause menu and the main menu's options; `test_op003.gd` now checks `LimbIK` and the
+one-press door toggle. None of it judges look, sound or timing.
+
+1. Main menu: the lake at night, the cabin's lit windows reflected in the water, rain on
+   the surface, mist drifting, reeds and trees moving, the hospital dark above the forest.
+   Title and options legible; Continue greyed out; Settings and Credits open and close (Esc
+   or Back). Rain, forest and soft music play.
+2. New Game: fade, then Claire comes to: blurred, doubled, muffled; eyelids; a groggy line
+   (subtitle), a gentle head shake, the head lifts, the second line; focus and sound return
+   and you can look, then walk.
+3. Claire in the bathroom and room A mirrors and in her shadow: a woman with long dark hair;
+   looking down, the sweater, legs and boots; nothing clips into the view at any pitch.
+4. Highlight: a faint glow on what E would use, only within reach and in plain view; none
+   through walls or from across the room. Doors open or close with one press, without any
+   walking or dragging; locked doors still rattle.
+5. Monologue: the lines are sparse, never during an encounter, never repeated; after the
+   sink the spider line. Subtitles can be turned off; the voice volume slider works once
+   recordings exist.
+6. Esc pauses (the world stops, sound included); Resume, Settings (changes apply at once),
+   Return to Menu (back to the lake), Exit. After the cabin's last shot, the menu returns.
+7. Carnival Window: the balloon is a red latex balloon with a tied neck and a dangling
+   string, a dim silhouette against the faint glow. The doll sits slumped against the head
+   rail of its bed, legs splayed, one hand in its lap.
