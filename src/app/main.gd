@@ -12,9 +12,9 @@ var _quitting := false
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if SpatialEmitter.steam_audio_available():
-		print("[Operation003] Steam Audio (Nexus Resonance) active. F2 toggles native Godot spatialisation.")
+		print("[UnwrittenMemories] Steam Audio (Nexus Resonance) active. F2 toggles native Godot spatialisation.")
 	else:
-		push_warning("[Operation003] Steam Audio extension NOT loaded: all sources use native Godot stereo panning.")
+		push_warning("[UnwrittenMemories] Steam Audio extension NOT loaded: all sources use native Godot stereo panning.")
 	SpatialEmitter.set_global_backend(get_tree(), SpatialEmitter.Backend.STEAM_AUDIO)
 	_fade_in_audio()
 
@@ -34,20 +34,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		quit()
 	elif event.is_action_pressed("toggle_footage"):
 		footage.toggle()
-		print("[Operation003] Rendering: ", "found footage" if footage.enabled else "clean")
+		print("[UnwrittenMemories] Rendering: ", "found footage" if footage.enabled else "clean")
 	elif event.is_action_pressed("toggle_audio_backend"):
 		var next := SpatialEmitter.Backend.NATIVE if SpatialEmitter.current_backend == SpatialEmitter.Backend.STEAM_AUDIO else SpatialEmitter.Backend.STEAM_AUDIO
 		if next == SpatialEmitter.Backend.STEAM_AUDIO and not SpatialEmitter.steam_audio_available():
-			push_warning("[Operation003] Steam Audio unavailable; staying on native.")
+			push_warning("[UnwrittenMemories] Steam Audio unavailable; staying on native.")
 			return
 		SpatialEmitter.set_global_backend(get_tree(), next)
-		print("[Operation003] Spatialisation: ", "Steam Audio" if next == SpatialEmitter.Backend.STEAM_AUDIO else "native Godot")
+		print("[UnwrittenMemories] Spatialisation: ", "Steam Audio" if next == SpatialEmitter.Backend.STEAM_AUDIO else "native Godot")
 	elif event.is_action_pressed("music_down"):
-		print("[Operation003] Music level: %.0f dB" % MusicDirector.adjust_level(-MusicDirector.STEP_DB))
+		print("[UnwrittenMemories] Music level: %.0f dB" % MusicDirector.adjust_level(-MusicDirector.STEP_DB))
 	elif event.is_action_pressed("music_up"):
-		print("[Operation003] Music level: %.0f dB" % MusicDirector.adjust_level(MusicDirector.STEP_DB))
+		print("[UnwrittenMemories] Music level: %.0f dB" % MusicDirector.adjust_level(MusicDirector.STEP_DB))
 	elif event.is_action_pressed("music_mute"):
-		print("[Operation003] Music ", "muted" if MusicDirector.toggle_mute() else "on")
+		print("[UnwrittenMemories] Music ", "muted" if MusicDirector.toggle_mute() else "on")
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

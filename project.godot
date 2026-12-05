@@ -1,12 +1,12 @@
 ; Engine configuration file.
-; Operation 003 - Beyond the Ward (audiovisual and supernatural-behaviour sandbox)
+; Unwritten Memories (Operation 004)
 
 config_version=5
 
 [application]
 
-config/name="Operation 003 - Beyond the Ward"
-config/description="Audiovisual quality prototype: one hospital room at night."
+config/name="Unwritten Memories"
+config/description="Unwritten Memories - a first-person horror prologue."
 run/main_scene="res://src/app/main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)

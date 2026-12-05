@@ -62,20 +62,6 @@ func _ready() -> void:
 	_refresh()
 
 
-## The pull cord, pinched where the view ray met it and pulled down (see [HandReach]).
-func get_grip(by: Node, hit: Vector3) -> Dictionary:
-	var cord_top := _swing.global_transform * Vector3(0.03, -0.62, 0.0)
-	var cord_end := _swing.global_transform * Vector3(0.03, -1.38, 0.0)
-	var t := clampf((hit.y - cord_end.y) / maxf(cord_top.y - cord_end.y, 0.01), 0.0, 1.0)
-	var point := cord_end.lerp(cord_top, t * 0.6)
-	# never higher up the cord than a raised hand gets (the cord's end at the least)
-	if by is Node3D:
-		var top := (by as Node3D).global_position.y + 1.72
-		if point.y > top:
-			point = cord_end.lerp(cord_top, clampf((top - cord_end.y) / maxf(cord_top.y - cord_end.y, 0.01), 0.0, 1.0))
-	return {"point": point, "kind": "pinch", "motion": Vector3(0, -0.07, 0)}
-
-
 func is_lit() -> bool:
 	var grid := PowerGrid.of(get_tree())
 	return switched_on and (grid == null or grid.powered)

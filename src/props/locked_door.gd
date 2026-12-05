@@ -17,18 +17,6 @@ func _ready() -> void:
 	Interactor.make_zone(self, size, Vector3(0, size.y * 0.5, 0))
 
 
-## The handle: where the view ray hit the door, at handle height (see [HandReach]).
-func get_grip(by: Node, hit: Vector3) -> Dictionary:
-	var from := (by as Node3D).global_position if by is Node3D else hit
-	var n := global_basis.z
-	if n.dot(from - global_position) < 0.0:
-		n = -n
-	var local := global_transform.affine_inverse() * hit
-	local.y = 1.0
-	local.z = (size.z * 0.5 + 0.04) * signf(global_basis.z.dot(n))
-	return {"point": global_transform * local, "normal": n, "kind": "handle", "motion": Vector3(0, -0.04, 0)}
-
-
 func interact(by: Node) -> void:
 	if opens:
 		interacted.emit(by)

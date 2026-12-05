@@ -62,7 +62,7 @@ const LEVELS := {
 	"amb_child_laughter": [-35.0, 1.5, 0.03], "amb_whisper": [-35.0, 1.5, 0.03], "amb_sobbing": [-37.0, 1.5, 0.03],
 	"amb_breathing": [-38.0, 1.5, 0.03],
 	# player body
-	"player_cloth_rustle": [-37.0, 3.0, 0.08], "player_hand_contact": [-31.0, 2.0, 0.06],
+	"player_cloth_rustle": [-37.0, 3.0, 0.08],
 	# cabin
 	"typewriter_key": [-17.0, 1.0, 0.02], "typewriter_mechanism": [-22.0, 1.0, 0.02], "whiskey_ice": [-31.0, 1.0, 0.03],
 	"amb_cabin_wood_creak": [-33.0, 2.0, 0.05],

@@ -93,7 +93,7 @@ func run() -> void:
 	await ctx.wait(3.6)
 	# the balloon drifts back into the dark; the night is ordinary again
 	var tw := balloon.create_tween()
-	tw.tween_property(balloon, "transparency", 1.0, 2.5)
+	tw.tween_property(balloon, "opacity", 0.0, 2.5)
 	tw.tween_callback(balloon.queue_free)
 	if m == null or spot == Vector3.INF:
 		await ctx.wait(3.0)
@@ -232,42 +232,28 @@ func _scene() -> Node:
 
 
 func _make_balloon() -> Node3D:
-	var b := MeshInstance3D.new()
+	var b := RedBalloon.new()
 	b.name = "Balloon"
-	var s := SphereMesh.new()
-	s.radius = 0.15
-	s.height = 0.36
-	b.mesh = s
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.32, 0.02, 0.02)
-	m.roughness = 0.35
-	m.emission_enabled = true
-	m.emission = Color(0.5, 0.02, 0.02)
-	m.emission_energy_multiplier = 0.12
-	b.material_override = m
-	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var string := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.002
-	c.bottom_radius = 0.002
-	c.height = 0.9
-	string.mesh = c
-	string.position = Vector3(0, -0.62, 0)
-	var sm := StandardMaterial3D.new()
-	sm.albedo_color = Color(0.05, 0.05, 0.05)
-	string.material_override = sm
-	b.add_child(string)
 	_scene().add_child(b)
 	var side := Vector3(-outward.z, 0, outward.x)
-	var pos := window_centre + outward * 3.2 + side * 0.35 + Vector3(0, 0.35, 0)
+	# (the balloon's origin is its tied neck; the body rises 0.31 m above it)
+	var pos := window_centre + outward * 3.2 + side * 0.35 + Vector3(0, 0.2, 0)
 	b.global_position = pos
 	# a faint red glow behind it, just enough for a silhouette
 	var back := OmniLight3D.new()
 	back.light_color = Color(1.0, 0.12, 0.08)
 	back.light_energy = 0.35
 	back.omni_range = 1.4
-	back.position = outward * 0.6 + Vector3(0, 0.2, 0)
+	back.position = outward * 0.6 + Vector3(0, 0.35, 0)
 	b.add_child(back)
+	# and the last of the light from the window side: a cold sheen on the latex
+	var sheen := OmniLight3D.new()
+	sheen.light_color = Color(0.7, 0.78, 1.0)
+	sheen.light_energy = 0.12
+	sheen.omni_range = 1.2
+	sheen.light_specular = 1.0
+	sheen.position = -outward * 0.55 + side * 0.25 + Vector3(0, 0.45, 0)
+	b.add_child(sheen)
 	# a slow bob on the wind
 	var tw := b.create_tween().set_loops()
 	tw.tween_property(b, "position:y", pos.y + 0.05, 1.3).set_trans(Tween.TRANS_SINE)

@@ -5,6 +5,8 @@ extends Node3D
 
 const INTERACT_LAYER := 1 << 2       # physics layer 3: interaction-only colliders
 const RANGE := 2.1
+const HIGHLIGHT_SHADER := preload("res://src/interaction/highlight.gdshader")
+const HIGHLIGHT_FADE := 0.25
 
 signal interacted(target: Node)
 
@@ -12,10 +14,61 @@ signal interacted(target: Node)
 var enabled := true
 var _camera: Camera3D
 var _last_hit := Vector3.ZERO
+## Highlight what E would act on (unobstructed, within range).
+var highlight := true
+var _highlighted: Node
+var _highlight_mat: ShaderMaterial
+var _highlight_meshes: Array[MeshInstance3D] = []
+var _strength := 0.0
 
 
 func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera3D
+	_highlight_mat = ShaderMaterial.new()
+	_highlight_mat.shader = HIGHLIGHT_SHADER
+
+
+func _process(delta: float) -> void:
+	var target: Node = null
+	if highlight and enabled and _player_free():
+		target = find_target()
+	if target != _highlighted:
+		# fade the old one out quickly, then switch
+		_strength = maxf(_strength - delta / (HIGHLIGHT_FADE * 0.5), 0.0)
+		if _strength <= 0.0 or not is_instance_valid(_highlighted):
+			_set_highlight(target)
+	else:
+		_strength = minf(_strength + delta / HIGHLIGHT_FADE, 1.0) if target else 0.0
+	_highlight_mat.set_shader_parameter("strength", smoothstep(0.0, 1.0, _strength))
+
+
+## The interactable currently highlighted (null if none).
+func highlighted() -> Node:
+	return _highlighted
+
+
+func _player_free() -> bool:
+	var by: Node = owner if owner else get_parent()
+	return by == null or by.get("movement_enabled") != false
+
+
+func _set_highlight(target: Node) -> void:
+	for m in _highlight_meshes:
+		if is_instance_valid(m) and m.material_overlay == _highlight_mat:
+			m.material_overlay = null
+	_highlight_meshes.clear()
+	_highlighted = target
+	_strength = 0.0
+	if target == null:
+		return
+	for m in target.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.visible and mi.material_overlay == null:
+			mi.material_overlay = _highlight_mat
+			_highlight_meshes.append(mi)
+	if target is MeshInstance3D and (target as MeshInstance3D).material_overlay == null:
+		(target as MeshInstance3D).material_overlay = _highlight_mat
+		_highlight_meshes.append(target)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -23,22 +76,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_interact()
 
 
-## Interacts with what the player is looking at; returns the target or null. With a
-## [PlayerBody], a hand reaches for it first and the interaction happens on contact.
+## Interacts with what the player is looking at, at once; returns the target or null.
 func try_interact() -> Node:
 	var target := find_target()
 	if target == null:
 		return null
 	var by: Node = owner if owner else get_parent()
-	var body := by.get_node_or_null("Body") as PlayerBody if by else null
-	if body and body.hands:
-		if body.hands.busy:
-			return null
-		if body.hands.reach(target, _last_hit, func():
-				if is_instance_valid(target):
-					target.call("interact", by)
-					interacted.emit(target)):
-			return target
 	target.call("interact", by)
 	interacted.emit(target)
 	return target

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://de32tb500c0cp"
-path="res://.godot/imported/player_body_shirt-knit.png-346b15a1c1337a379ebd36d4a5e5f610.ctex"
+uid="uid://c85hki12v6o53"
+path="res://.godot/imported/player_body_long01_diffuse_tinted.png-40aec445731adfa1f209eb1e3a1b2490.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d71e072a3745bad7435f48d485d56220"
+"md5": "ca34971c5c90fbbfd742466111f5062f"
 }
 
 [deps]
 
-source_file="res://assets/models/player_body/player_body_shirt-knit.png"
-dest_files=["res://.godot/imported/player_body_shirt-knit.png-346b15a1c1337a379ebd36d4a5e5f610.ctex"]
+source_file="res://assets/models/player_body/player_body_long01_diffuse_tinted.png"
+dest_files=["res://.godot/imported/player_body_long01_diffuse_tinted.png-40aec445731adfa1f209eb1e3a1b2490.ctex"]
 
 [params]
 

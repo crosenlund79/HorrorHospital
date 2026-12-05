@@ -80,21 +80,6 @@ func interact(_by: Node) -> void:
 		open()
 
 
-## Where a hand takes hold (see [HandReach]): the handle, on the player's side.
-func get_grip(by: Node, _hit: Vector3) -> Dictionary:
-	var aabb := AABB()
-	for c in leaf_body.get_children():
-		if c is MeshInstance3D and String(c.name).begins_with("Leaf_"):
-			aabb = (c as MeshInstance3D).get_aabb()
-	var x := aabb.position.x + aabb.size.x * (0.9 if aabb.position.x >= -0.01 else 0.1)
-	var from := (by as Node3D).global_position if by is Node3D else global_position
-	var local_from := leaf_body.global_transform.affine_inverse() * from
-	var s := 1.0 if local_from.z >= aabb.get_center().z else -1.0
-	var local := Vector3(x, 1.0, aabb.get_center().z + s * (aabb.size.z * 0.5 + 0.045))
-	return {"point": leaf_body.global_transform * local, "normal": (leaf_body.global_basis.z * s).normalized(),
-		"kind": "handle", "motion": Vector3(0, -0.035, 0)}
-
-
 func open(angle := -1.0, seconds := -1.0, sound := "door_open") -> void:
 	var target := open_angle_deg if angle < 0.0 else angle
 	_animate(target, open_seconds if seconds < 0.0 else seconds, Tween.TRANS_SINE, Tween.EASE_OUT)

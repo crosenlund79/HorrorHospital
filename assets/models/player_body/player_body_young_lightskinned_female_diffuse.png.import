@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0f3gkh2vlt6j"
-path="res://.godot/imported/player_body_middleage_lightskinned_female_diffuse.png-f76f2f52753b85125ed07b0d795dcadf.ctex"
+uid="uid://bb3qae3tyrtfx"
+path="res://.godot/imported/player_body_young_lightskinned_female_diffuse.png-1af961987d4e79fd31841f044f80c10d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "295446536cd538035fcee212e65dae7b"
+"md5": "5a8baaf7122c5c4041a282276ed90af4"
 }
 
 [deps]
 
-source_file="res://assets/models/player_body/player_body_middleage_lightskinned_female_diffuse.png"
-dest_files=["res://.godot/imported/player_body_middleage_lightskinned_female_diffuse.png-f76f2f52753b85125ed07b0d795dcadf.ctex"]
+source_file="res://assets/models/player_body/player_body_young_lightskinned_female_diffuse.png"
+dest_files=["res://.godot/imported/player_body_young_lightskinned_female_diffuse.png-1af961987d4e79fd31841f044f80c10d.ctex"]
 
 [params]
 

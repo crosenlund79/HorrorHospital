@@ -256,6 +256,36 @@ def build_cane():
 
 # ---------------------------------------------------------------- doll
 
+def _rot_y(p, pivot, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    x, z = p[0] - pivot[0], p[2] - pivot[2]
+    return (pivot[0] + x * c + z * s, p[1], pivot[2] - x * s + z * c)
+
+
+def _smooth01(e0, e1, x):
+    t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _pose_doll(bm):
+    """Slumped resting pose: head rolled to one side and nodding, torso sagging back.
+    Vertices are bent in Godot space; legs and shoes (low and forward) stay put."""
+    neck, hip = Vector((0.0, 0.205, 0.0)), Vector((0.0, 0.035, -0.01))
+    head_rot = Matrix.Rotation(math.radians(-15.0), 3, "Z") @ Matrix.Rotation(math.radians(9.0), 3, "X")
+    for v in bm.verts:
+        p = Vector((v.co.x, v.co.z, -v.co.y))
+        if p.z > 0.1 and p.y < 0.06:
+            continue
+        wh = _smooth01(0.19, 0.215, p.y)
+        if wh > 0.0:
+            p = p.lerp(neck + head_rot @ (p - neck), wh)
+        wt = _smooth01(0.03, 0.09, p.y)
+        if wt > 0.0:
+            slump = Matrix.Rotation(math.radians(-11.0 * wt), 3, "X") @ Matrix.Rotation(math.radians(4.0 * wt), 3, "Z")
+            p = hip + slump @ (p - hip)
+        v.co = G(*p)
+
+
 def build_doll():
     porc = bmesh.new()
     dress = bmesh.new()
@@ -271,19 +301,27 @@ def build_doll():
         p = Vector((v.co.x, v.co.z, -v.co.y))
         if p.y < 0.262 and p.z > -0.01:           # open the face and neck
             hair.verts.remove(v)
-        else:
-            v.co += v.normal * 0.0 + Vector((0, 0, 0))
     for s in (-1, 1):
         ellipsoid(paint, (s * 0.019, 0.262, 0.049), (0.0085, 0.0065, 0.004), segs=12)      # eyes
         add_box(paint, (s * 0.019 - 0.008, 0.276, 0.046), (s * 0.019 + 0.008, 0.2775, 0.049))   # brows
-        # arms: cloth upper arm, porcelain forearm and hand
-        add_tube_path(dress, [(s * 0.048, 0.165, 0.0), (s * 0.066, 0.12, 0.014)], 0.013, segs=10)
-        add_tube_path(porc, [(s * 0.066, 0.12, 0.014), (s * 0.07, 0.08, 0.04)], 0.009, segs=10)
-        ellipsoid(porc, (s * 0.07, 0.072, 0.048), (0.011, 0.013, 0.009), segs=10)
-        # legs straight forward, sitting
-        add_tube_path(porc, [(s * 0.028, 0.03, 0.02), (s * 0.03, 0.025, 0.12), (s * 0.032, 0.025, 0.17)], 0.0125, segs=10)
-        ellipsoid(paint, (s * 0.032, 0.03, 0.19), (0.016, 0.018, 0.028), segs=12)           # shoes
+    # arms (cloth upper arm, porcelain forearm and hand): the right hand has slid into the
+    # lap, the left arm hangs loose with the hand resting on the mattress beside the skirt
+    add_tube_path(dress, [(0.048, 0.165, 0.0), (0.064, 0.118, 0.022)], 0.013, segs=10)
+    add_tube_path(porc, [(0.064, 0.118, 0.022), (0.03, 0.082, 0.062)], 0.009, segs=10)
+    ellipsoid(porc, (0.018, 0.077, 0.07), (0.013, 0.009, 0.011), segs=10)
+    add_tube_path(dress, [(-0.048, 0.165, 0.0), (-0.07, 0.115, -0.004)], 0.013, segs=10)
+    add_tube_path(porc, [(-0.07, 0.115, -0.004), (-0.092, 0.05, 0.012)], 0.009, segs=10)
+    ellipsoid(porc, (-0.097, 0.034, 0.016), (0.011, 0.009, 0.013), segs=10)
+    # legs forward and splayed, unequally; the left foot rolled outward
+    for s, splay, roll in ((1, 13.0, 0.0), (-1, -21.0, -25.0)):
+        hipj = (s * 0.028, 0.03, 0.02)
+        pts = [hipj, (s * 0.03, 0.025, 0.12), (s * 0.032, 0.025, 0.17)]
+        add_tube_path(porc, [_rot_y(q, hipj, splay) for q in pts], 0.0125, segs=10)
+        shoe = Matrix.Rotation(math.radians(splay), 4, "Z") @ Matrix.Rotation(math.radians(roll), 4, "Y")
+        ellipsoid(paint, _rot_y((s * 0.032, 0.03, 0.19), hipj, splay), (0.016, 0.018, 0.028), segs=12, rot=shoe)
     ellipsoid(paint, (0, 0.238, 0.05), (0.008, 0.004, 0.003), segs=10)                     # lips
+    for bm in (porc, dress, paint, hair):
+        _pose_doll(bm)
     objs = [finish(new_obj("DollPorcelain", porc, ["doll_porcelain"]), 1.0, 50),
             finish(new_obj("DollDress", dress, ["doll_dress"]), 1.0, 50),
             finish(new_obj("DollPaint", paint, ["doll_paint"]), 1.0, 50),
@@ -512,4 +550,5 @@ def main():
     export(OUT + "/creatures.glb", [sp, rc], colors=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

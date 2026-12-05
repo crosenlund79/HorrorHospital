@@ -5,7 +5,7 @@ extends Node3D
 ## - feet are planted on the floor and step (two-bone IK) as the body walks or turns, and
 ##   each footfall sounds where that foot lands;
 ## - the torso, neck and head follow the view (twist and bend), arms hang and swing;
-## - hands reach for things through [HandReach] (two-bone IK with finger grips).
+## - fingers rest relaxed (curl axes from [LimbIK]).
 ## The head, hair and eyes render on [constant HEAD_LAYER]: the first-person camera skips
 ## that layer (no clipping through the face) while mirrors and shadows still show it.
 ## All poses are computed from the rest skeleton every frame; nothing is baked.
@@ -16,7 +16,7 @@ const MODEL := preload("res://assets/models/player_body/player_body.glb")
 const SKIN_SHADER := preload("res://src/player/player_skin.gdshader")
 const HEAD_LAYER := 1 << 10
 const BODY_LAYER := 1
-const HEAD_MESHES := ["Head", "ponytail01", "high-poly", "eyebrow010", "eyelashes02"]
+const HEAD_MESHES := ["Head", "long01", "ponytail01", "high-poly", "eyebrow010", "eyelashes02"]
 ## Model forward is +Z; the eyes are this far in front of the skeleton's root axis.
 const EYE_FORWARD := 0.126
 ## Lift of the model so the boot soles meet the floor.
@@ -29,21 +29,18 @@ const SOLE_LIFT := 0.019
 @export var step_time := 0.36
 @export var foot_spacing := 0.105
 ## How far the body moves back (m) when looking straight down.
-@export var down_shift := 0.19
+@export var down_shift := 0.25
 
 var player: FirstPersonPlayer
 var model: Node3D
 var skeleton: Skeleton3D
-var hands: HandReach
+var _ik: LimbIK
 var bone := {}               # name -> index
 var rest_local := {}         # index -> Quaternion
 var rest_global := {}        # index -> Transform3D (skeleton space)
 ## extra local rotations accumulated during one pose pass: index -> Quaternion
 var _extra := {}
 var body_yaw := 0.0
-## Lowered pelvis (m) and forward lean (rad) requested by reaching, blended in.
-var crouch := 0.0
-var lean := 0.0
 
 var _feet := [_Foot.new(true), _Foot.new(false)]
 var _last_pos := Vector3.ZERO
@@ -85,10 +82,7 @@ func _ready() -> void:
 		rest_local[i] = skeleton.get_bone_rest(i).basis.get_rotation_quaternion()
 		rest_global[i] = skeleton.get_bone_global_rest(i)
 	setup_materials(model)
-	hands = HandReach.new()
-	hands.name = "HandReach"
-	hands.body = self
-	add_child(hands)
+	_ik = LimbIK.new(skeleton, rest_global, bone)
 	var breathing := PlayerBreathing.new()
 	breathing.name = "Breathing"
 	breathing.body = self
@@ -139,7 +133,7 @@ static func setup_materials(model: Node3D) -> void:
 			continue
 		var mat := src.duplicate() as BaseMaterial3D
 		var name := String(src.resource_name)
-		if name.contains("ponytail") or name.contains("eyebrow") or name.contains("eyelash"):
+		if name.contains("ponytail") or name.contains("long01") or name.contains("eyebrow") or name.contains("eyelash"):
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
 			mat.alpha_hash_scale = 1.0
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -197,7 +191,6 @@ func _process(delta: float) -> void:
 	_pose_pelvis(speed)
 	_update_feet(delta, speed)
 	_solve_legs()
-	hands.solve(delta)
 	_rustle(delta, speed)
 
 
@@ -206,14 +199,14 @@ func _process(delta: float) -> void:
 func _pose_torso(yaw_diff: float, pitch: float) -> void:
 	var down := maxf(-pitch, 0.0)
 	var up := maxf(pitch, 0.0)
-	var bend := down * 0.05 - up * 0.05 + lean
+	var bend := down * 0.05 - up * 0.05
 	var twist := clampf(yaw_diff, -1.3, 1.3)
 	for s in ["spine_01", "spine_02", "spine_03"]:
-		_rot(s, Vector3.RIGHT, bend + (lean * 0.25 if s == "spine_01" else 0.0))
+		_rot(s, Vector3.RIGHT, bend)
 		_rot(s, Vector3.UP, twist * 0.12)
-	_rot("neck_01", Vector3.RIGHT, -pitch * 0.35 - lean * 0.6)
+	_rot("neck_01", Vector3.RIGHT, -pitch * 0.35)
 	_rot("neck_01", Vector3.UP, twist * 0.3)
-	_rot("head", Vector3.RIGHT, -pitch * 0.4 - lean * 0.6)
+	_rot("head", Vector3.RIGHT, -pitch * 0.4)
 	_rot("head", Vector3.UP, twist * 0.34)
 
 
@@ -236,9 +229,8 @@ func _pose_arms(speed: float) -> void:
 
 func _pose_fingers() -> void:
 	for side in ["l", "r"]:
-		var grip: Dictionary = hands.finger_pose(side)
 		for finger in ["index", "middle", "ring", "pinky", "thumb"]:
-			var curl: Array = grip.get(finger, HandReach.RELAXED[finger])
+			var curl: Array = LimbIK.RELAXED[finger]
 			for k in 3:
 				var n := "%s_0%d_%s" % [finger, k + 1, side]
 				if bone.has(n):
@@ -251,7 +243,7 @@ func _pose_pelvis(speed: float) -> void:
 	for f in _feet:
 		if f.stepping():
 			bob = maxf(bob, sin(f.t * PI) * 0.012 * clampf(speed, 0.0, 1.0))
-	var p: Vector3 = (rest_global[i] as Transform3D).origin + Vector3(0, -crouch - 0.012 * clampf(speed, 0.0, 1.0) + bob, -crouch * 0.25)
+	var p: Vector3 = (rest_global[i] as Transform3D).origin + Vector3(0, -0.012 * clampf(speed, 0.0, 1.0) + bob, 0)
 	# into the parent bone's frame
 	var parent := skeleton.get_bone_parent(i)
 	if parent >= 0:
@@ -271,7 +263,7 @@ func _rot(bone_name: String, axis: Vector3, angle: float) -> void:
 
 func _curl(bone_name: String, side: String, angle: float) -> void:
 	var i: int = bone[bone_name]
-	var axis: Vector3 = hands.curl_axis(i, side)
+	var axis: Vector3 = _ik.curl_axis(i, side)
 	_extra[i] = (_extra.get(i, Quaternion.IDENTITY) as Quaternion) * Quaternion(axis, angle)
 
 
@@ -363,7 +355,7 @@ func _solve_legs() -> void:
 		var rel := wrapf(f.yaw - body_yaw, -PI, PI)
 		var tilt := sin(f.t * PI) * 0.25 if f.stepping() else 0.0
 		var foot_basis: Basis = Basis(Vector3.UP, rel) * Basis(Vector3.RIGHT, tilt) * rest_global[c].basis
-		HandReach.two_bone(skeleton, a, b, c, t, pole, foot_basis, 1.0)
+		LimbIK.two_bone(skeleton, a, b, c, t, pole, foot_basis)
 
 
 # ---------------------------------------------------------------- sounds of the body
@@ -376,7 +368,7 @@ func _rustle(delta: float, speed: float) -> void:
 		rustle()
 
 
-## A short clothing rustle from the body (reaching, turning sharply, now and then walking).
+## A short clothing rustle from the body (turning sharply, now and then walking).
 func rustle(gain_db := 0.0) -> void:
 	if _rustle_cd > 0.0:
 		return
@@ -391,8 +383,3 @@ func bone_position(bone_name: String) -> Vector3:
 	if not bone.has(bone_name):
 		return global_position
 	return skeleton.global_transform * skeleton.get_bone_global_pose(bone[bone_name]).origin
-
-
-## Shoulder of a side ("l"/"r") in world space.
-func shoulder(side: String) -> Vector3:
-	return bone_position("upperarm_" + side)

@@ -1,9 +1,10 @@
-"""Builds the player's body with MPFB 2 (MakeHuman for Blender) - Operation 003.
+"""Builds the player's body with MPFB 2 (MakeHuman for Blender) - Claire (Operation 004).
 
-A realistically proportioned adult woman (late thirties, average build), rigged with
+Claire, a writer in her thirties: slim, feminine proportions, long dark brown hair worn
+loose, a natural young female skin. Rigged with
 MPFB's "game_engine" skeleton (fingers with three bones each, thumbs included),
 textured with a CC0 MakeHuman skin, eyes, brows, lashes, hair and plain clothes
-(fisherman sweater, wool trousers, ankle boots).
+(a cream fisherman sweater, wool trousers, ankle boots).
 
 Outputs:
   assets/models/player_body/player_body.glb           the game asset (Godot imports it)
@@ -30,21 +31,21 @@ TEX_DIR = os.path.join(SRC_DIR, "textures")
 
 PHENOTYPE = {
     "gender": 0.0,        # female
-    "age": 0.62,          # about 38 years (0.5 = 25, 1.0 = 90)
-    "muscle": 0.5,
-    "weight": 0.48,
-    "proportions": 0.6,
-    "height": 0.53,
-    "cupsize": 0.5,
-    "firmness": 0.5,
+    "age": 0.555,         # about 32 years (0.5 = 25, 1.0 = 90)
+    "muscle": 0.4,
+    "weight": 0.42,
+    "proportions": 0.9,   # idealised (feminine) rather than average proportions
+    "height": 0.50,
+    "cupsize": 0.66,
+    "firmness": 0.6,
     "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0},
 }
-SKIN = "skins/middleage_caucasian_female/middleage_caucasian_female.mhmat"
+SKIN = "skins/young_caucasian_female/young_caucasian_female.mhmat"
 BODYPARTS = {
     "eyes": "eyes/high-poly/high-poly.mhclo",
     "eyebrows": "eyebrows/eyebrow010/eyebrow010.mhclo",
     "eyelashes": "eyelashes/eyelashes02/eyelashes02.mhclo",
-    "hair": "hair/ponytail01/ponytail01.mhclo",
+    "hair": "hair/long01/long01.mhclo",
 }
 CLOTHES = [
     "clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
@@ -52,12 +53,12 @@ CLOTHES = [
     "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo",
 ]
 EYE_MATERIAL = "eyes/materials/brownlight.mhmat"
-# Recolours (multiplied into the textures): dark, worn, period-neutral clothes.
+# Recolours (baked into the textures): worn, period-neutral clothes; dark brown hair.
 TINT = {
-    "toigo_fisherman_sweater": (0.30, 0.33, 0.30),
+    "toigo_fisherman_sweater": (0.64, 0.58, 0.48),   # oatmeal wool
     "toigo_wool_pants": (0.34, 0.33, 0.33),
     "toigo_ankle_boots_female": (0.26, 0.19, 0.14),
-    "ponytail01": (0.36, 0.25, 0.18),
+    "long01": (0.2, 0.135, 0.095),                   # dark brown
 }
 
 
@@ -93,6 +94,61 @@ def copy_tex(src_dir, name):
     return dst
 
 
+def tinted_texture(path, tint):
+    """A recoloured copy of a texture: its brightness (normalised to its mean) times the
+    tint, so the weave and shading stay and the hue becomes the tint. Alpha is kept."""
+    import numpy as np
+    stem, ext = os.path.splitext(os.path.basename(path))
+    dst = os.path.join(TEX_DIR, stem + "_tinted.png")
+    src = bpy.data.images.load(path)
+    w, h = src.size
+    px = np.array(src.pixels[:], dtype=np.float32).reshape(-1, 4)
+    lum = px[:, :3].max(axis=1)          # value, not luma: a red weave lives in one channel
+    opaque = px[:, 3] > 0.5
+    mean = float(lum[opaque].mean()) if opaque.any() else float(lum.mean())
+    k = 1.0 + (lum / max(mean, 1e-4) - 1.0) * 0.7
+    for c in range(3):
+        px[:, c] = np.clip(k * tint[c], 0.0, 1.0)
+    out = bpy.data.images.new(stem + "_tinted", w, h, alpha=True)
+    out.pixels[:] = px.ravel()
+    out.filepath_raw = dst
+    out.file_format = "PNG"
+    out.save()
+    bpy.data.images.remove(src)
+    bpy.data.images.remove(out)
+    return dst
+
+
+def tuck(inner, outer, margin, reach=0.03, groups=None):
+    """Pulls the vertices of [inner] that show through [outer] (or lie within [margin]
+    of it) back under it, along the outer surface's normal. Only vertices that sit over
+    the face of the outer surface move (not those beyond a cuff or hem), and with
+    [groups] only those mostly weighted to the named bone groups."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(outer, dg)
+    to_outer = outer.matrix_world.inverted() @ inner.matrix_world
+    back = to_outer.inverted()
+    idx = None
+    if groups:
+        idx = {g.index for g in inner.vertex_groups if any(g.name.startswith(n) for n in groups)}
+    moved = 0
+    for v in inner.data.vertices:
+        if idx is not None and sum(e.weight for e in v.groups if e.group in idx) < 0.6:
+            continue
+        p = to_outer @ v.co
+        loc, nrm, _i, dist = tree.find_nearest(p, reach)
+        if loc is None:
+            continue
+        off = p - loc
+        d = off.dot(nrm)
+        if d < -margin or (off - nrm * d).length > 0.004:
+            continue
+        v.co = back @ (p - nrm * (d + margin))
+        moved += 1
+    print("tucked %d vertices of %s under %s" % (moved, inner.name, outer.name))
+
+
 def simple_material(name, mhmat_path, tint=None, alpha=False):
     """A plain Principled BSDF material (glTF-exportable) from an .mhmat file."""
     mh = parse_mhmat(mhmat_path)
@@ -106,17 +162,9 @@ def simple_material(name, mhmat_path, tint=None, alpha=False):
     normal = copy_tex(d, mh.get("normalmapTexture") or mh.get("bumpTexture"))
     if diffuse:
         img = nt.nodes.new("ShaderNodeTexImage")
-        img.image = bpy.data.images.load(diffuse)
-        if tint:
-            mix = nt.nodes.new("ShaderNodeMix")
-            mix.data_type = "RGBA"
-            mix.blend_type = "MULTIPLY"
-            mix.inputs[0].default_value = 1.0
-            nt.links.new(img.outputs["Color"], mix.inputs[6])
-            mix.inputs[7].default_value = (*tint, 1.0)
-            nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
-        else:
-            nt.links.new(img.outputs["Color"], bsdf.inputs["Base Color"])
+        # (a shader-side multiply is lost in the glTF export: bake the tint into the texture)
+        img.image = bpy.data.images.load(tinted_texture(diffuse, tint) if tint else diffuse)
+        nt.links.new(img.outputs["Color"], bsdf.inputs["Base Color"])
         if alpha:
             nt.links.new(img.outputs["Alpha"], bsdf.inputs["Alpha"])
             mat.blend_method = "HASHED" if hasattr(mat, "blend_method") else None
@@ -245,13 +293,24 @@ def main():
         if not mhmat or not os.path.exists(mhmat):
             continue
         name = {"body": "player_skin"}.get(role, "player_" + role)
-        alpha = any(x in role for x in ("hair", "eyebrow", "eyelash", "ponytail"))
+        alpha = any(x in role for x in ("hair", "eyebrow", "eyelash", "ponytail", "long01"))
         mat = simple_material(name, mhmat, TINT.get(role), alpha)
         o.data.materials.clear()
         o.data.materials.append(mat)
         o.name = "Body" if o is basemesh else role
     for o in meshes:
         print("mesh", o.name, len(o.data.vertices), [m.name for m in o.data.materials])
+
+    # the clothes were fitted to the base shape: keep the figure and the trousers' waist under them
+    by_name = {o.name: o for o in meshes}
+    sweater, pants = by_name.get("toigo_fisherman_sweater"), by_name.get("toigo_wool_pants")
+    torso = ("spine", "pelvis", "clavicle", "upperarm", "lowerarm", "breast")
+    if pants and sweater:
+        tuck(pants, sweater, 0.003)
+    if pants:
+        tuck(basemesh, pants, 0.003, groups=("pelvis", "thigh", "spine_01"))
+    if sweater:
+        tuck(basemesh, sweater, 0.004, groups=torso)
 
     top = max((basemesh.matrix_world @ v.co).z for v in basemesh.data.vertices)
     print("stature (m): %.3f" % top)

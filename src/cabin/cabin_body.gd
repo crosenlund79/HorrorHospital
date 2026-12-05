@@ -94,7 +94,7 @@ func _arm(side: String, target: Vector3) -> void:
 	# the rest palm faces down and slightly inward; roll it flat
 	var hb := Basis(q) * rest_c.basis
 	hb = Basis(dir, deg_to_rad(60.0) if side == "l" else deg_to_rad(15.0)) * hb
-	HandReach.two_bone(skeleton, a, b, c, t + Vector3(0, 0.03, 0), pole, hb, 1.0)
+	LimbIK.two_bone(skeleton, a, b, c, t + Vector3(0, 0.03, 0), pole, hb)
 	# fingers relaxed, slightly curled on the wood
 	for f in ["index", "middle", "ring", "pinky"]:
 		for k in 3:

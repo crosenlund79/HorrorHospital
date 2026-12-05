@@ -31,8 +31,6 @@ var _sway_t := 0.0
 var _sway_noise := FastNoiseLite.new()
 ## When true, footsteps are played by the body ([PlayerBody]) as each foot lands.
 var external_footsteps := false
-## Scripted walking (e.g. a step towards something out of reach): desired velocity.
-var _auto_walk := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -85,11 +83,6 @@ func get_pitch() -> float:
 	return _pitch
 
 
-## Walks at [param velocity] (m/s, horizontal) regardless of input until called with zero.
-func auto_walk(velocity: Vector3) -> void:
-	_auto_walk = Vector3(velocity.x, 0, velocity.z)
-
-
 ## A footstep at [param at] (world position of the landing foot).
 func play_footstep(at: Vector3) -> void:
 	footsteps.global_position = at + Vector3(0.0, 0.03, 0.0)
@@ -132,8 +125,6 @@ func _physics_process(delta: float) -> void:
 	dir.y = 0.0
 	dir = dir.normalized() * minf(input.length(), 1.0)
 	var target := dir * walk_speed
-	if _auto_walk != Vector3.ZERO:
-		target = _auto_walk
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := acceleration if target.length() > horizontal.length() else deceleration
 	horizontal = horizontal.move_toward(target, rate * delta)

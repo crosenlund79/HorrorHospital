@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crvwxdrl0nqex"
-path="res://.godot/imported/player_body_BootsAnkle.png-5a568930a837cf66f8ef855ae05eb8bf.ctex"
+uid="uid://c4g8ssliiu5jr"
+path="res://.godot/imported/player_body_shirt-knit_tinted.png-d4fee79237dc79d0c23bb8aac2e3c69a.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9d3ff86e1fa5852ce5fd2fb252a14a7c"
+"md5": "b61f44bd2203eabc945ed6a334fdd434"
 }
 
 [deps]
 
-source_file="res://assets/models/player_body/player_body_BootsAnkle.png"
-dest_files=["res://.godot/imported/player_body_BootsAnkle.png-5a568930a837cf66f8ef855ae05eb8bf.ctex"]
+source_file="res://assets/models/player_body/player_body_shirt-knit_tinted.png"
+dest_files=["res://.godot/imported/player_body_shirt-knit_tinted.png-d4fee79237dc79d0c23bb8aac2e3c69a.ctex"]
 
 [params]
 

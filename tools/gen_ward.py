@@ -419,7 +419,7 @@ for n, (x, z) in BULBS.items():
 PROP = E("Script", "res://src/props/prop_interactable.gd")
 node("Interactables", "Node3D")
 node("Doll", "Node3D", "Interactables", script=PROP, props={
-    "transform": TR((-6.75, 0.69, -2.95), rot_y(180)), "model": E("PackedScene", "res://assets/models/doll.glb"),
+    "transform": TR((-6.73, 0.69, -1.53), rot_y(164)), "model": E("PackedScene", "res://assets/models/doll.glb"),
     "sound": '"doll_interact"', "zone_size": "Vector3(0.3, 0.36, 0.34)", "zone_centre": "Vector3(0, 0.16, 0.06)"})
 node("Crib", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.72, 0, -3.92), rot_y(0)), "model": E("PackedScene", "res://assets/models/crib.glb"),

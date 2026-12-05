@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d36h7hsjou4gt"
-path="res://.godot/imported/player_body_ponytail01_diffuse.png-b3b3135b043bf3c9115c570fce45fcd7.ctex"
+uid="uid://2h0tukyrkwjh"
+path="res://.godot/imported/player_body_Pants_wool_tinted.png-ad42a600fe4787536a7be064f12b59ad.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "453f12ef9815379fea8f4d72227122ba"
+"md5": "982d76a3c5559d61db14256bad0ffdad"
 }
 
 [deps]
 
-source_file="res://assets/models/player_body/player_body_ponytail01_diffuse.png"
-dest_files=["res://.godot/imported/player_body_ponytail01_diffuse.png-b3b3135b043bf3c9115c570fce45fcd7.ctex"]
+source_file="res://assets/models/player_body/player_body_Pants_wool_tinted.png"
+dest_files=["res://.godot/imported/player_body_Pants_wool_tinted.png-ad42a600fe4787536a7be064f12b59ad.ctex"]
 
 [params]
 

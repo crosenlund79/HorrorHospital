@@ -1,7 +1,7 @@
 extends GutTest
-## Operation 003 basic functional checks: the player's body (feet on the floor, hands
-## that reach and touch), the Carnival Window encounter running end to end, the Burn Ward
-## glow's conditions and the end of the prologue at the corridor's end door (the cabin is
+## Operation 003 basic functional checks: the player's body (feet on the floor, limb IK),
+## one-press doors, the Carnival Window encounter running end to end, the Burn Ward glow's
+## conditions and the end of the prologue at the corridor's end door (the cabin is
 ## in test_cabin.gd: the game never runs it beside the ward).
 ## Subjective quality (look, sound, timing) is for playtesting, not for these tests.
 
@@ -43,34 +43,22 @@ func test_two_bone_ik_reaches_a_target_in_range() -> void:
 	var c: int = body.bone["hand_r"]
 	var shoulder := sk.get_bone_global_pose(a).origin
 	var target := shoulder + Vector3(-0.15, -0.25, 0.35)
-	HandReach.two_bone(sk, a, b, c, target, shoulder + Vector3(-0.3, -0.5, 0), sk.get_bone_global_pose(c).basis)
+	LimbIK.two_bone(sk, a, b, c, target, shoulder + Vector3(-0.3, -0.5, 0), sk.get_bone_global_pose(c).basis)
 	assert_almost_eq(sk.get_bone_global_pose(c).origin.distance_to(target), 0.0, 0.01)
 
 
-func test_reaching_a_door_handle_touches_it_and_opens_it() -> void:
-	var player: FirstPersonPlayer = _main.get_node("Player")
-	var body: PlayerBody = player.get_node("Body")
+func test_one_press_of_e_toggles_a_door() -> void:
 	var door: Door = _main.get_node("Room/Doors/RoomA")
+	var player: FirstPersonPlayer = _main.get_node("Player")
 	if door.is_open():
 		door.close(0.05)
 		await wait_seconds(0.3)
-	var grip := door.get_grip(player, Vector3.ZERO)
-	var away: Vector3 = player.global_position - grip.point
-	away.y = 0.0
-	player.global_position = Vector3(grip.point.x, 0.0, grip.point.z) + away.normalized() * 0.8
-	await wait_seconds(0.3)
-	var touched := [false]
-	assert_true(body.hands.reach(door, grip.point, func(): touched[0] = true; door.interact(player)))
-	var t := 0.0
-	while not touched[0] and t < 4.0:
-		await wait_process_frames(1)
-		t += get_process_delta_time()
-	await wait_process_frames(2)
-	assert_true(touched[0], "the hand reached the handle")
-	# the wrist sits a hand's length behind the handle (fingers around it)
-	assert_lt(body.bone_position("hand_" + body.hands.side).distance_to(grip.point), 0.15, "the hand is at the handle")
-	await wait_seconds(2.0)
-	assert_true(door.is_open(), "and the door opened on contact")
+	door.interact(player)
+	await wait_seconds(door.open_seconds + 0.3)
+	assert_true(door.is_open(), "one press opens it")
+	door.interact(player)
+	await wait_seconds(door.close_seconds + 0.3)
+	assert_false(door.is_open(), "a second press closes it")
 
 
 func test_carnival_window_runs_and_cleans_up() -> void:
