@@ -22,6 +22,21 @@ func _ready() -> void:
 		_on_power.call_deferred(grid.powered, false)
 
 
+func interaction_prompt() -> String:
+	var grid := PowerGrid.of(get_tree())
+	return "Switch off the power" if grid == null or grid.powered else "Switch on the power"
+
+
+## Highlight (A1): the lever only.
+func highlight_parts() -> Dictionary:
+	var meshes: Array = []
+	if lever is MeshInstance3D:
+		meshes.append(lever)
+	elif lever:
+		meshes = lever.find_children("*", "MeshInstance3D", true, false)
+	return {"glow": meshes, "outline": []}
+
+
 func interact(_by: Node) -> void:
 	var grid := PowerGrid.of(get_tree())
 	if grid:

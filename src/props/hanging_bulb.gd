@@ -67,6 +67,16 @@ func is_lit() -> bool:
 	return switched_on and (grid == null or grid.powered)
 
 
+func interaction_prompt() -> String:
+	return "Turn off light" if switched_on else "Turn on light"
+
+
+## Highlight (A1): only the pull cord.
+func highlight_parts() -> Dictionary:
+	var cord := find_child("Cord", true, false) as MeshInstance3D
+	return {"glow": [cord] if cord else [], "outline": []}
+
+
 func interact(_by: Node) -> void:
 	set_switched(not switched_on)
 	var ad := AudioDirector.of(get_tree())

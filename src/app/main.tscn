@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://src/app/opening_sequence.gd" id="21"]
 [ext_resource type="PackedScene" path="res://src/elevator/elevator.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://src/basement/basement.tscn" id="23"]
+[ext_resource type="Script" path="res://src/monologue/darkness_watcher.gd" id="24"]
+[ext_resource type="Script" path="res://src/encounters/viewfinder_encounter.gd" id="25"]
+[ext_resource type="Script" path="res://src/projector/projector_room.gd" id="26"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -122,6 +125,13 @@ size = Vector3(7.2, 2.6, 5.4)
 [node name="BurnWardGlow" type="Node3D" parent="Encounters"]
 script = ExtResource("18")
 
+[node name="Viewfinder" type="Node3D" parent="Encounters"]
+script = ExtResource("25")
+
+[node name="Projector" type="Node3D" parent="Encounters"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.25, 0.616, 2.85)
+script = ExtResource("26")
+
 [node name="Elevator" parent="." instance=ExtResource("22")]
 
 [node name="Basement" parent="." instance=ExtResource("23")]
@@ -133,6 +143,9 @@ door_path = NodePath("../Room/Doors/ExitDoor")
 [node name="Monologue" type="Node" parent="."]
 script = ExtResource("20")
 
+[node name="DarknessWatcher" type="Node" parent="."]
+script = ExtResource("24")
+
 [node name="OpeningSequence" type="Node" parent="."]
 script = ExtResource("21")
 
@@ -141,4 +154,4 @@ script = ExtResource("8")
 
 [node name="FootagePipeline" type="CanvasLayer" parent="."]
 script = ExtResource("5")
-ae_max_sensitivity = 25600.0
+ae_max_sensitivity = 1600.0

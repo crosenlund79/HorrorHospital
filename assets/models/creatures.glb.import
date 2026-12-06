@@ -87,6 +87,10 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/ceramic_aged.tres"
 },
+"charred_skin": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/charred_skin.tres"
+},
 "chrome_tarnished": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/chrome_tarnished.tres"
@@ -95,6 +99,10 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/creature_chitin.tres",
 "use_external/path": "res://assets/materials/creature_chitin.tres"
+},
+"crt_glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/crt_glass.tres"
 },
 "doll_dress": {
 "use_external/enabled": true,
@@ -164,6 +172,10 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/iron_paint.tres"
 },
+"leather_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leather_black.tres"
+},
 "mannequin_skin": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/mannequin_skin.tres"
@@ -175,6 +187,10 @@ _subresources={
 "paper_old": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/paper_old.tres"
+},
+"projector_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/projector_paint.tres"
 },
 "sill_paint": {
 "use_external/enabled": true,

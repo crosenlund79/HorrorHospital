@@ -17,6 +17,15 @@ func _ready() -> void:
 	Interactor.make_zone(self, size, Vector3(0, size.y * 0.5, 0))
 
 
+func interaction_prompt() -> String:
+	return "Open door"
+
+
+## (the leaf is part of the building: nothing of its own to mark)
+func highlight_parts() -> Dictionary:
+	return {}
+
+
 func interact(by: Node) -> void:
 	if opens:
 		interacted.emit(by)

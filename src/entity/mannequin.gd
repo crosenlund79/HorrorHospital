@@ -608,6 +608,31 @@ var _unseen_for := 0.0
 var _restore_check := 0.0
 ## When false, a broken mannequin stays broken (until restore() is called).
 var auto_restore := true
+## Operation 006: a fixture stays where a script placed it for good (the crumpled figure in
+## the nurses' station): it never roams, and encounters that pick mannequins leave it out.
+var fixture := false
+var _nudge_tw: Tween
+
+
+## Operation 006 (the camera): turns [param joint] by a few degrees, [param delta_deg] on top
+## of its current angle, over [param seconds], without leaving the current behaviour. Only
+## while it is at rest (not moving or settling). Returns false when it cannot.
+func nudge(joint: String, delta_deg: Vector3, seconds := 0.2) -> bool:
+	if collapsed or head_body != null or current != null or settling or not queue.is_empty():
+		return false
+	var from := MannequinPoses.joint_angles(pose, joint)
+	var to := from + delta_deg
+	if _nudge_tw:
+		_nudge_tw.kill()
+	_nudge_tw = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_nudge_tw.tween_method(_nudge_set.bind(joint), from, to, maxf(seconds, 0.02))
+	return true
+
+
+func _nudge_set(v: Vector3, joint: String) -> void:
+	if current == null and not collapsed:
+		pose[joint] = v
+		_apply()
 
 
 func is_broken() -> bool:
@@ -631,7 +656,7 @@ func set_scripted(on: bool) -> void:
 		state = State.RESTING
 		settling = false
 		_script_t = 1.0
-	elif not is_broken():
+	elif not is_broken() and not fixture:
 		_resume_after_script()
 
 

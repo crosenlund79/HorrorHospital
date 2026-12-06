@@ -122,6 +122,14 @@ func say_and_wait(id: String, opts := {}) -> void:
 		await get_tree().process_frame
 
 
+## Withdraws line [param id] if it is still waiting in the queue (not yet spoken), so a
+## later cue can queue it again.
+func withdraw(id: String) -> void:
+	for i in range(_queue.size() - 1, -1, -1):
+		if _queue[i]["id"] == id:
+			_queue.remove_at(i)
+
+
 func is_speaking() -> bool:
 	return speaking != ""
 

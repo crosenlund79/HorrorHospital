@@ -73,7 +73,8 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open() or not event.is_action_pressed("quit"):
+	# Esc / Options, or Circle (ui_cancel) as "back" on a controller
+	if not is_open() or not (event.is_action_pressed("quit") or event.is_action_pressed("ui_cancel")):
 		return
 	get_viewport().set_input_as_handled()
 	if _settings.visible:

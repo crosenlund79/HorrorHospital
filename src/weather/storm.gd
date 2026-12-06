@@ -79,6 +79,9 @@ func strike(distance_km := -1.0) -> void:
 		_thunder.volume_db = thunder_gain_db + clampf(-8.0 * log(distance_km) / log(10.0), -8.0, 3.0)
 		var delay := distance_km * 1000.0 / 343.0 * delay_scale
 		get_tree().create_timer(maxf(delay, 0.25)).timeout.connect(_thunder.play)
+		if distance_km < 1.3:
+			# a close strike: a low tremor through the building as the thunder arrives
+			get_tree().create_timer(maxf(delay, 0.25) + 0.15).timeout.connect(func(): Rumble.pulse(0.0, 0.22, 0.9))
 
 
 func _on_timer() -> void:

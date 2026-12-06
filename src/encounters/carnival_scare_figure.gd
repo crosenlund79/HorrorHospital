@@ -12,6 +12,8 @@ extends Node3D
 const ANKLE := Vector3(0.0, 0.08, 0.0)
 const NOSE_RADIUS := 0.022
 const DUST_COLOUR := Color(0.46, 0.43, 0.4)
+## Width of the dust emitters' point textures (points wrap onto further rows).
+const POINT_TEX_WIDTH := 2048
 
 var variant := "male"
 var model: Node3D
@@ -27,7 +29,8 @@ var _mats: Array[ShaderMaterial] = []
 
 
 ## Builds the figure from the [param v] mannequin ("male", "female"); hidden until shown.
-func build(v: String) -> void:
+## [param carnival] false (Operation 006, the camera): the plain mannequin, no blood or nose.
+func build(v: String, carnival := true) -> void:
 	variant = v
 	model = (Mannequin.MODELS.get(v, Mannequin.MODELS["male"]) as PackedScene).instantiate() as Node3D
 	model.name = "Model"
@@ -47,12 +50,13 @@ func build(v: String) -> void:
 			if src == null:
 				continue
 			var mat := src.duplicate() as ShaderMaterial
-			mat.set_shader_parameter("blood", 1.0)
+			mat.set_shader_parameter("blood", 1.0 if carnival else 0.0)
 			m.set_surface_override_material(s, mat)
 			_mats.append(mat)
 			if skin == null and mat.get_shader_parameter("use_face") != true:
 				skin = src
 	_add_nose(skin)
+	nose.visible = carnival
 	visible = false
 
 
@@ -201,9 +205,11 @@ func _surface_points(_axis: Vector3, _length: float) -> PackedVector3Array:
 ## One shower of particles from [param pts] between [param t0] and [param t1] seconds:
 ## fine pale dust, or (flakes) fewer, larger, darker tumbling bits of ash.
 func _dust(pts: PackedVector3Array, amount: int, t0: float, t1: float, wind: Vector3, flakes: bool) -> void:
-	var img := Image.create(pts.size(), 1, false, Image.FORMAT_RGBF)
+	# the points as a 2D texture (row by row), within any GPU's texture size limit
+	var tw := mini(pts.size(), POINT_TEX_WIDTH)
+	var img := Image.create(tw, int(ceil(pts.size() / float(tw))), false, Image.FORMAT_RGBF)
 	for i in pts.size():
-		img.set_pixel(i, 0, Color(pts[i].x, pts[i].y, pts[i].z))
+		img.set_pixel(i % tw, i / tw, Color(pts[i].x, pts[i].y, pts[i].z))
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
 	pm.emission_point_texture = ImageTexture.create_from_image(img)
@@ -272,7 +278,7 @@ func _dust(pts: PackedVector3Array, amount: int, t0: float, t1: float, wind: Vec
 	var inv := p.global_transform.affine_inverse()
 	for i in pts.size():
 		var lp := inv * pts[i]
-		img.set_pixel(i, 0, Color(lp.x, lp.y, lp.z))
+		img.set_pixel(i % tw, i / tw, Color(lp.x, lp.y, lp.z))
 	pm.emission_point_texture = ImageTexture.create_from_image(img)
 	get_tree().create_timer(maxf(t0, 0.0), false).timeout.connect(func():
 		if is_instance_valid(p):

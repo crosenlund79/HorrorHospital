@@ -30,6 +30,11 @@ func _ready() -> void:
 	pause_menu.settings_changed.connect(apply_scene_settings)
 	pause_menu.menu_requested.connect(return_to_menu)
 	pause_menu.quit_requested.connect(quit)
+	# a controller that drops out mid-game pauses it (reconnecting just works: actions
+	# listen to every device)
+	Input.joy_connection_changed.connect(func(_device: int, connected: bool):
+		if not connected and InputGlyphs.pad and not pause_menu.is_open() and not _leaving:
+			pause_menu.open())
 	var cinematic := get_node_or_null("Cinematic")
 	if cinematic and cinematic.has_signal("finished"):
 		cinematic.connect("finished", _after_cabin)
@@ -45,6 +50,10 @@ func apply_scene_settings() -> void:
 	var p := get_tree().get_first_node_in_group(&"player")
 	if p:
 		p.set("mouse_sensitivity", BASE_SENSITIVITY * float(GameSettings.get_value("game", "mouse_sensitivity")))
+		p.set("stick_sensitivity", float(GameSettings.get_value("controller", "look_sensitivity")))
+		p.set("stick_deadzone", float(GameSettings.get_value("controller", "deadzone")))
+		p.set("invert_y", bool(GameSettings.get_value("controller", "invert_y")))
+	Rumble.enabled = bool(GameSettings.get_value("controller", "vibration"))
 
 
 ## Steam sources start before their first occlusion result has settled; a short fade-in of

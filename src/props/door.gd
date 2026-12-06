@@ -70,6 +70,34 @@ func is_open() -> bool:
 	return angle_deg > 20.0
 
 
+func interaction_prompt() -> String:
+	return "Close door" if is_open() else "Open door"
+
+
+## Highlight (A1): the handle catches the light; the leaf gets only a hairline outline.
+func highlight_parts() -> Dictionary:
+	var glow: Array = []
+	var outline: Array = []
+	var focus := {}
+	if leaf_body:
+		for c in leaf_body.get_children():
+			if c is MeshInstance3D:
+				var m := c as MeshInstance3D
+				if String(m.name).begins_with("LeafHardware_"):
+					glow.append(m)
+					focus[m] = [_handle_local(m), 0.17]
+				else:
+					outline.append(m)
+	return {"glow": glow, "outline": outline, "focus": focus}
+
+
+## The handle in the hardware mesh's space: on the leaf's free edge, about a metre up.
+func _handle_local(hw: MeshInstance3D) -> Vector3:
+	var a := hw.get_aabb()
+	var free_x := a.end.x - 0.06 if a.position.x >= -0.01 else a.position.x + 0.06
+	return Vector3(free_x, a.end.y - 0.1, a.get_center().z)
+
+
 func interact(_by: Node) -> void:
 	if locked:
 		_sound("door_locked", 0.6)

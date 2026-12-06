@@ -116,6 +116,7 @@ func _ready() -> void:
 		var m := car.find_child("none__Btn_" + label, true, false) as Node3D
 		if m:
 			_add_button(ElevatorButton.wrap(m, label, Vector3(1, 0, 0)))
+	_size_button_zones()
 	_setup_lamp()
 	_machine = Node3D.new()
 	_machine.name = "Machine"
@@ -124,6 +125,28 @@ func _ready() -> void:
 	hands = get_node_or_null("ElevatorHands") as ElevatorHandsEncounter
 	_set_needles(_car_y, true)
 	_show_level.call_deferred(3)
+
+
+## A5: each car button's hit box fills the space to its neighbours on the panel (a hair
+## short of touching), and most of the plate's width; the landing call buttons get a
+## generous square. Adjacent boxes never overlap, so moving the aim from one button to
+## the next changes the target exactly once, at the midpoint between them.
+func _size_button_zones() -> void:
+	var car_buttons: Array[ElevatorButton] = []
+	for b in buttons:
+		if b.label == "call":
+			b.set_zone_size(Vector3(0.12, 0.12, 0.05))
+		else:
+			car_buttons.append(b)
+	for b in car_buttons:
+		var y := b.global_position.y
+		var gap := 0.2
+		for o in car_buttons:
+			if o != b:
+				gap = minf(gap, absf(o.global_position.y - y))
+		var h := clampf(gap - 0.003, 0.03, 0.11)
+		# the panel faces -X: the box is shallow in X, tall in Y, wide along the plate (Z)
+		b.set_zone_size(Vector3(0.05, h, 0.15))
 
 
 func _add_button(b: ElevatorButton) -> void:
@@ -255,6 +278,8 @@ func travel(target: int, with_player := true) -> void:
 	_stop_loops()
 	if ad:
 		ad.play_at("elev_stop", _machine)
+	if with_player:
+		Rumble.pulse(0.15, 0.3, 0.25)
 	floor = target
 	_show_level(target)
 	await get_tree().create_timer(0.9, false).timeout
@@ -282,6 +307,7 @@ func move_to(y: float, violent := false) -> void:
 
 
 var _violent := false
+var _rumble_t := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -315,6 +341,14 @@ func _physics_process(delta: float) -> void:
 	_car_y = y
 	_set_needles(_car_y, false, delta)
 	_update_loops()
+	# a faint motor hum through the controller while the car travels with the player in it
+	if moving and absf(_velocity) > 0.05:
+		_rumble_t -= delta
+		if _rumble_t <= 0.0:
+			_rumble_t = 0.25
+			if player_inside():
+				var k := clampf(absf(_velocity) / SPEED, 0.0, 1.0)
+				Rumble.pulse(0.05 * k, 0.07 * k + _rng.randf() * 0.02, 0.3)
 
 
 func _process(delta: float) -> void:

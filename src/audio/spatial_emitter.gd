@@ -157,6 +157,9 @@ func play(from_position := -1.0) -> void:
 		_loop_started_ms = Time.get_ticks_msec()
 		_loop_pitch = pitch
 	else:
+		if _fade_tw:
+			_fade_tw.kill()
+			_fade_tw = null
 		var player := _active_player()
 		_start(player, stream, start, _effective_volume_db(player) + vary, pitch)
 
@@ -191,7 +194,26 @@ func _current_stream() -> AudioStream:
 	return _streams[0] if looping and not _streams.is_empty() else null
 
 
+## Fades the one-shot that is playing now out over [param seconds] (no click) and stops
+## it; the emitter's own level is untouched, so the next [method play] is at full level.
+func fade_out_current(seconds := 0.06) -> void:
+	if looping or not is_playing():
+		return
+	if _fade_tw and _fade_tw.is_valid():
+		return
+	var player: Object = _active_player()
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(player, "volume_db", -60.0, maxf(seconds, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_fade_tw.tween_callback(func(): (player as Object).call("stop"))
+
+
+var _fade_tw: Tween
+
+
 func stop() -> void:
+	if _fade_tw:
+		_fade_tw.kill()
+		_fade_tw = null
 	_native.stop()
 	if _steam:
 		(_steam as Object).call("stop")

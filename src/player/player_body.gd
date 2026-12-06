@@ -15,7 +15,9 @@ signal foot_planted(left: bool, at: Vector3)
 const MODEL := preload("res://assets/models/player_body/player_body.glb")
 const SKIN_SHADER := preload("res://src/player/player_skin.gdshader")
 const HEAD_LAYER := 1 << 10
-const BODY_LAYER := 1
+## Operation 006: the body has its own visual layer, so the lighter's flame light (a few
+## centimetres from the sleeve) can skip it and a softer fill of its own lights it instead.
+const BODY_LAYER := 1 << 12
 const HEAD_MESHES := ["Head", "long01", "ponytail01", "high-poly", "eyebrow010", "eyelashes02"]
 ## Model forward is +Z; the eyes are this far in front of the skeleton's root axis.
 const EYE_FORWARD := 0.126
@@ -49,6 +51,11 @@ var _next_foot := 0
 var _rng := RandomNumberGenerator.new()
 var _rustle_cd := 0.0
 var _turn_rate := 0.0
+var _was_walking := false
+var _turning := false
+var _lighter: Lighter
+var _camera_item: AntiqueCamera
+var _hand_hidden := false
 
 
 class _Foot:
@@ -60,6 +67,8 @@ class _Foot:
 	var yaw := 0.0
 	var from_yaw := 0.0
 	var to_yaw := 0.0
+	## Whether this step sounds when it lands (a walking stride, not a shuffle).
+	var audible := false
 
 	func _init(is_left: bool) -> void:
 		left = is_left
@@ -167,7 +176,14 @@ func _process(delta: float) -> void:
 	var speed := Vector2(_vel.x, _vel.z).length()
 	# the body turns with the view when walking, or when the head is turned too far
 	var diff := wrapf(cam_yaw - body_yaw, -PI, PI)
-	var follow := 6.0 if speed > 0.2 else (2.5 if absf(diff) > deg_to_rad(55.0) else 0.0)
+	# standing: the feet turn once the head is turned well past the shoulders, and keep
+	# turning until the body faces the view again (hysteresis), so a shoulder never
+	# swings into a sideways or downward view
+	if speed > 0.2 or absf(diff) < deg_to_rad(6.0):
+		_turning = false
+	elif absf(diff) > deg_to_rad(38.0):
+		_turning = true
+	var follow := 6.0 if speed > 0.2 else (3.4 if _turning else 0.0)
 	if follow > 0.0:
 		var prev := body_yaw
 		body_yaw = lerp_angle(body_yaw, cam_yaw, 1.0 - exp(-delta * follow))
@@ -191,7 +207,63 @@ func _process(delta: float) -> void:
 	_pose_pelvis(speed)
 	_update_feet(delta, speed)
 	_solve_legs()
+	_arm_to_lighter()
+	_arm_to_camera()
 	_rustle(delta, speed)
+
+
+## While the lighter is raised, the body's right arm reaches up to the lighter hand (two-
+## bone IK to its wrist) and the body's own right hand folds away, so there is one right
+## hand, joined to a sleeve, in the view and in mirrors.
+func _arm_to_lighter() -> void:
+	if _lighter == null:
+		for n in player.find_children("*", "Lighter", true, false):
+			_lighter = n as Lighter
+		if _lighter == null:
+			return
+	var k := _lighter.raise_amount()
+	var hand: int = bone.get("hand_r", -1)
+	if hand < 0:
+		return
+	var hide := k > 0.6
+	if hide != _hand_hidden or hide:
+		_hand_hidden = hide
+		skeleton.set_bone_pose_scale(hand, Vector3.ONE * (0.02 if hide else 1.0))
+	if k <= 0.001:
+		return
+	var to_skel := skeleton.global_transform.affine_inverse()
+	var a: int = bone["upperarm_r"]
+	var b: int = bone["lowerarm_r"]
+	var natural := skeleton.get_bone_global_pose(hand).origin
+	var wrist := to_skel * _lighter.wrist_position()
+	var target := natural.lerp(wrist, smoothstep(0.0, 1.0, k))
+	# elbow down and out to the right (model +X is the body's left)
+	var pole := skeleton.get_bone_global_pose(a).origin + Vector3(-0.35, -0.5, -0.05)
+	LimbIK.two_bone(skeleton, a, b, hand, target, pole, skeleton.get_bone_global_pose(hand).basis)
+
+
+## Operation 006: the left hand holds the antique camera while it is out; once it is raised
+## to the eye the arm lets go of the IK (the finder fills the view by then).
+func _arm_to_camera() -> void:
+	if _camera_item == null:
+		for n in player.find_children("*", "AntiqueCamera", true, false):
+			_camera_item = n as AntiqueCamera
+		if _camera_item == null:
+			return
+	var k := _camera_item.raise_amount() * (1.0 - smoothstep(0.45, 0.8, _camera_item.view_amount()))
+	if k <= 0.001:
+		return
+	var a: int = bone.get("upperarm_l", -1)
+	var b: int = bone.get("lowerarm_l", -1)
+	var hand: int = bone.get("hand_l", -1)
+	if a < 0 or b < 0 or hand < 0:
+		return
+	var to_skel := skeleton.global_transform.affine_inverse()
+	var natural := skeleton.get_bone_global_pose(hand).origin
+	var target := natural.lerp(to_skel * _camera_item.grip_position(), smoothstep(0.0, 1.0, k))
+	# elbow down and out to the left (model +X is the body's left)
+	var pole := skeleton.get_bone_global_pose(a).origin + Vector3(0.35, -0.5, -0.05)
+	LimbIK.two_bone(skeleton, a, b, hand, target, pole, skeleton.get_bone_global_pose(hand).basis)
 
 
 # ---------------------------------------------------------------- torso and arms
@@ -296,16 +368,34 @@ func _foot_pos(f: _Foot) -> Vector3:
 
 
 func _update_feet(delta: float, speed: float) -> void:
-	var lead := Vector3(_vel.x, 0, _vel.z) * (step_time * 0.75)
+	# Footsteps follow the player's real movement (A2): the stepping decision uses the
+	# controller's actual speed, not the smoothed body velocity, so no steps start after
+	# she has stopped; a step in flight when she stops lands at once and softly; feet
+	# shuffling back under the body when standing make no sound.
+	# Feet stay on the floor the player stands on, also when that floor moves (A3: in the
+	# elevator the planted feet used to stay behind at the old height, stretching the legs).
+	var floor_y := player.global_position.y if player else global_position.y
+	for f in _feet:
+		f.planted.y = floor_y
+		f.from.y = floor_y
+		f.to.y = floor_y
+	var real := player.ground_speed() if player else speed
+	var walking := real > 0.3 or (player != null and player.wants_to_move() and real > 0.12)
+	if _was_walking and not walking:
+		_on_stopped()
+	_was_walking = walking
+	var lead := Vector3(_vel.x, 0, _vel.z) * (step_time * 0.75) if walking else Vector3.ZERO
 	for f in _feet:
 		if f.stepping():
-			f.t = minf(f.t + delta / step_time, 1.0)
+			var rate := 1.0 if walking or not f.audible else 3.0
+			f.t = minf(f.t + delta * rate / step_time, 1.0)
 			f.yaw = lerp_angle(f.from_yaw, f.to_yaw, smoothstep(0.0, 1.0, f.t))
 			if not f.stepping():
 				f.planted = f.to
 				foot_planted.emit(f.left, f.to)
-				if player:
-					player.play_footstep(f.to)
+				if player and f.audible:
+					player.play_footstep(f.to, 0.0 if walking else -9.0)
+				f.audible = false
 	# far off (teleport, scripted move): snap
 	for f in _feet:
 		if f.planted.distance_to(_home(f, Vector3.ZERO)) > 1.2:
@@ -314,7 +404,7 @@ func _update_feet(delta: float, speed: float) -> void:
 			f.yaw = body_yaw
 	if _feet[0].stepping() or _feet[1].stepping():
 		return
-	var moving := speed > 0.15
+	var moving := walking
 	var threshold := 0.16 if moving else 0.09
 	var yaw_threshold := deg_to_rad(35.0)
 	# alternate feet when walking; otherwise the one furthest from home
@@ -330,8 +420,16 @@ func _update_feet(delta: float, speed: float) -> void:
 			f.from_yaw = f.yaw
 			f.to_yaw = body_yaw
 			f.t = 0.0
+			f.audible = moving
 			_next_foot = 1 if f.left else 0
 			break
+
+
+## Movement has stopped: the tail of a step still ringing is faded out quickly, so no
+## footstep lingers after the player stands still.
+func _on_stopped() -> void:
+	if player and player.footsteps:
+		player.footsteps.fade_out_current(0.09)
 
 
 func _error(f: _Foot) -> float:

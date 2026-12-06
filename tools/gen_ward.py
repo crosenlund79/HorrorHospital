@@ -137,14 +137,26 @@ P("RoomAStool", M("metal_stool_02"), (2.35, 0, -3.75), 23, "metal")
 P("RoomBBox0", M("cardboard_box_01"), (7.55, 0, -2.0), 12, "wood")
 P("RoomBBox1", M("cardboard_box_01"), (7.5, 0.335, -2.02), -8, "wood", False)
 P("RoomBTrash", M("metal_trash_can"), (6.8, 0, -6.0), 40, "metal")
-P("NurseDesk", M("metal_office_desk"), (-2.98, 0, 3.55), 90, "metal")
-P("NurseStool", M("metal_stool_02"), (-2.21, 0, 3.3), -15, "metal")
+# Operation 006: the desk moved under the window (south wall) to free the staff quarters' doorway
+P("NurseDesk", M("metal_office_desk"), (-2.2, 0, 4.12), 180, "metal")
+P("NurseStool", M("metal_stool_02"), (-2.35, 0, 3.35), 60, "metal")
 P("NurseCart", M("industrial_storage_cart"), (-0.64, 0, 3.6), -90, "metal")
 P("NurseRack", M("worn_metal_rack"), (-3.69, 0, 2.05), 90, "metal")
-P("NurseClipboard", M("clipboard"), (-2.86, 0.788, 3.1), 70, None, False)
-P("NurseStapler", M("vintage_stapler"), (-3.08, 0.801, 3.75), 110, None, False)
-P("NurseMedicalBox", M("medical_box"), (-3.01, 0.788, 4.2), 85, None, False)
+P("NurseClipboard", M("clipboard"), (-2.42, 0.788, 3.95), 160, None, False)
+P("NurseStapler", M("vintage_stapler"), (-2.02, 0.801, 3.92), 200, None, False)
+P("NurseMedicalBox", M("medical_box"), (-2.3, 0.788, 4.36), 175, None, False)
+# Operation 006: a dead valve radio and an old television on the nurses' desk (props only)
+OP6 = lambda n: E("PackedScene", "res://assets/models/%s.glb" % n)
+P("NurseTelevision", OP6("television"), (-2.88, 0.788, 4.3), 174, "wood")
+P("NurseRadio", OP6("radio"), (-1.55, 0.788, 4.34), 193, "wood", False)
 P("CounterJug", M("metal_jug"), (-2.1, 1.095, 1.2), 0, None, False)
+# Operation 006: the staff quarters (through the nurses' station): a cot, the projector's
+# table (the projector itself is the ProjectorRoom encounter, src/projector), a stool, a box
+P("StaffBed", BED, (-6.62, 0, 4.0), 90, "metal")
+P("StaffBedMattress", MATTRESS, (-6.6, 0.475, 3.97), 93, "fabric", False)
+P("StaffProjectorTable", NS, (-5.25, 0, 2.85), 90, "wood")
+P("StaffStool", M("metal_stool_02"), (-6.05, 0, 1.85), 17, "metal")
+P("StaffBox", M("cardboard_box_01"), (-7.55, 0, 1.62), -24, "wood")
 P("CorridorWheelchair", M("wheelchair_01"), (-6.2, 0, 0.55), 205, "metal")
 P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.82), 90, "metal")
 P("CorridorBox", M("cardboard_box_01"), (-7.55, 0, -0.75), 30, "wood")
@@ -210,7 +222,7 @@ for (name, scene, pos, basis, acoustic, collide) in props:
 
 env = S("Environment", "\n".join([
     "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 2",
-    "ambient_light_color = Color(0.36, 0.4, 0.5, 1)", "ambient_light_energy = 0.05",
+    "ambient_light_color = Color(0.36, 0.4, 0.5, 1)", "ambient_light_energy = 0.012",
     "reflected_light_source = 1", "tonemap_mode = 4", "tonemap_exposure = 1.0",
     "ssr_enabled = true", "ssr_max_steps = 48", "ssr_fade_in = 0.2", "ssr_fade_out = 2.5",
     "ssao_enabled = true", "ssao_radius = 0.9", "ssao_intensity = 1.6", "ssao_power = 1.3", "ssao_light_affect = 0.15",
@@ -222,11 +234,12 @@ env = S("Environment", "\n".join([
     "volumetric_fog_enabled = true", "volumetric_fog_density = 0.009", "volumetric_fog_albedo = Color(0.9, 0.9, 0.88, 1)",
     "volumetric_fog_gi_inject = 0.4", "volumetric_fog_anisotropy = 0.45", "volumetric_fog_length = 16.0",
 ]))
-cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 3.2")
+cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 2.0")
 node("Environment", "WorldEnvironment", props={"environment": env, "camera_attributes": cam_attr})
 
 ROOMS = {"Corridor": (-8, 8, -1.1, 1.1), "Ward": (-8, -0.075, -6.6, -1.25), "RoomA": (0.075, 4, -6.6, -1.25),
-         "RoomB": (4.15, 8, -6.6, -1.25), "Nurses": (-4, -0.075, 1.25, 4.6), "Bathroom": (0.075, 4, 1.25, 4.6)}
+         "RoomB": (4.15, 8, -6.6, -1.25), "Nurses": (-4, -0.075, 1.25, 4.6), "Bathroom": (0.075, 4, 1.25, 4.6),
+         "Staff": (-8, -4.15, 1.25, 4.6)}
 node("Probes", "Node3D")
 for name, (x0, x1, z0, z1) in ROOMS.items():
     node(name, "ReflectionProbe", "Probes", props={
@@ -245,7 +258,7 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
     pos = (ox + off[0][0], (y0 + y1) / 2 + 0.45, oz + off[2][0])
     node("SkyGlow" + name, "SpotLight3D", "Lights", props={
         "transform": T(pos, basis), "light_color": col((0.56, 0.64, 0.82)),
-        "light_energy": "%g" % (2.8 if name == "Bath" else 1.3), "light_indirect_energy": "2.0",
+        "light_energy": "%g" % (0.45 if name == "Bath" else 0.2), "light_indirect_energy": "0.6",
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.9",
         "shadow_enabled": "true", "shadow_blur": "2.5", "spot_range": "9.0", "spot_attenuation": "1.2",
         "spot_angle": "%g" % (72.0 if name == "Bath" else 58.0), "spot_angle_attenuation": "1.2"})
@@ -253,21 +266,21 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
 # in the spot's cone: a soft, shadowed fill just inside the window (shadows keep it in)
 node("BathWindowDiffuse", "OmniLight3D", "Lights", props={
     "transform": TR((2.8, 2.05, 4.35), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-    "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.55", "light_indirect_energy": "1.5",
+    "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.08", "light_indirect_energy": "0.6",
     "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.8",
     "shadow_enabled": "true", "shadow_blur": "3.0", "omni_range": "4.5", "omni_attenuation": "1.4"})
 # warm sodium street light far outside the corridor's end window (light only; nothing visible)
 sb = mat3_mul(rot_y(-90), rot_x(-14))
 node("StreetGlow", "SpotLight3D", "Lights", props={
-    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "3.0",
-    "light_indirect_energy": "2.0", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
+    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "0.9",
+    "light_indirect_energy": "0.8", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
     "light_size": "0.6", "shadow_enabled": "true", "shadow_blur": "2.0", "spot_range": "18.0",
     "spot_attenuation": "1.1", "spot_angle": "30.0", "spot_angle_attenuation": "1.4"})
 # overcast night sky seen through the corridor's end window: a cool, low light that
 # carries down the corridor (TR: exact basis; -Z of the light points along +X)
 node("CorridorSkyGlow", "SpotLight3D", "Lights", props={
     "transform": TR((-9.6, 2.1, 0.0), mat3_mul(rot_y(-90), rot_x(-5))), "light_color": col((0.56, 0.64, 0.82)),
-    "light_energy": "1.6", "light_indirect_energy": "2.0", "light_cull_mask": "1048573",
+    "light_energy": "0.25", "light_indirect_energy": "0.6", "light_cull_mask": "1048573",
     "light_volumetric_fog_energy": "0.3", "light_size": "1.0", "shadow_enabled": "true", "shadow_blur": "2.5",
     "spot_range": "22.0", "spot_attenuation": "0.9", "spot_angle": "34.0", "spot_angle_attenuation": "1.3"})
 node("Lightning", "DirectionalLight3D", "Lights", props={
@@ -278,8 +291,8 @@ node("Lightning", "DirectionalLight3D", "Lights", props={
 # faint cool light from the stairwell (its own windows) under the closed east doors
 gap_b = mat3_mul(rot_y(90), rot_x(5))
 node("StairGapLight", "SpotLight3D", "Lights", props={
-    "transform": T((8.06, 0.012, 0.0), gap_b), "light_color": col((0.72, 0.8, 1.0)), "light_energy": "2.4",
-    "light_indirect_energy": "2.5", "light_volumetric_fog_energy": "0.3", "light_size": "0.6",
+    "transform": T((8.06, 0.012, 0.0), gap_b), "light_color": col((0.72, 0.8, 1.0)), "light_energy": "0.9",
+    "light_indirect_energy": "0.8", "light_volumetric_fog_energy": "0.3", "light_size": "0.6",
     "shadow_enabled": "true", "shadow_bias": "0.02", "shadow_normal_bias": "0.6", "spot_range": "4.5",
     "spot_attenuation": "1.8", "spot_angle": "80.0", "spot_angle_attenuation": "0.6"})
 gap_mat = S("StandardMaterial3D", "shading_mode = 0\nalbedo_color = Color(0.62, 0.7, 0.85, 1)")
@@ -371,8 +384,8 @@ ANCHORS = {
     "RoomASink": ((0.98, -3.75), -90, "stand_head_down", "A0"),
     "RoomACorner": ((1.4, -6.15), 10, "stand", "A1"),
     "RoomBWatcher": ((5.85, -3.45), 100, "stand_head_down", "B1"),
-    "NurseCounter": ((-2.6, 1.8), 180, "stand", "N1"),
-    "NurseBack": ((-1.5, 4.15), 0, "stand_head_down", "N1"),
+    "NurseCounter": ((-3.0, 1.8), 180, "stand", "N1"),
+    "NurseBack": ((-1.6, 3.25), 180, "stand_head_down", "N1"),
     "BathMirror": ((0.85, 3.05), -90, "stand", "Ba1"),
     "BathCubicle": ((1.95, 3.55), 180, "stand_reach", "Ba2"),
 }
@@ -394,11 +407,16 @@ DOORS_FUNCTIONAL = {
     "Bath": ((0.615, 1.28), -1, 101, 101, "DBath"),
     "WardL": ((-4.59, -1.28), 1, 92, 92, "DWard"),
     "WardR": ((-3.21, -1.28), -1, 92, 27, "DWard"),
+    # Operation 006: the staff quarters, in the nurses' station's west partition (the
+    # bathroom's leaf; hinged at the north jamb, opening west into the dark room, ajar)
+    "Staff": ((-4.18, 3.515), -1, 95, 34, ""),
 }
+DOOR_LEAF = {"Staff": "Bath"}
+DOOR_YAW = {"Staff": -90}
 node("Doors", "Node3D")
 for n, ((x, z), sign, ang, init, wp) in DOORS_FUNCTIONAL.items():
     node(n, "Node3D", "Doors", script=DOOR, props={
-        "transform": TR((x, 0, z), rot_y(0)), "leaf_name": '"%s"' % n, "open_sign": "%g" % sign,
+        "transform": TR((x, 0, z), rot_y(DOOR_YAW.get(n, 0))), "leaf_name": '"%s"' % DOOR_LEAF.get(n, n), "open_sign": "%g" % sign,
         "open_angle_deg": "%g" % ang, "initial_angle_deg": "%g" % init, "nav_waypoint": '"%s"' % wp})
 for n, pos, yaw, size in (("StoreDoor", (-6.05, 0, 1.175), 0, (0.9, 2.1, 0.2)),
                           ("ExitDoor", (8.08, 0, 0.0), 90, (1.5, 2.3, 0.16))):
@@ -412,7 +430,7 @@ node("PowerGrid", "Node", "Electric", script=GRID)
 node("FuseBox", "Node3D", "Electric", script=FUSE, props={"transform": TR((-4.0, 1.55, 3.0), rot_y(90))})
 BULBS = {"BulbCorridor0": (-6.0, 0.0), "BulbCorridor1": (-2.0, 0.0), "BulbCorridor2": (2.0, 0.0), "BulbCorridor3": (6.0, 0.0),
          "BulbWard0": (-6.0, -4.0), "BulbWard1": (-2.4, -4.0), "BulbRoomA": (2.05, -4.0), "BulbRoomB": (6.1, -4.0),
-         "BulbNurses": (-2.0, 3.0), "BulbBathroom": (2.0, 3.0)}
+         "BulbNurses": (-2.0, 3.0), "BulbBathroom": (2.0, 3.0), "BulbStaff": (-5.6, 3.1)}
 for n, (x, z) in BULBS.items():
     node(n, "Node3D", "Electric", script=BULB, props={"transform": TR((x, 3.0, z), rot_y(0))})
 
@@ -425,6 +443,9 @@ node("Crib", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.72, 0, -3.92), rot_y(0)), "model": E("PackedScene", "res://assets/models/crib.glb"),
     "sound": '"crib_interact"', "zone_size": "Vector3(1.3, 1.1, 0.75)", "zone_centre": "Vector3(0, 0.55, 0)",
     "solid_size": "Vector3(1.26, 1.08, 0.72)", "solid_centre": "Vector3(0, 0.54, 0)"})
+# Operation 006: the folding camera on a nightstand in the shared ward
+node("Camera", "Node3D", "Interactables", script=E("Script", "res://src/camera/camera_pickup.gd"), props={
+    "transform": TR((-3.28, 0.616, -6.24), rot_y(-20))})
 node("Cane", "Node3D", "Interactables", script=PROP, props={
     "transform": TR((-0.3, 0, 1.75), mat3_mul(rot_z(-12.5), rot_y(90))), "model": E("PackedScene", "res://assets/models/cane.glb"),
     "sound": '"cane_interact"', "zone_size": "Vector3(0.2, 0.95, 0.2)", "zone_centre": "Vector3(0.03, 0.47, 0)"})
@@ -441,9 +462,9 @@ node("Plate", "MeshInstance3D", "BurnWardSign", props={"transform": TR((0, 0, 0.
                                                       "surface_material_override/0": IRON_MAT})
 node("BlanketFigure", parent=".", inst=E("PackedScene", "res://assets/models/blanket_figure.glb"), props={
     "transform": TR((7.05, 0, -4.2), rot_y(-90))})
-fig_box = S("BoxShape3D", "size = Vector3(1.35, 0.72, 0.62)")
+fig_box = S("BoxShape3D", "size = Vector3(2.0, 0.3, 0.85)")
 node("FigureCollision", "StaticBody3D", "BlanketFigure", props={"collision_layer": "1", "collision_mask": "0"})
-node("Shape", "CollisionShape3D", "BlanketFigure/FigureCollision", props={"transform": TR((0.12, 0.36, 0), rot_y(0)), "shape": fig_box})
+node("Shape", "CollisionShape3D", "BlanketFigure/FigureCollision", props={"transform": TR((-0.25, 0.15, 0.06), rot_y(0)), "shape": fig_box})
 
 node("Storm", "Node3D", script=STORM, props={
     "lightning_light_path": 'NodePath("../Lights/Lightning")', "sky_flash_path": 'NodePath("../Lights/SkyFlash")',

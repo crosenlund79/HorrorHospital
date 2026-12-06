@@ -92,6 +92,8 @@ const LEVELS := {
 	"carnival_laughter_children": [-15.0, 3.0, 0.03], "carnival_laughter_clown_distant": [-17.0, 2.5, 0.02],
 	"carnival_window_claw_tap_01": [-27.0, 0.0, 0.0], "carnival_window_claw_tap_02": [-17.0, 0.0, 0.0],
 	"carnival_mannequin_emergence": [-12.0, 0.0, 0.0], "carnival_mannequin_disintegration": [-20.0, 0.0, 0.0],
+	# Operation 006: the camera's glimpses and the staff quarters' projector
+	"mannequin_subtle_joint_creak": [-38.0, 2.0, 0.06], "projector_8mm_loop": [-27.0, 0.0, 0.0],
 }
 
 var _pool: Array[SpatialEmitter] = []

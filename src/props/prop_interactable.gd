@@ -12,6 +12,8 @@ signal interacted(by: Node)
 ## Box collider for walking and sight (zero = none).
 @export var solid_size := Vector3.ZERO
 @export var solid_centre := Vector3.ZERO
+## What the contextual prompt says (A6).
+@export var prompt := "Examine"
 
 var interactions := 0
 
@@ -36,6 +38,10 @@ func _ready() -> void:
 
 
 var _model: Node3D
+
+
+func interaction_prompt() -> String:
+	return prompt
 
 
 func interact(by: Node) -> void:

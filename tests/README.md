@@ -193,3 +193,33 @@ timing and atmosphere are for the playtest; tune them in `custom/tuning/carnival
    crumbles to dust on the draught. The fair stops dead the moment it moves.
 4. Afterwards only the hospital: no repeat, the ward's own mannequin of that kind is gone for
    at least 45 s and returns where it stood, unseen.
+
+## Operation 006 (playtest refinements) — additional manual checklist
+
+`tests/unit/test_op006.gd` checks the projector's movement record (rate, bound, start at
+the last observation or at entry, interaction timestamps), the replay mannequin's stride,
+the crumpled pose and the monologue's withdrawal of a queued line. The camera pickup,
+finder, twitch and scare, the projector film (timeline, camera shots, layers, stop on
+leaving) were checked with headless render probes (not in the suite: each takes minutes
+of real time with a software rasteriser). Effectiveness is for the playtest.
+
+1. Highlight: only a door's handle (and a faint outline) glows; other things glow softly.
+2. Footsteps: they stop when you stop, never overlap, no clicks.
+3. Body: looking down while walking, turning, holding the lighter or the camera, and in
+   the elevator, nothing of Claire clips into the view.
+4. Darkness: without light the ward is hard to read; after about 30 s of continuous
+   darkness one line; light a bulb or the lighter first and it never comes.
+5. Elevator buttons: each button is easy to hit, with the mouse and with the stick.
+6. Prompts: small, contextual, with key or PlayStation glyphs following the last device.
+7. Burn ward: a collapsed body under the blanket with a reaching charred hand.
+8. Camera: on the shared ward's nightstand; Q / Triangle out and away; hold the right
+   mouse button / L2 for the finder. A mannequin in the finder twitches now and then; after
+   the first twitch, lower the camera: it is nose to nose, holds, crumbles; later it stands
+   in another room.
+9. Projector: enter the nurses' station (glance at the crumpled mannequin or not), walk
+   into the staff quarters to the projector. The film shows your own walk and a mannequin
+   that rises and follows, frozen whenever the filmed Claire looks at it; it ends with it
+   behind her at the projector. Claire's line comes once. Leave the room: lamp and rattle
+   stop.
+10. DualSense (USB and Bluetooth): sticks, Cross, Circle (menus), Square, Triangle, L2,
+    Options; settings for sensitivity, deadzone, invert Y, vibration; unplug and replug.

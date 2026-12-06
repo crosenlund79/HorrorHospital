@@ -1,8 +1,8 @@
 # Unwritten Memories
 
-*(Operation 005 — The Descent.)* A first-person horror prologue. Claire, a writer, comes to in a small
+*(Operation 005 — The Descent, with the Carnival Window refinement and the Operation 006 playtest refinements: the antique camera, the staff quarters' projector, controller support.)* A first-person horror prologue. Claire, a writer, comes to in a small
 1950s–60s hospital ward, abandoned for decades, at night in the rain. Three jointed shop
-mannequins (a man, a woman and a child) move only when nobody is looking at them, and five
+mannequins (a man, a woman and a child) move only when nobody is looking at them, and seven
 one-time encounters wait in the ward. Opening the door at the east end of the corridor ends
 the prologue; a short cinematic in her woodland cabin follows, then the main menu.
 Operation 000 (one room, commit `eb12a74`), Operation 001 (branch `backup/op001-20261205`),
@@ -30,6 +30,26 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 - **The lighter (F):** Claire always carries a flip-top lighter. Her hand raises it, the lid
   opens and she strikes it (not always the first time); the flame flickers with her
   movement and drafts and throws warm, limited light with shadows. F again closes it.
+  The ward is now much darker (no exposure boost compensates): the bulbs and the lighter
+  matter. After about 30 seconds of continuous darkness Claire remarks on it once; lighting
+  anything first cancels the remark.
+- **The antique camera (Q, right mouse button):** an early-1900s folding hand camera lies
+  on the shared ward's nightstand. Picked up, it stays with Claire: Q takes it out or puts
+  it away; holding the right mouse button raises it to the eye, and the view narrows to its
+  small direct-vision finder (no digital overlay). Through it, and only through it, a
+  mannequin may make a tiny movement. The first time one does, lowering the camera finds
+  that mannequin already nose to nose with Claire; it holds, then crumbles to dust, and
+  later stands somewhere else in the hospital. Once per session. The camera takes no
+  pictures.
+- **The staff quarters:** a small room through the nurses' station, with a cot and an 8mm
+  projector facing the wall. A mannequin lies crumpled just round the corner inside the
+  nurses' station door; it never moves. From the moment Claire enters the nurses' station
+  her real movements are recorded (no video). Reaching the projector starts it: the wall
+  shows an aged 8mm film of her own walk (from the last moment she looked at that
+  mannequin, or from the door if she never did), and on the film another mannequin rises
+  and creeps after her, never moving while the filmed Claire is looking at it. The film
+  loops with the projector's rattle until she leaves the staff quarters. Once per session.
+- **The nurses' station** now also holds a dead valve radio and an old television (props).
 
 - **The ward:** main corridor, shared ward (five beds), two patient rooms, nurses' station,
   bathroom. Natural decay: flaking two-tone paint along its crack network, rising damp and
@@ -86,13 +106,34 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | --- | --- |
 | W A S D | Walk |
 | Mouse | Look |
-| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the elevator's buttons, the door at the end of the corridor |
+| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the camera, the elevator's buttons, the door at the end of the corridor |
+| Q | Antique camera out / away (once picked up) |
+| Right mouse button (hold) | Look through the camera's viewfinder |
 | F1 | Toggle clean / found-footage rendering (remembered) |
 | F2 | Toggle Steam Audio / native Godot spatialisation (remembered) |
 | F3 / F4 | Music quieter / louder (3 dB steps; remembered) |
 | F5 | Music off / on (remembered) |
 | F | Lighter on / off |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
+
+**Controller (DualSense, also any SDL-mapped pad):**
+
+| Button | Action |
+| --- | --- |
+| Left stick / right stick | Walk / look (smoothed, with deadzone) |
+| Cross | Use what is highlighted; confirm in menus |
+| Circle | Back in menus |
+| Square | Lighter on / off |
+| Triangle | Antique camera out / away |
+| L2 (hold) | Look through the viewfinder |
+| Options | Pause |
+| D-pad / left stick | Menu and settings navigation |
+
+L3 (sprint) and Circle (crouch) do nothing in play: the game has no sprint or crouch, and none
+was added for the controller. R2 is reserved (`item_use`) and unused. Prompts switch to
+PlayStation symbols as soon as the pad is used, and back to keys on keyboard or mouse input.
+Settings add look sensitivity, stick deadzone, invert Y and vibration (subtle, on by default).
+Unplugging the pad mid-game pauses; reconnecting works without a restart.
 
 The game starts in the main menu (fullscreen). Settings (also in the pause menu): master,
 music and voice volume, music on/off, subtitles, Steam Audio, found footage, fullscreen,
@@ -155,7 +196,9 @@ encounter starts (restart the game after a change).
 | `src/interaction/` | E-key interaction ray, interaction zones, the in-reach highlight |
 | `src/props/` | Doors, locked doors, hanging bulbs, master fuse and power grid, interactable props |
 | `src/events/` | Reusable event system: triggers (interact, room entry, proximity, sequential gaze), `Encounter` base, `EventContext` steps |
-| `src/encounters/` | The doll, cane, burn ward, sink and carnival window encounters (with the 3D red balloon); the Burn Ward glow |
+| `src/encounters/` | The doll, cane, burn ward, sink and carnival window encounters (with the 3D red balloon); the Burn Ward glow; the viewfinder scare |
+| `src/camera/` | The antique camera: held item, viewfinder shader, pickup |
+| `src/projector/` | The staff quarters' 8mm projector: movement recorder, replay Claire (Mixamo clips retargeted to her skeleton), replay mannequin, film shader |
 | `src/elevator/` | The elevator: car, doors, dials and buttons, travel between floors 3 and -1, the black hands encounter |
 | `src/basement/` | The basement level: lights, exposure limit, drips, pipe knocks, drafts |
 | `src/cabin/` | The End of Prologue cabin: room, posed body, cinematic |

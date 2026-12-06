@@ -205,13 +205,14 @@ func distort_to(amount: float, seconds: float) -> void:
 ## The mannequin of [param variant] ("male", "female", "child"), or null.
 func mannequin(variant: String) -> Node:
 	for m in tree().get_nodes_in_group(&"mannequins"):
-		if String(m.get("variant")) == variant:
+		if String(m.get("variant")) == variant and not bool(m.get("fixture")):
 			return m
 	return null
 
 
+## The roaming mannequins (fixtures, placed for good by a script, are left out).
 func mannequins() -> Array:
-	return tree().get_nodes_in_group(&"mannequins")
+	return tree().get_nodes_in_group(&"mannequins").filter(func(m): return not bool(m.get("fixture")))
 
 
 ## Takes [param m] out of its ordinary behaviour (it stays wherever it is until moved).

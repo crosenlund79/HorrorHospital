@@ -13,7 +13,7 @@ extends Encounter
 
 func run() -> void:
 	var fig := get_node_or_null(figure_path) as Node3D
-	var under := (fig.global_transform * Vector3(0.95, 0.42, 0.0)) if fig else global_position
+	var under := (fig.global_transform * Vector3(0.52, 0.16, 0.04)) if fig else global_position
 	var centre := Vector3(6.05, 1.4, -4.0)
 	var swell := ctx.layer("mus_encounter_swell")
 	ctx.sound("enc_fire_ignite", centre)

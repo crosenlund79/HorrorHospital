@@ -174,7 +174,7 @@ func _show(which: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("quit") and not _main.visible:
+	if (event.is_action_pressed("quit") or event.is_action_pressed("ui_cancel")) and not _main.visible:
 		_show("main")
 		get_viewport().set_input_as_handled()
 

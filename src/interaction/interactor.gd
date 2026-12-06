@@ -2,13 +2,25 @@ class_name Interactor
 extends Node3D
 ## E-key interaction from the player's view: a ray from the camera that walls block.
 ## The first hit's collider, or its nearest ancestor with an interact(by) method, is used.
+##
+## What E would act on is marked, restrained (A1): small parts (a door's handle, a pull
+## cord, a lever, a button) get a faint warm rim; large ones (a door leaf, a crib) only a
+## hairline outline beyond their silhouette, never a lit surface. An interactable may say
+## which of its meshes are which with highlight_parts() -> {"glow": [...], "outline": [...],
+## "focus": {mesh: [point, radius]}}; otherwise small meshes glow and large ones are
+## outlined. A small prompt names the action (interaction_prompt() -> String) with the
+## button of the active device ([InteractionPrompt], A6).
 
 const INTERACT_LAYER := 1 << 2       # physics layer 3: interaction-only colliders
 const RANGE := 2.1
 const HIGHLIGHT_SHADER := preload("res://src/interaction/highlight.gdshader")
+const OUTLINE_SHADER := preload("res://src/interaction/highlight_outline.gdshader")
 const HIGHLIGHT_FADE := 0.25
+## Meshes longer than this (m) are outlined rather than lit.
+const OUTLINE_ABOVE := 0.55
 
 signal interacted(target: Node)
+signal target_changed(target: Node)
 
 @export var camera_path: NodePath
 var enabled := true
@@ -17,15 +29,21 @@ var _last_hit := Vector3.ZERO
 ## Highlight what E would act on (unobstructed, within range).
 var highlight := true
 var _highlighted: Node
-var _highlight_mat: ShaderMaterial
+var _mats: Array[ShaderMaterial] = []
 var _highlight_meshes: Array[MeshInstance3D] = []
 var _strength := 0.0
+var prompt: InteractionPrompt
+var _glyphs: InputGlyphs
 
 
 func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera3D
-	_highlight_mat = ShaderMaterial.new()
-	_highlight_mat.shader = HIGHLIGHT_SHADER
+	prompt = InteractionPrompt.new()
+	prompt.name = "Prompt"
+	add_child(prompt)
+	_glyphs = InputGlyphs.new()
+	_glyphs.name = "InputGlyphs"
+	add_child(_glyphs)
 
 
 func _process(delta: float) -> void:
@@ -39,12 +57,25 @@ func _process(delta: float) -> void:
 			_set_highlight(target)
 	else:
 		_strength = minf(_strength + delta / HIGHLIGHT_FADE, 1.0) if target else 0.0
-	_highlight_mat.set_shader_parameter("strength", smoothstep(0.0, 1.0, _strength))
+	var k := smoothstep(0.0, 1.0, _strength)
+	for m in _mats:
+		m.set_shader_parameter("strength", k)
+	if prompt:
+		prompt.show_prompt(prompt_for(target) if target != null and target == _highlighted else "")
 
 
 ## The interactable currently highlighted (null if none).
 func highlighted() -> Node:
-	return _highlighted
+	return _highlighted if is_instance_valid(_highlighted) else null
+
+
+## The prompt text for [param target] ("Open door"...).
+static func prompt_for(target: Node) -> String:
+	if target == null:
+		return ""
+	if target.has_method("interaction_prompt"):
+		return String(target.call("interaction_prompt"))
+	return "Interact"
 
 
 func _player_free() -> bool:
@@ -54,21 +85,62 @@ func _player_free() -> bool:
 
 func _set_highlight(target: Node) -> void:
 	for m in _highlight_meshes:
-		if is_instance_valid(m) and m.material_overlay == _highlight_mat:
+		if is_instance_valid(m) and _mats.has(m.material_overlay):
 			m.material_overlay = null
 	_highlight_meshes.clear()
+	_mats.clear()
 	_highlighted = target
 	_strength = 0.0
+	target_changed.emit(target)
 	if target == null:
 		return
-	for m in target.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if mi.visible and mi.material_overlay == null:
-			mi.material_overlay = _highlight_mat
-			_highlight_meshes.append(mi)
-	if target is MeshInstance3D and (target as MeshInstance3D).material_overlay == null:
-		(target as MeshInstance3D).material_overlay = _highlight_mat
-		_highlight_meshes.append(target)
+	var parts := highlight_parts_of(target)
+	var focus: Dictionary = parts.get("focus", {})
+	for mi in parts.get("glow", []):
+		var m := mi as MeshInstance3D
+		if m == null or not m.visible or m.material_overlay != null:
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = HIGHLIGHT_SHADER
+		if focus.has(m):
+			mat.set_shader_parameter("focus", focus[m][0])
+			mat.set_shader_parameter("focus_radius", float(focus[m][1]))
+		_attach(m, mat)
+	for mi in parts.get("outline", []):
+		var m := mi as MeshInstance3D
+		if m == null or not m.visible or m.material_overlay != null:
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = OUTLINE_SHADER
+		var a := m.get_aabb()
+		mat.set_shader_parameter("box_centre", a.get_center())
+		mat.set_shader_parameter("box_half", a.size * 0.5)
+		_attach(m, mat)
+
+
+func _attach(m: MeshInstance3D, mat: ShaderMaterial) -> void:
+	m.material_overlay = mat
+	_mats.append(mat)
+	_highlight_meshes.append(m)
+
+
+## Which meshes of [param target] are lit and which outlined.
+static func highlight_parts_of(target: Node) -> Dictionary:
+	if target.has_method("highlight_parts"):
+		return target.call("highlight_parts")
+	var glow: Array = []
+	var outline: Array = []
+	var meshes := target.find_children("*", "MeshInstance3D", true, false)
+	if target is MeshInstance3D:
+		meshes.append(target)
+	for m in meshes:
+		var a := (m as MeshInstance3D).get_aabb()
+		var longest := maxf(a.size.x, maxf(a.size.y, a.size.z))
+		if longest > OUTLINE_ABOVE:
+			outline.append(m)
+		else:
+			glow.append(m)
+	return {"glow": glow, "outline": outline}
 
 
 func _unhandled_input(event: InputEvent) -> void:

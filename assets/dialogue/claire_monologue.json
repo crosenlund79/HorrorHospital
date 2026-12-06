@@ -255,6 +255,24 @@
    "dwell": 2.5,
    "tags": "[quietly, uneasy]",
    "text": "Who just leaves all of this behind...?"
+  },
+  {
+   "id": "claire_darkness_reminder",
+   "cue": "darkness_reminder",
+   "sound": "claire_darkness_reminder",
+   "priority": 1,
+   "delay": 0.0,
+   "tags": "[quiet, uneasy]",
+   "text": "I can barely see anything in here. At least I've got my lighter."
+  },
+  {
+   "id": "claire_projector_reaction",
+   "cue": "script",
+   "sound": "claire_projector_reaction",
+   "priority": 2,
+   "delay": 0.0,
+   "tags": "[whispered disbelief]",
+   "text": "Wait... me? ... Am I having a nightmare...?"
   }
  ]
 }

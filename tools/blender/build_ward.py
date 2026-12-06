@@ -15,6 +15,8 @@ Plan (interior rectangles, ceiling 3.0 m; windows face north = -Z):
   room B       x 4.15..8    z -6.6..-1.25
   nurses       x -4..-0.075 z 1.25..4.6     (counter onto the corridor)
   bathroom     x 0.075..4   z 1.25..4.6     (basins + mirror, bath, WC)
+  staff        x -8..-4.15  z 1.25..4.6     (Operation 006: staff quarters behind the
+                                            store door, entered from the nurses' station)
 """
 import math
 import os
@@ -42,8 +44,13 @@ ROOMA = (0.075, 4.0, -6.6, -1.25)
 ROOMB = (4.15, 8.0, -6.6, -1.25)
 NURSE = (-4.0, -0.075, 1.25, 4.6)
 BATH = (0.075, 4.0, 1.25, 4.6)
-ROOMS = {"corridor": CORR, "ward": WARD, "room_a": ROOMA, "room_b": ROOMB, "nurses": NURSE, "bathroom": BATH}
-DAMP = {"corridor": 0.55, "ward": 1.0, "room_a": 0.8, "room_b": 1.0, "nurses": 0.65, "bathroom": 1.0}
+STAFF = (-8.0, -4.15, 1.25, 4.6)
+ROOMS = {"corridor": CORR, "ward": WARD, "room_a": ROOMA, "room_b": ROOMB, "nurses": NURSE, "bathroom": BATH,
+         "staff": STAFF}
+DAMP = {"corridor": 0.55, "ward": 1.0, "room_a": 0.8, "room_b": 1.0, "nurses": 0.65, "bathroom": 1.0, "staff": 0.85}
+# Operation 006: the doorway from the nurses' station into the staff quarters, in the
+# partition at x -4.15..-4.0 (z0, z1); its leaf is a functional Door in Godot.
+STAFF_DOOR = (3.5, 4.4)
 OUTER = (-8.35, 8.35, -6.95, 4.95)
 
 # Window openings: (wall, centre along wall, width, sill y, head y)
@@ -271,7 +278,8 @@ def build_shell():
     for x in (-0.075, 4.0):
         wall_run(bmx, "z", x, x + 0.15 if x == 4.0 else 0.075, -6.6, -1.25, [])
     for (t0, t1) in ((-4.15, -4.0), (-0.075, 0.075), (4.0, 4.15)):
-        wall_run(bmx, "z", t0, t1, 1.25, 4.6, [])
+        ops = [(STAFF_DOOR[0], STAFF_DOOR[1], 0.0, DOOR_H)] if t0 == -4.15 else []
+        wall_run(bmx, "z", t0, t1, 1.25, 4.6, ops)
     ob = new_obj("plaster__Partitions", bmx, mats)
     finish(ob, 1.0, 20)
     assign_by_room(ob, room_mats, "wall_paint")
@@ -281,7 +289,7 @@ def build_shell():
     # Floors: one grid per finish; R = closeness to the room's walls, G = damp.
     zones = {
         "floor_terrazzo": ["corridor", "nurses"],
-        "floor_ward": ["ward", "room_a", "room_b"],
+        "floor_ward": ["ward", "room_a", "room_b", "staff"],
         "floor_mosaic": ["bathroom"],
     }
     for mat, rooms in zones.items():
@@ -295,6 +303,7 @@ def build_shell():
                 z0, z1 = (-1.25, -1.1) if wall == "corr_n" else (1.1, 1.25)
                 if kind not in ("closed", "lift"):
                     add_box(bmx, (a0, -0.02, z0), (a1, 0.0, z1))
+            add_box(bmx, (-4.15, -0.02, STAFF_DOOR[0]), (-4.0, 0.0, STAFF_DOOR[1]))
         ob = new_obj("tile__Floor_" + mat.split("_")[1].capitalize(), bmx, [mat])
         finish(ob, 1.0, 10)
 
@@ -357,6 +366,8 @@ def build_skirting():
                     cuts = gaps["corr_s"]
             elif name == "corridor" and abs(t1 - 8.0) < 0.05:
                 cuts = [(-0.75, 0.75)]
+            elif axis == "z" and (abs(t0 + 4.0) < 0.05 or abs(t1 + 4.15) < 0.05):
+                cuts = [STAFF_DOOR]
             cur = a0
             for (c0, c1) in sorted(cuts):
                 if c1 <= a0 or c0 >= a1:
@@ -538,6 +549,15 @@ def build_doors():
                 add_box(plates, (hx - 0.022, 0.96, zc + s * 0.022), (hx + 0.022, 1.14, zc + s * 0.03), bevel=0.003)
                 add_tube_path(plates, [(hx, 1.05, zc + s * 0.03), (hx, 1.05, zc + s * 0.07),
                                        (hx - 0.12, 1.05, zc + s * 0.07)], 0.009, segs=10)
+    # Operation 006: pressed-steel frame round the staff quarters' doorway (both faces)
+    s0, s1 = STAFF_DOOR
+    for (xx0, xx1) in ((-4.15 - 0.012, -4.15), (-4.0, -4.0 + 0.012)):
+        add_box(frames, (xx0, 0, s0 - fw), (xx1, DOOR_H + fw, s0), bevel=0.004)
+        add_box(frames, (xx0, 0, s1), (xx1, DOOR_H + fw, s1 + fw), bevel=0.004)
+        add_box(frames, (xx0, DOOR_H, s0), (xx1, DOOR_H + fw, s1), bevel=0.004)
+    add_box(frames, (-4.15, 0, s0), (-4.0, DOOR_H, s0 + 0.012))
+    add_box(frames, (-4.15, 0, s1 - 0.012), (-4.0, DOOR_H, s1))
+    add_box(frames, (-4.15, DOOR_H - 0.012, s0), (-4.0, DOOR_H, s1))
     # stairwell double doors in the east wall (closed, chained handles)
     for (zz0, zz1) in ((-0.75, -0.005), (0.005, 0.75)):
         add_box(leaves, (8.1 - 0.022, 0.012, zz0), (8.1 + 0.022, 2.29, zz1), bevel=0.004)

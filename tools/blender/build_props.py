@@ -438,9 +438,91 @@ def simulate_blanket(spheres, nx=100, ny=84, size=(2.1, 1.7), centre=(0.26, 1.0,
     return G3, uv
 
 
+# Operation 006: the figure now reads as a collapsed person: lying almost prone, rolled a
+# little onto its left side, cheek on the floor, the left leg drawn up, the left arm bent
+# under the chest and the right arm flung forward, its charred hand clawing at the floor
+# beyond the blanket's edge. Head towards +X; Godot space (Y up), floor at y = 0.
+# limb: (joint chain [(x, y, z)], radii per joint)
+VICTIM = {
+    "torso": ([(-0.30, 0.145, 0.0), (-0.08, 0.15, 0.0), (0.12, 0.165, 0.0), (0.27, 0.155, 0.0)], [0.15, 0.14, 0.16, 0.145]),
+    "chest_r": ([(0.0, 0.13, -0.12), (0.24, 0.135, -0.14)], [0.115, 0.115]),
+    "chest_l": ([(0.0, 0.15, 0.12), (0.24, 0.16, 0.14)], [0.115, 0.115]),
+    "shoulders": ([(0.27, 0.15, -0.21), (0.27, 0.18, 0.21)], [0.075, 0.075]),
+    "hips": ([(-0.34, 0.14, -0.11), (-0.34, 0.155, 0.11)], [0.135, 0.135]),
+    "buttocks": ([(-0.42, 0.19, -0.08), (-0.42, 0.2, 0.08)], [0.1, 0.1]),
+    "neck": ([(0.33, 0.14, 0.0), (0.43, 0.125, 0.02)], [0.06, 0.055]),
+    "head": ([(0.5, 0.115, 0.035), (0.58, 0.11, 0.045)], [0.105, 0.095]),
+    "arm_r": ([(0.27, 0.14, -0.22), (0.5, 0.07, -0.31), (0.76, 0.04, -0.33)], [0.058, 0.047, 0.037]),
+    "arm_l": ([(0.26, 0.17, 0.22), (0.02, 0.08, 0.31), (0.16, 0.04, 0.28)], [0.058, 0.047, 0.037]),
+    "hand_l": ([(0.16, 0.04, 0.28), (0.25, 0.028, 0.26)], [0.034, 0.026]),
+    "leg_r": ([(-0.4, 0.13, -0.1), (-0.8, 0.075, -0.13), (-1.2, 0.06, -0.13)], [0.1, 0.062, 0.045]),
+    "foot_r": ([(-1.2, 0.06, -0.13), (-1.27, 0.095, -0.135), (-1.29, 0.15, -0.14)], [0.045, 0.04, 0.034]),
+    "leg_l": ([(-0.4, 0.14, 0.1), (-0.57, 0.08, 0.44), (-0.98, 0.06, 0.37)], [0.1, 0.062, 0.045]),
+    "foot_l": ([(-0.98, 0.06, 0.37), (-1.06, 0.085, 0.38), (-1.1, 0.13, 0.38)], [0.045, 0.04, 0.034]),
+}
+# the exposed right hand: wrist, palm and four clawed fingers and a thumb (joint chains)
+WRIST = (0.76, 0.04, -0.33)
+HAND = {
+    "forearm": ([(0.66, 0.05, -0.325), WRIST], [0.04, 0.036]),
+    "palm": ([WRIST, (0.835, 0.034, -0.335)], [0.033, 0.035]),
+    "index": ([(0.845, 0.036, -0.36), (0.89, 0.046, -0.366), (0.917, 0.03, -0.368), (0.923, 0.009, -0.366)], [0.0115, 0.01, 0.009, 0.0075]),
+    "middle": ([(0.85, 0.036, -0.338), (0.9, 0.048, -0.339), (0.928, 0.031, -0.34), (0.934, 0.009, -0.339)], [0.012, 0.0105, 0.009, 0.0075]),
+    "ring": ([(0.845, 0.034, -0.316), (0.89, 0.044, -0.312), (0.913, 0.027, -0.31), (0.917, 0.008, -0.309)], [0.0115, 0.01, 0.0088, 0.0072]),
+    "pinky": ([(0.835, 0.031, -0.297), (0.868, 0.037, -0.288), (0.885, 0.022, -0.284), (0.888, 0.007, -0.283)], [0.01, 0.0088, 0.0076, 0.0065]),
+    "thumb": ([(0.79, 0.034, -0.365), (0.825, 0.034, -0.392), (0.852, 0.024, -0.404), (0.863, 0.009, -0.4)], [0.014, 0.0115, 0.0095, 0.0075]),
+}
+
+
+def victim_spheres():
+    sp = []
+    for chain, radii in VICTIM.values():
+        for i in range(len(chain) - 1):
+            _beads(sp, chain[i], chain[i + 1], radii[i], radii[i + 1], step=0.025)
+    for chain, radii in HAND.values():
+        for i in range(len(chain) - 1):
+            _beads(sp, chain[i], chain[i + 1], radii[i], radii[i + 1], step=0.01)
+    return sp
+
+
+def _metaball_mesh(name, chains, resolution, mat, threshold=0.6):
+    """A smooth organic surface round the joint chains (metaball capsules), as a mesh."""
+    mb = bpy.data.metaballs.new(name)
+    mb.resolution = resolution
+    mb.render_resolution = resolution
+    mb.threshold = threshold
+    ob = bpy.data.objects.new(name + "_mb", mb)
+    bpy.context.scene.collection.objects.link(ob)
+    for chain, radii in chains.values():
+        for i in range(len(chain) - 1):
+            a, b = Vector(G(*chain[i])), Vector(G(*chain[i + 1]))
+            r = (radii[i] + radii[i + 1]) * 0.5
+            d = b - a
+            el = mb.elements.new()
+            el.type = "CAPSULE"
+            el.co = (a + b) * 0.5
+            el.radius = r * 1.25
+            el.size_x = max(d.length * 0.5, 0.0005)
+            el.rotation = Vector((1, 0, 0)).rotation_difference(d.normalized())
+            el.stiffness = 2.0
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps))
+    bpy.data.objects.remove(ob)
+    out = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(out)
+    m = bpy.data.materials.get(mat) or bpy.data.materials.new(mat)
+    me.materials.append(m)
+    for p in me.polygons:
+        p.use_smooth = True
+    return out
+
+
 def build_blanket_figure():
-    """An old fire blanket draped over a human figure on hands and knees (facing +X)."""
-    pos, uv = simulate_blanket(figure_spheres())
+    """An old fire blanket draped over a collapsed, burnt person (head towards +X); the
+    right hand reaches out from under the edge."""
+    spheres = victim_spheres()
+    pos, uv = simulate_blanket(spheres, size=(1.95, 1.55), centre=(-0.16, 0.75, 0.0), yaw_deg=-6.0,
+                               frames=360, thick=0.009)
     ny, nx, _ = pos.shape
     bm = bmesh.new()
     verts = [[bm.verts.new(G(*pos[j, i])) for i in range(nx)] for j in range(ny)]
@@ -461,7 +543,9 @@ def build_blanket_figure():
     sol.offset = -1.0
     for p in ob.data.polygons:
         p.use_smooth = True
-    return [ob]
+    body = _metaball_mesh("Body", VICTIM, 0.018, "charred_skin")
+    hand = _metaball_mesh("Hand", HAND, 0.004, "charred_skin", threshold=0.5)
+    return [ob, body, hand]
 
 
 # ---------------------------------------------------------------- creatures
@@ -528,6 +612,10 @@ def creature_colors(ob, legs):
 
 
 def main():
+    if os.environ.get("PROPS_ONLY") == "blanket_figure":
+        reset()
+        export(OUT + "/blanket_figure.glb", build_blanket_figure())
+        return
     reset()
     export(OUT + "/hanging_bulb.glb", build_bulb())
     reset()

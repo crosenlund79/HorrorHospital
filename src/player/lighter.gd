@@ -15,6 +15,8 @@ const FLAME_SHADER := preload("res://src/player/lighter_flame.gdshader")
 ## Hand placement in camera space (wrist), and where it rests out of view.
 const HELD := Vector3(0.2, -0.235, -0.32)
 const AWAY := Vector3(0.26, -0.48, -0.26)
+## The wrist in the hand model's own space (behind the knuckles, under the cuff).
+const WRIST := Vector3(0.004, -0.002, 0.05)
 const LID_OPEN_DEG := 118.0
 const LIGHT_ENERGY := 0.95
 const FAIL_CHANCE := 0.25
@@ -30,6 +32,7 @@ var times_lit := 0
 
 var light: OmniLight3D
 var _fill: OmniLight3D
+var _body_fill: OmniLight3D
 var _hand: Node3D
 var _lid: Node3D
 var _anchor: Node3D
@@ -88,7 +91,7 @@ func _ready() -> void:
 	light.light_size = 0.02
 	light.shadow_bias = 0.03
 	light.position = Vector3(0, 0.025, 0)
-	light.light_cull_mask = 0xFFFFF & ~HAND_LAYER
+	light.light_cull_mask = 0xFFFFF & ~HAND_LAYER & ~PlayerBody.BODY_LAYER
 	(_anchor if _anchor else _hand).add_child(light)
 	_fill = OmniLight3D.new()
 	_fill.name = "HandFill"
@@ -99,6 +102,17 @@ func _ready() -> void:
 	_fill.light_cull_mask = HAND_LAYER
 	_fill.position = Vector3(-0.06, 0.12, 0.1)
 	(_anchor if _anchor else _hand).add_child(_fill)
+	# Operation 006: Claire's own body is lit by a soft, unshadowed fill instead of the
+	# flame itself (which would burn the sleeve and sweater out at a few centimetres)
+	_body_fill = OmniLight3D.new()
+	_body_fill.name = "BodyFill"
+	_body_fill.light_color = Color(1.0, 0.6, 0.3)
+	_body_fill.light_energy = 0.0
+	_body_fill.omni_range = 2.4
+	_body_fill.omni_attenuation = 0.8
+	_body_fill.light_cull_mask = PlayerBody.BODY_LAYER
+	_body_fill.position = Vector3(0.0, 0.12, 0.05)
+	(_anchor if _anchor else _hand).add_child(_body_fill)
 	visible = false
 	_apply_raise()
 
@@ -204,6 +218,16 @@ func _set_lid(deg: float) -> void:
 	_lid.basis = _lid_rest * Basis(Vector3.UP, deg_to_rad(deg))
 
 
+## How far the hand is raised into view (0 lowered .. 1 held).
+func raise_amount() -> float:
+	return _raise if visible else 0.0
+
+
+## World position of the lighter hand's wrist (where the body's forearm meets it).
+func wrist_position() -> Vector3:
+	return _hand.global_transform * WRIST
+
+
 func _apply_raise() -> void:
 	var k := smoothstep(0.0, 1.0, _raise)
 	_hand.position = AWAY.lerp(HELD, k) + _sway
@@ -240,3 +264,5 @@ func _process(delta: float) -> void:
 	light.visible = light.light_energy > 0.005
 	_fill.light_energy = 0.09 * _flame_level * clampf(flick, 0.55, 1.15)
 	_fill.visible = _fill.light_energy > 0.002
+	_body_fill.light_energy = 0.16 * _flame_level * clampf(flick, 0.55, 1.15)
+	_body_fill.visible = _body_fill.light_energy > 0.002

@@ -39,6 +39,7 @@ func run() -> void:
 	var p := ctx.player()
 	# 1. the violent halt (the car has just stopped dead)
 	ctx.sound("elev_halt_screech", e.car.to_global(Vector3(0.0, 2.6, 1.7)))
+	Rumble.pulse(0.35, 0.7, 0.45)
 	e._stop_loops()
 	_jolt(p, 0.07)
 	ctx.sway_to(0.35, 0.15)
@@ -88,6 +89,7 @@ func run() -> void:
 	slam.tween_method(e.set_car_doors, _gap(e), 0.0, 0.07)
 	await slam.finished
 	ctx.sound("elev_door_slam_violent", door_mid)
+	Rumble.pulse(0.4, 0.8, 0.3)
 	_jolt(p, 0.05)
 	ctx.layer("claire_gasp", {"delay": 0.05})
 	ctx.stop_layer(music, 3.0)

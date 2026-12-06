@@ -69,6 +69,17 @@ const LIBRARY := {
 		"UpperArm_R": Vector3(-30, 0, -6), "Forearm_R": Vector3(-42, 0, 0), "curl_R": 60.0,
 		"Thigh_L": Vector3(-10, 0, 0), "Foot_L": Vector3(6, 0, 0), "Thigh_R": Vector3(5, 0, 0),
 	},
+	# Operation 006: the nurses' station's fixture, slumped on the floor against a wall like
+	# a dropped shop dummy: one leg out, one knee up and fallen sideways, head lolled.
+	"crumpled": {
+		DROP: 0.84, "Pelvis": Vector3(-6, 0, 4), "Torso": Vector3(24, -8, 13), "Neck": Vector3(26, 10, -6),
+		"Head": Vector3(22, -24, 27),
+		"Thigh_L": Vector3(-84, 0, 6), "Shin_L": Vector3(6, 0, 0), "Foot_L": Vector3(-14, 0, 8),
+		"Thigh_R": Vector3(-108, 0, -34), "Shin_R": Vector3(112, 0, 0), "Foot_R": Vector3(-8, 0, -6),
+		"UpperArm_L": Vector3(6, 0, 16), "Forearm_L": Vector3(-8, 0, 0), "Hand_L": Vector3(12, 0, 0),
+		"UpperArm_R": Vector3(-34, 0, -12), "Forearm_R": Vector3(-74, 0, 0), "Hand_R": Vector3(-10, 0, 0),
+		"curl_L": 24.0, "curl_R": 46.0,
+	},
 	"sit": {
 		DROP: 0.24,
 		"Thigh_L": Vector3(-88, 0, 3), "Thigh_R": Vector3(-88, 0, -3),

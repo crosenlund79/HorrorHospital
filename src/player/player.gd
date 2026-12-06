@@ -10,6 +10,9 @@ extends CharacterBody3D
 @export var max_pitch_degrees := 82.0
 @export var stride_length := 0.68
 @export var footstep_side_offset := 0.11
+## Right-stick look (D2): full deflection turns this fast (rad/s) at sensitivity 1.
+@export var stick_yaw_rate := 2.5
+@export var stick_pitch_rate := 1.7
 
 @onready var head: Node3D = $Head
 @onready var mount: Node3D = $Head/Mount
@@ -34,6 +37,15 @@ var external_footsteps := false
 ## Scripted offset of the view (yaw, pitch in radians) on top of the look, e.g. a shake
 ## of the head; it does not change where the player is looking.
 var look_offset := Vector2.ZERO
+## Controller look settings (from [GameSettings], applied by the game scene).
+var stick_sensitivity := 1.0
+var stick_deadzone := 0.15
+var invert_y := false
+var _stick_vel := Vector2.ZERO
+## Operation 006: scales of look speed and walking speed, set by held items (the camera's
+## viewfinder narrows the view and slows the walk).
+var look_scale := 1.0
+var speed_scale := 1.0
 
 
 func _ready() -> void:
@@ -50,8 +62,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and look_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var m := event as InputEventMouseMotion
-		_yaw -= m.relative.x * mouse_sensitivity
-		_pitch = clampf(_pitch - m.relative.y * mouse_sensitivity, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
+		_yaw -= m.relative.x * mouse_sensitivity * look_scale
+		_pitch = clampf(_pitch - m.relative.y * mouse_sensitivity * look_scale, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
 		_apply_view()
 
 
@@ -86,10 +98,29 @@ func get_pitch() -> float:
 	return _pitch
 
 
-## A footstep at [param at] (world position of the landing foot).
-func play_footstep(at: Vector3) -> void:
+## A footstep at [param at] (world position of the landing foot), [param gain_db] relative
+## to the normal step (a foot settling as she stops is quieter).
+func play_footstep(at: Vector3, gain_db := 0.0) -> void:
 	footsteps.global_position = at + Vector3(0.0, 0.03, 0.0)
+	var base := footsteps.volume_db
+	footsteps.volume_db = base + gain_db
 	footsteps.play()
+	footsteps.volume_db = base
+
+
+## Radial deadzone of the movement stick (keys are unaffected: they are 0 or 1).
+func move_deadzone() -> float:
+	return clampf(stick_deadzone, 0.05, 0.5)
+
+
+## Horizontal speed the player is really moving at now (m/s).
+func ground_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+## True while the player is asking to move (stick or keys), regardless of obstacles.
+func wants_to_move() -> bool:
+	return movement_enabled and Input.get_vector("move_left", "move_right", "move_forward", "move_back", move_deadzone()).length() > 0.05
 
 
 ## Sets the view pitch (radians, negative = down), e.g. for a scripted start.
@@ -102,7 +133,33 @@ func is_look_locked() -> bool:
 	return _lock_point != Vector3.INF
 
 
+## Right stick: a radial deadzone (no drift), the rest rescaled to 0..1 and curved for
+## fine aim near the centre, eased so the view starts and stops smoothly; slower while
+## the aim rests on something small (a lift button), so it can be picked out.
+func _stick_look(delta: float) -> void:
+	var raw := Input.get_vector("look_left", "look_right", "look_up", "look_down", 0.0)
+	var m := raw.length()
+	var want := Vector2.ZERO
+	if m > stick_deadzone:
+		var k := clampf((m - stick_deadzone) / maxf(1.0 - stick_deadzone, 0.01), 0.0, 1.0)
+		want = raw / m * pow(k, 1.7)
+	var slow := 1.0
+	var it := get_node_or_null("Interactor") as Interactor
+	if it and it.highlighted() is ElevatorButton:
+		slow = 0.5
+	want *= stick_sensitivity * slow * look_scale
+	_stick_vel = _stick_vel.lerp(want, 1.0 - exp(-delta * 14.0))
+	if _stick_vel.length() < 0.0005:
+		_stick_vel = Vector2.ZERO
+		return
+	_yaw -= _stick_vel.x * stick_yaw_rate * delta
+	var dy := _stick_vel.y * stick_pitch_rate * delta
+	_pitch = clampf(_pitch + (dy if invert_y else -dy), -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
+
+
 func _process(delta: float) -> void:
+	if look_enabled and _lock_point == Vector3.INF and not get_tree().paused:
+		_stick_look(delta)
 	if _lock_point != Vector3.INF and _lock_strength > 0.0:
 		var eye := mount.global_position
 		var d := _lock_point - eye
@@ -129,11 +186,11 @@ func _apply_view() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if movement_enabled else Vector2.ZERO
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back", move_deadzone()) if movement_enabled else Vector2.ZERO
 	var dir := (head.global_basis * Vector3(input.x, 0.0, input.y))
 	dir.y = 0.0
 	dir = dir.normalized() * minf(input.length(), 1.0)
-	var target := dir * walk_speed
+	var target := dir * walk_speed * speed_scale
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := acceleration if target.length() > horizontal.length() else deceleration
 	horizontal = horizontal.move_toward(target, rate * delta)

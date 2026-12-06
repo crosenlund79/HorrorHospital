@@ -10,6 +10,7 @@ const DEFAULTS := {
 	"audio": {"master_db": 0.0, "music_db": 0.0, "music_muted": false, "voice_db": 0.0, "steam_audio": true},
 	"display": {"fullscreen": true, "vsync": true, "render_scale": 1.0, "shadow_quality": 2},
 	"game": {"subtitles": true, "found_footage": true, "mouse_sensitivity": 1.0},
+	"controller": {"look_sensitivity": 1.0, "deadzone": 0.15, "invert_y": false, "vibration": true},
 }
 
 ## Set at the start of a new game from the menu: the opening sequence plays only then

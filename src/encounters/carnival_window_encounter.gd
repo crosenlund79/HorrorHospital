@@ -572,6 +572,7 @@ func _scare() -> void:
 	_s_land = clampf(1.0 - creep / maxf(theta, 0.01), 0.5, 1.0)
 	figure.set_progress(0.0)
 	figure.visible = true
+	Rumble.pulse(0.45, 0.75, 0.22)
 	# the laugh, shaped to peak when the face is closest
 	_prepare_laugh()
 	var closest_at := swing_time + creep_time

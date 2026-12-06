@@ -40,6 +40,11 @@ func _ready() -> void:
 	_choice("Shadow quality", "display", "shadow_quality", ["Low", "Medium", "High", "Ultra"])
 	_section("Controls")
 	_slider("Mouse sensitivity", "game", "mouse_sensitivity", 0.3, 2.5, false)
+	_section("Controller")
+	_slider("Look sensitivity", "controller", "look_sensitivity", 0.3, 2.5, false)
+	_slider("Stick deadzone", "controller", "deadzone", 0.05, 0.4, false)
+	_check("Invert vertical look", "controller", "invert_y")
+	_check("Vibration", "controller", "vibration")
 
 	var back := MenuStyle.option("Back", 24)
 	back.pressed.connect(func(): closed.emit())

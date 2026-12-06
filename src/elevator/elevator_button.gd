@@ -26,8 +26,47 @@ static func wrap(mesh: Node3D, p_label: String, push_dir: Vector3, p_floor := 0)
 	b._mesh = mesh
 	b._rest = mesh.position
 	b._push_dir = push_dir
-	Interactor.make_zone(b, Vector3(0.06, 0.06, 0.06), Vector3.ZERO)
+	b._zone = Interactor.make_zone(b, Vector3(0.06, 0.06, 0.06), Vector3.ZERO)
 	return b
+
+
+var _zone: StaticBody3D
+
+
+## Resizes the (invisible) hit box (A5): larger than the button itself, so aiming need not
+## be pixel-exact, but never overlapping its neighbours.
+func set_zone_size(size: Vector3) -> void:
+	if _zone == null:
+		return
+	var cs := _zone.get_child(0) as CollisionShape3D
+	var box := BoxShape3D.new()
+	box.size = size
+	cs.shape = box
+
+
+func zone_size() -> Vector3:
+	if _zone == null:
+		return Vector3.ZERO
+	return ((_zone.get_child(0) as CollisionShape3D).shape as BoxShape3D).size
+
+
+func interaction_prompt() -> String:
+	if label == "call":
+		return "Call the lift"
+	if label == "Alarm":
+		return "Press the alarm"
+	if label == "Stop":
+		return "Press stop"
+	return "Press " + ("-1" if label == "m1" else label)
+
+
+func highlight_parts() -> Dictionary:
+	var meshes: Array = []
+	if _mesh is MeshInstance3D:
+		meshes.append(_mesh)
+	elif _mesh:
+		meshes = _mesh.find_children("*", "MeshInstance3D", true, false)
+	return {"glow": meshes, "outline": []}
 
 
 func interact(_by: Node) -> void:
