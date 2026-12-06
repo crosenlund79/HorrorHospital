@@ -377,7 +377,7 @@ func _build_film() -> void:
 	env.background_color = Color.BLACK
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.85, 0.85, 0.85)
-	env.ambient_light_energy = 0.22
+	env.ambient_light_energy = 0.09
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_film_cam.environment = env
 	var attrs := CameraAttributesPractical.new()
@@ -390,7 +390,7 @@ func _build_film() -> void:
 	var key := OmniLight3D.new()
 	key.light_cull_mask = REPLAY_LAYER
 	key.omni_range = 9.0
-	key.light_energy = 1.4
+	key.light_energy = 1.8
 	key.light_color = Color(1.0, 0.95, 0.88)
 	_film_cam.add_child(key)
 	_claire = ReplayClaire.new()
