@@ -223,3 +223,26 @@ of real time with a software rasteriser). Effectiveness is for the playtest.
    stop.
 10. DualSense (USB and Bluetooth): sticks, Cross, Circle (menus), Square, Triangle, L2,
     Options; settings for sensitivity, deadzone, invert Y, vibration; unplug and replug.
+
+## Operation 007 (visual fidelity) — additional manual checklist
+
+`tests/integration/test_op007.gd` checks that the ward's surfaces use the localised decay
+map (and the basement's do not), that the map separates intact and decayed rooms, the
+enamel shades, the nurses' desk lamp following the fuse box (and counting as light for the
+darkness reminder), and that the new detail adds no collision or Steam Audio geometry.
+`tools/capture_views.gd` renders the matched before/after views (clean and found footage)
+and prints draw calls, primitives, video/texture memory, frame time and luminance per view
+(frame times from a software rasteriser compare only with each other).
+
+1. Every room is readable without a lamp, each with its own light: moonbeams with
+   glazing-bar shadows in the shared ward, room A and the burn ward; soft sky in the
+   nurses' station and bathroom; grey sky and a warm glow down the corridor; the desk lamp's
+   warm pool at the nurses' hatch. The basement stays close to black without the lighter.
+2. F1 toggles clean/found footage: both views have similar brightness.
+3. The fuse box cuts the desk lamp with the bulbs; the bulbs, pull cords and encounter
+   lighting (Burn Ward glow, carnival lights, elevator) behave as before.
+4. Room A looks cared for; the shared ward's collapse, the burn ward's soot and the
+   bathroom's mould are clearly local. Floors are matt except for puddles.
+5. Navigation: no new prop blocks a doorway, the mannequins' routes or an encounter.
+6. Performance on a GPU: the corridor with all bulbs lit, the shared ward's moonbeams and
+   the bathroom mirror; look for spikes.

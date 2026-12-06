@@ -161,6 +161,29 @@ P("CorridorWheelchair", M("wheelchair_01"), (-6.2, 0, 0.55), 205, "metal")
 P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.82), 90, "metal")
 P("CorridorBox", M("cardboard_box_01"), (-7.55, 0, -0.75), 30, "wood")
 P("BathJug", M("metal_jug"), (2.95, 0, 4.25), 0, None, False)
+
+# ---- Operation 007: environmental storytelling. The shared ward was left in a hurry and
+# has since partly fallen in; room A is still as its patient left it; the burn ward shows
+# the fire and the attempt to fight it; the nurses' station and the staff quarters were
+# abandoned mid-shift (records, a stopped clock, a calendar crossed off up to a date).
+OP7 = lambda n: E("PackedScene", "res://assets/models/%s.glb" % n)
+P("WardFloorMattress", MATTRESS, (-5.95, 0.0, -4.95), 72, None, False)
+P("WardNightstandFallen", NS, (-5.35, 0.25, -6.05), basis=mat3_mul(rot_y(25), rot_z(90)), collide=False)
+P("WardChairFallen", OP7("chair_wood"), (-7.3, 0.2, -3.55), basis=mat3_mul(rot_y(-35), rot_x(-78)), collide=False)
+P("WardIVStand", OP7("iv_stand"), (-1.25, 0, -1.65), basis=mat3_mul(rot_y(20), rot_z(4)), collide=False)
+P("WardPapers", OP7("papers"), (-3.0, 0, -4.95), 15, None, False)
+P("WardFolders", OP7("folders"), (-1.55, 0, -2.85), 40, None, False)
+P("RoomABedside", OP7("bedside_items"), (3.7, 0.616, -5.6), -88, None, False)
+P("RoomASuitcase", OP7("suitcase"), (3.62, 0, -3.62), 8, None, False)
+P("RoomAShoes", OP7("shoes"), (3.15, 0, -3.95), 95, None, False)
+P("RoomBExtinguisher", OP7("extinguisher"), (6.55, 0.09, -2.45), basis=mat3_mul(rot_y(-30), rot_z(90)), collide=False)
+P("RoomBChairFallen", OP7("chair_wood"), (4.85, 0.2, -5.85), basis=mat3_mul(rot_y(120), rot_x(-80)), collide=False)
+P("NursePapers", OP7("papers"), (-2.85, 0, 3.05), 140, None, False)
+P("NurseFolders", OP7("folders"), (-2.95, 1.095, 1.24), 12, None, False)
+P("StaffFilingCabinet", OP7("filing_cabinet"), (-4.75, 0, 1.58), 0, None)
+P("StaffChair", OP7("chair_wood"), (-6.55, 0, 2.15), -55, None, False)
+P("StaffShoes", OP7("shoes"), (-6.95, 0, 3.4), 20, None, False)
+P("StaffPapers", OP7("papers"), (-4.85, 0, 2.45), 60, None, False)
 # ceiling bulbs: see the "Electric" section (Operation 002)
 
 # ------------------------------------------------------------------ windows (mirror of build_ward.py)
@@ -222,7 +245,7 @@ for (name, scene, pos, basis, acoustic, collide) in props:
 
 env = S("Environment", "\n".join([
     "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 2",
-    "ambient_light_color = Color(0.36, 0.4, 0.5, 1)", "ambient_light_energy = 0.012",
+    "ambient_light_color = Color(0.34, 0.4, 0.52, 1)", "ambient_light_energy = 0.03",
     "reflected_light_source = 1", "tonemap_mode = 4", "tonemap_exposure = 1.0",
     "ssr_enabled = true", "ssr_max_steps = 48", "ssr_fade_in = 0.2", "ssr_fade_out = 2.5",
     "ssao_enabled = true", "ssao_radius = 0.9", "ssao_intensity = 1.6", "ssao_power = 1.3", "ssao_light_affect = 0.15",
@@ -233,6 +256,10 @@ env = S("Environment", "\n".join([
     "glow_blend_mode = 1", "glow_hdr_threshold = 0.9",
     "volumetric_fog_enabled = true", "volumetric_fog_density = 0.009", "volumetric_fog_albedo = Color(0.9, 0.9, 0.88, 1)",
     "volumetric_fog_gi_inject = 0.4", "volumetric_fog_anisotropy = 0.45", "volumetric_fog_length = 16.0",
+    # Operation 007: grading: a little more contrast, less saturation (the warm sources no
+    # longer read as orange), applied to the clean and the found-footage view alike
+    "adjustment_enabled = true", "adjustment_brightness = 1.0", "adjustment_contrast = 1.1",
+    "adjustment_saturation = 0.8",
 ]))
 cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 2.0")
 node("Environment", "WorldEnvironment", props={"environment": env, "camera_attributes": cam_attr})
@@ -251,6 +278,40 @@ node("Lights", "Node3D")
 # columns of the Op000 SkyGlow basis: X=(-1,0,0) Y=(0,0.892,0.451) Z=(0,0.451,-0.892)
 NG = [[-1, 0, 0], [0, 0.892, 0.451], [0, 0.451, -0.892]]
 NG_ROWS = [[NG[0][0], NG[1][0], NG[2][0]], [NG[0][1], NG[1][1], NG[2][1]], [NG[0][2], NG[1][2], NG[2][2]]]
+# Operation 007: the soft sky through each window (the moon's beams are separate, below);
+# stronger than before so no room is a black box, but the basement keeps its darkness
+SKY_ENERGY = {"Ward0": 0.55, "Ward1": 0.55, "RoomA": 0.5, "RoomB": 0.4, "Nurses": 0.75, "Bath": 0.9,
+              "CorridorEnd": 0.6}
+def look_basis(d):
+    """Rows of a basis whose -Z points along d (for TR)."""
+    l = math.sqrt(sum(v * v for v in d))
+    zx, zy, zz = (-d[0] / l, -d[1] / l, -d[2] / l)
+    xx, xy, xz = (zz, 0.0, -zx)            # up x z
+    lx = math.sqrt(xx * xx + xz * xz)
+    xx, xz = xx / lx, xz / lx
+    yx, yy, yz = (zy * xz - zz * xy, zz * xx - zx * xz, zx * xy - zy * xx)
+    return [[xx, yx, zx], [xy, yy, zy], [xz, yz, zz]]
+
+
+# Operation 007: the moon stands to the north-north-west. Its light falls through the four
+# north windows as distinct beams that print the glazing bars on the floor (a distant,
+# near-parallel spot per window); only the shared ward's east window and room A's carry
+# them through the air (volumetric fog), so the beams stay selective.
+MOON_DIR = (0.22, -0.6, 1.0)
+MOON_FOG = {"Ward1": 1.1, "RoomA": 0.9}
+for name, (wall, c, width, y0, y1) in WINDOWS.items():
+    if wall != "north":
+        continue
+    l = math.sqrt(sum(v * v for v in MOON_DIR))
+    d = [v / l for v in MOON_DIR]
+    target = (c, (y0 + y1) / 2, -6.82)
+    pos = tuple(target[i] - d[i] * 5.0 for i in range(3))
+    node("Moon" + name, "SpotLight3D", "Lights", props={
+        "transform": TR(pos, look_basis(d)), "light_color": col((0.55, 0.64, 0.9)),
+        "light_energy": "%g" % (3.2 if name != "RoomB" else 2.4), "light_indirect_energy": "1.0",
+        "light_cull_mask": "1048573", "light_volumetric_fog_energy": "%g" % MOON_FOG.get(name, 0.0),
+        "light_size": "0.06", "shadow_enabled": "true", "shadow_blur": "0.8", "shadow_bias": "0.03",
+        "spot_range": "16.0", "spot_attenuation": "0.4", "spot_angle": "13.0", "spot_angle_attenuation": "0.6"})
 for name, (wall, c, width, y0, y1) in WINDOWS.items():
     basis = mat3_mul(window_frame_basis(wall), NG_ROWS)
     ox, oy, oz = window_origin(wall, c)
@@ -258,7 +319,7 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
     pos = (ox + off[0][0], (y0 + y1) / 2 + 0.45, oz + off[2][0])
     node("SkyGlow" + name, "SpotLight3D", "Lights", props={
         "transform": T(pos, basis), "light_color": col((0.56, 0.64, 0.82)),
-        "light_energy": "%g" % (0.45 if name == "Bath" else 0.2), "light_indirect_energy": "0.6",
+        "light_energy": "%g" % SKY_ENERGY.get(name, 0.3), "light_indirect_energy": "0.8",
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.9",
         "shadow_enabled": "true", "shadow_blur": "2.5", "spot_range": "9.0", "spot_attenuation": "1.2",
         "spot_angle": "%g" % (72.0 if name == "Bath" else 58.0), "spot_angle_attenuation": "1.2"})
@@ -266,13 +327,13 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
 # in the spot's cone: a soft, shadowed fill just inside the window (shadows keep it in)
 node("BathWindowDiffuse", "OmniLight3D", "Lights", props={
     "transform": TR((2.8, 2.05, 4.35), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-    "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.08", "light_indirect_energy": "0.6",
+    "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.16", "light_indirect_energy": "0.6",
     "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.8",
     "shadow_enabled": "true", "shadow_blur": "3.0", "omni_range": "4.5", "omni_attenuation": "1.4"})
 # warm sodium street light far outside the corridor's end window (light only; nothing visible)
 sb = mat3_mul(rot_y(-90), rot_x(-14))
 node("StreetGlow", "SpotLight3D", "Lights", props={
-    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.6, 0.3)), "light_energy": "0.9",
+    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.72, 0.48)), "light_energy": "1.1",
     "light_indirect_energy": "0.8", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
     "light_size": "0.6", "shadow_enabled": "true", "shadow_blur": "2.0", "spot_range": "18.0",
     "spot_attenuation": "1.1", "spot_angle": "30.0", "spot_angle_attenuation": "1.4"})
@@ -280,7 +341,7 @@ node("StreetGlow", "SpotLight3D", "Lights", props={
 # carries down the corridor (TR: exact basis; -Z of the light points along +X)
 node("CorridorSkyGlow", "SpotLight3D", "Lights", props={
     "transform": TR((-9.6, 2.1, 0.0), mat3_mul(rot_y(-90), rot_x(-5))), "light_color": col((0.56, 0.64, 0.82)),
-    "light_energy": "0.25", "light_indirect_energy": "0.6", "light_cull_mask": "1048573",
+    "light_energy": "0.7", "light_indirect_energy": "0.6", "light_cull_mask": "1048573",
     "light_volumetric_fog_energy": "0.3", "light_size": "1.0", "shadow_enabled": "true", "shadow_blur": "2.5",
     "spot_range": "22.0", "spot_attenuation": "0.9", "spot_angle": "34.0", "spot_angle_attenuation": "1.3"})
 node("Lightning", "DirectionalLight3D", "Lights", props={
@@ -431,8 +492,19 @@ node("FuseBox", "Node3D", "Electric", script=FUSE, props={"transform": TR((-4.0,
 BULBS = {"BulbCorridor0": (-6.0, 0.0), "BulbCorridor1": (-2.0, 0.0), "BulbCorridor2": (2.0, 0.0), "BulbCorridor3": (6.0, 0.0),
          "BulbWard0": (-6.0, -4.0), "BulbWard1": (-2.4, -4.0), "BulbRoomA": (2.05, -4.0), "BulbRoomB": (6.1, -4.0),
          "BulbNurses": (-2.0, 3.0), "BulbBathroom": (2.0, 3.0), "BulbStaff": (-5.6, 3.1)}
+# Operation 007: enamel pendant shades in the corridor, the shared ward and the staff
+# rooms; the side rooms and the bathroom keep bare bulbs
+SHADED = {"BulbCorridor0", "BulbCorridor1", "BulbCorridor2", "BulbCorridor3", "BulbWard0", "BulbWard1",
+          "BulbNurses", "BulbStaff"}
 for n, (x, z) in BULBS.items():
-    node(n, "Node3D", "Electric", script=BULB, props={"transform": TR((x, 3.0, z), rot_y(0))})
+    props = {"transform": TR((x, 3.0, z), rot_y(0))}
+    if n in SHADED:
+        props["shade"] = "true"
+    node(n, "Node3D", "Electric", script=BULB, props=props)
+# the nurses' desk lamp on the station's counter: on whenever there is power (FixtureLamp)
+node("NurseDeskLamp", "Node3D", "Electric", script=E("Script", "res://src/props/fixture_lamp.gd"), props={
+    "transform": TR((-3.32, 1.095, 1.3), rot_y(200)), "model": E("PackedScene", "res://assets/models/desk_lamp.glb"),
+    "color": "Color(1, 0.8, 0.6, 1)", "energy": "1.3", "light_range": "5.5", "light_reach": "3.2"})
 
 PROP = E("Script", "res://src/props/prop_interactable.gd")
 node("Interactables", "Node3D")
@@ -465,6 +537,98 @@ node("BlanketFigure", parent=".", inst=E("PackedScene", "res://assets/models/bla
 fig_box = S("BoxShape3D", "size = Vector3(2.0, 0.3, 0.85)")
 node("FigureCollision", "StaticBody3D", "BlanketFigure", props={"collision_layer": "1", "collision_mask": "0"})
 node("Shape", "CollisionShape3D", "BlanketFigure/FigureCollision", props={"transform": TR((-0.25, 0.15, 0.06), rot_y(0)), "shape": fig_box})
+
+# ---- Operation 007: architectural detail (beams, pilasters, coves, rails, architraves,
+# window surrounds, grilles, conduit, signage, clock) and the shared ward's fallen ceiling
+node("Details", parent=".", inst=E("PackedScene", "res://assets/models/ward_details.glb"))
+node("CeilingCollapse", parent=".", inst=E("PackedScene", "res://assets/models/ceiling_collapse.glb"))
+node("WardCurtain", parent=".", inst=E("PackedScene", "res://assets/models/curtain_screen.glb"))
+
+# ---- Operation 007: decals: wear that a texture cannot place (stains where water ran,
+# soot above the fire, footprints and drag marks, exposed brick where plaster fell)
+DEC = {k: E("Texture2D", "res://assets/graphics/template_decal_%s.png" % k)
+       for k in ("water_stain", "ceiling_leak", "mould", "soot", "streaks", "footprints", "drag_marks", "dust",
+                 "floor_stain", "brick")}
+BRICK_N = E("Texture2D", "res://assets/graphics/template_decal_brick_normal.png")
+node("Decals", "Node3D")
+_dn = [0]
+
+
+def decal(tex, pos, axes, size, mod=1.0, normal=None):
+    """axes: (x, y, z) world axes; the decal projects along -y."""
+    x, y, z = axes
+    rows = [[x[0], y[0], z[0]], [x[1], y[1], z[1]], [x[2], y[2], z[2]]]
+    _dn[0] += 1
+    props = {"transform": TR(pos, rows), "size": "Vector3(%g, %g, %g)" % size, "texture_albedo": DEC[tex],
+             "modulate": "Color(1, 1, 1, %g)" % mod, "normal_fade": "0.45", "upper_fade": "0.2", "lower_fade": "0.2",
+             "distance_fade_enabled": "true", "distance_fade_begin": "16.0", "distance_fade_length": "4.0",
+             "cull_mask": "1"}
+    if normal:
+        props["texture_normal"] = normal
+    node("%s%d" % (tex.title().replace("_", ""), _dn[0]), "Decal", "Decals", props=props)
+
+
+def floor_decal(tex, x, z, w, l, yaw=0.0, mod=1.0):
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    decal(tex, (x, 0.05, z), ((c, 0, -s_), (0, 1, 0), (s_, 0, c)), (w, 0.3, l), mod)
+
+
+def ceiling_decal(tex, x, z, w, l, mod=1.0):
+    decal(tex, (x, 2.97, z), ((1, 0, 0), (0, -1, 0), (0, 0, -1)), (w, 0.3, l), mod)
+
+
+def wall_decal(tex, x, y, z, n, w, h, mod=1.0, normal=None):
+    """n: the wall's outward normal (into the room), axis aligned."""
+    xa = (n[2], 0, -n[0])                      # up x n
+    za = (0, -1, 0)
+    decal(tex, (x, y, z), (xa, n, za), (w, 0.3, h), mod, normal)
+
+
+# corridor: a leak by the ward doors, rust runs from the pipes, soot over the burn ward's
+# door, a walked trail through the dust and the scrape of a bed dragged out of the ward
+ceiling_decal("ceiling_leak", -5.3, 0.2, 1.7, 1.5)
+floor_decal("water_stain", -5.2, 0.3, 1.5, 1.3, 20, 0.8)
+wall_decal("streaks", 2.65, 2.0, -1.1, (0, 0, 1), 0.9, 1.4, 0.8)
+wall_decal("soot", 5.25, 2.62, -1.1, (0, 0, 1), 1.7, 0.75, 0.85)
+for i, (x, z, yaw) in enumerate(((-6.6, 0.05, 90), (-4.7, -0.05, 92), (-2.8, 0.05, 88), (-1.4, 0.45, 125))):
+    floor_decal("footprints", x, z, 0.5, 1.8, yaw, 0.55)
+floor_decal("drag_marks", -3.9, -0.45, 1.3, 1.5, 0, 0.8)
+floor_decal("dust", 7.4, -0.7, 1.4, 1.2, 0, 0.8)
+floor_decal("dust", -7.5, 0.7, 1.3, 1.3, 30, 0.8)
+# shared ward: under the fallen ceiling, water round the windows, mould in the worst
+# corner, plaster gone from the brick between the windows and by the west wall
+floor_decal("dust", -7.05, -5.7, 2.7, 2.5, 10, 0.95)
+ceiling_decal("ceiling_leak", -5.9, -5.9, 1.6, 1.5)
+ceiling_decal("ceiling_leak", -7.3, -4.5, 1.2, 1.1, 0.8)
+wall_decal("streaks", -6.95, 1.75, -6.6, (0, 0, 1), 0.5, 1.6)
+wall_decal("streaks", -1.3, 1.75, -6.6, (0, 0, 1), 0.45, 1.5, 0.8)
+wall_decal("mould", -7.55, 2.45, -6.6, (0, 0, 1), 1.0, 1.0)
+wall_decal("mould", -8.0, 2.4, -6.1, (1, 0, 0), 1.0, 1.1)
+wall_decal("brick", -4.05, 1.25, -6.6, (0, 0, 1), 1.0, 0.8, 1.0, BRICK_N)
+wall_decal("brick", -8.0, 1.6, -3.1, (1, 0, 0), 1.1, 0.9, 1.0, BRICK_N)
+floor_decal("floor_stain", -6.3, -3.0, 0.9, 0.8, 40)
+floor_decal("drag_marks", -3.9, -2.1, 1.2, 1.3, 0, 0.7)
+# room A: hardly touched: dust settled round the edges, one old stain in the corner
+floor_decal("dust", 0.7, -6.1, 1.2, 1.0, 0, 0.7)
+floor_decal("dust", 3.4, -2.0, 1.2, 1.0, 50, 0.6)
+ceiling_decal("water_stain", 3.55, -6.15, 0.8, 0.7, 0.6)
+# room B (burn ward): soot climbing the walls behind the figure and by the window
+wall_decal("soot", 8.0, 1.3, -4.2, (-1, 0, 0), 2.4, 2.6)
+wall_decal("soot", 6.95, 1.45, -6.6, (0, 0, 1), 1.4, 2.5, 0.8)
+floor_decal("floor_stain", 7.05, -4.2, 2.4, 1.5, 90, 0.9)
+ceiling_decal("ceiling_leak", 6.1, -5.9, 1.2, 1.1, 0.8)
+# nurses' station: a spill by the desk, a trail from the door to the counter
+floor_decal("floor_stain", -2.55, 3.55, 0.6, 0.5, 10, 0.7)
+floor_decal("footprints", -1.6, 2.35, 0.5, 1.8, 120, 0.5)
+# bathroom: mould on the ceiling and in the corner, rust runs under the window, a wet floor
+ceiling_decal("mould", 2.1, 4.1, 1.5, 1.2)
+ceiling_decal("mould", 0.6, 1.7, 1.0, 0.9, 0.8)
+wall_decal("mould", 4.0, 2.4, 4.25, (-1, 0, 0), 1.0, 1.1)
+wall_decal("streaks", 2.8, 1.0, 4.6, (0, 0, -1), 0.9, 1.1)
+floor_decal("water_stain", 2.3, 3.3, 1.4, 1.2, 70, 0.8)
+# staff quarters: barely lived out of: a ring on the ceiling, a spill by the cot
+ceiling_decal("water_stain", -6.4, 1.9, 0.9, 0.8, 0.6)
+floor_decal("floor_stain", -5.95, 3.7, 0.5, 0.45, 0, 0.6)
 
 node("Storm", "Node3D", script=STORM, props={
     "lightning_light_path": 'NodePath("../Lights/Lightning")', "sky_flash_path": 'NodePath("../Lights/SkyFlash")',

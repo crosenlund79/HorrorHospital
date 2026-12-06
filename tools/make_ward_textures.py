@@ -1,6 +1,6 @@
 """Builds the ward's template_ textures from CC0 Poly Haven sources.
 
-Usage: python3 tools/make_ward_textures.py <polyhaven_texture_dir>
+Usage: python3 tools/make_ward_textures.py <polyhaven_texture_dir> [set,set,...]
 
 <polyhaven_texture_dir>/<asset>/{Diffuse,nor_gl,arm}.jpg are the 2k JPG maps
 downloaded from https://polyhaven.com (CC0). Output goes to assets/graphics/.
@@ -130,16 +130,26 @@ def ticking(size=1024, seed=3):
     save(Image.fromarray((col.clip(0, 1) * 255).astype(np.uint8)), "ticking_albedo")
 
 
+# Operation 007: the bathroom tiles, mosaic floor, ceiling plaster and painted iron are
+# prominent close up, so they are now built from the 2k sources too.
+SETS = {
+    "plaster": ("painted_plaster_wall", 2048, False),
+    "terrazzo": ("terrazzo_tiles", 2048, False),
+    "ward_tiles": ("grey_tiles", 2048, False),
+    "mosaic": ("square_tiles_03", 2048, False),
+    "wall_tiles": ("long_white_tiles", 2048, True),
+    "debris": ("concrete_debris", 1024, False),
+    "ceiling_plaster": ("grey_plaster", 2048, False),
+    "rusty_paint": ("rusty_metal_02", 2048, False),
+}
+
 os.makedirs(OUT, exist_ok=True)
-peel()
-noise_atlas()
-moss()
-ticking()
-copy_set("painted_plaster_wall", "plaster")
-copy_set("terrazzo_tiles", "terrazzo")
-copy_set("grey_tiles", "ward_tiles")
-copy_set("square_tiles_03", "mosaic", 1024)
-copy_set("long_white_tiles", "wall_tiles", 1024, rotate=True)
-copy_set("concrete_debris", "debris", 1024)
-copy_set("grey_plaster", "ceiling_plaster", 1024)
-copy_set("rusty_metal_02", "rusty_paint", 1024)
+ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else None  # e.g. "mosaic,wall_tiles"
+if ONLY is None:
+    peel()
+    noise_atlas()
+    moss()
+    ticking()
+for name, (asset, size, rot) in SETS.items():
+    if ONLY is None or name in ONLY:
+        copy_set(asset, name, size, rotate=rot)

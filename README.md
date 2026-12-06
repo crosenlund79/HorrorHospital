@@ -1,6 +1,6 @@
 # Unwritten Memories
 
-*(Operation 005 — The Descent, with the Carnival Window refinement and the Operation 006 playtest refinements: the antique camera, the staff quarters' projector, controller support.)* A first-person horror prologue. Claire, a writer, comes to in a small
+*(Operation 005 — The Descent, with the Carnival Window refinement, the Operation 006 playtest refinements (the antique camera, the staff quarters' projector, controller support) and Operation 007 — Visual Fidelity.)* A first-person horror prologue. Claire, a writer, comes to in a small
 1950s–60s hospital ward, abandoned for decades, at night in the rain. Three jointed shop
 mannequins (a man, a woman and a child) move only when nobody is looking at them, and seven
 one-time encounters wait in the ward. Opening the door at the east end of the corridor ends
@@ -30,9 +30,11 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 - **The lighter (F):** Claire always carries a flip-top lighter. Her hand raises it, the lid
   opens and she strikes it (not always the first time); the flame flickers with her
   movement and drafts and throws warm, limited light with shadows. F again closes it.
-  The ward is now much darker (no exposure boost compensates): the bulbs and the lighter
-  matter. After about 30 seconds of continuous darkness Claire remarks on it once; lighting
-  anything first cancels the remark.
+  The ward is dark but readable (Operation 007): moonlight through the windows, the sky's
+  glow and a few motivated lamps let you see the rooms; the bulbs and the lighter still
+  matter, and the basement is close to pitch black. After about 30 seconds of continuous
+  darkness Claire remarks on it once; lighting anything first (or standing in the nurses'
+  desk lamp's light) cancels the remark.
 - **The antique camera (Q, right mouse button):** an early-1900s folding hand camera lies
   on the shared ward's nightstand. Picked up, it stays with Claire: Q takes it out or puts
   it away; holding the right mouse button raises it to the eye, and the view narrows to its
@@ -50,6 +52,21 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   and creeps after her, never moving while the filmed Claire is looking at it. The film
   loops with the projector's rattle until she leaves the staff quarters. Once per session.
 - **The nurses' station** now also holds a dead valve radio and an old television (props).
+- **Visual fidelity (Operation 007):** each room has its own light: cool moonbeams through
+  the north windows print the glazing bars on the floor (and hang in the air in the shared
+  ward and room A), soft sky light through the others, a warm sodium glow and grey sky down
+  the corridor from its end window, and the nurses' desk lamp (on whenever the ward has
+  power) spilling warm light through the station's hatch. Enamel shades over the corridor,
+  ward and staff bulbs keep the ceilings dark. Decay is local (`tools/gen_decay_map.py`):
+  room A is almost untouched, the shared ward has lost part of its ceiling over a bed, the
+  bathroom is wet and mouldy, the burn ward is blackened by soot that also escaped into the
+  corridor; each room has its own paint scheme. Decals add water stains, ceiling leaks,
+  mould, rust runs, soot, footprints, drag marks, dust and exposed brickwork. Belongings and
+  records tell the rest: a suitcase, shoes, spectacles and a photograph in room A, a fallen
+  chair and an extinguisher in the burn ward, scattered case notes, a torn bed curtain, an
+  open filing drawer, a clock stopped at 3:17 and a calendar crossed off to 18 October 1961.
+  Architecture: corridor beams and pilasters, ceiling coves, a dado rail, moulded door and
+  window surrounds, cast-iron grilles, conduit, risers and period enamel signage.
 
 - **The ward:** main corridor, shared ward (five beds), two patient rooms, nurses' station,
   bathroom. Natural decay: flaking two-tone paint along its crack network, rising damp and
@@ -191,10 +208,10 @@ encounter starts (restart the game after a change).
 | `src/app/` | Game scene, settings, global toggles (F1-F5), pause, opening sequence, end of the prologue |
 | `src/menu/` | Main menu: the live lake scene, menu style, settings panel, pause menu, credits |
 | `src/monologue/` | Claire's inner monologue (event cues, queue, recordings) and subtitles |
-| `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader |
+| `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader (localised by a world-space decay map since Operation 007) |
 | `src/entity/` | The mannequins: variants, pose rig with fingers, visibility (direct, peripheral, mirror), behaviour, route graph, scripted control, ragdoll, rolling heads |
 | `src/interaction/` | E-key interaction ray, interaction zones, the in-reach highlight |
-| `src/props/` | Doors, locked doors, hanging bulbs, master fuse and power grid, interactable props |
+| `src/props/` | Doors, locked doors, hanging bulbs (optional enamel shade), the powered fixture lamp, master fuse and power grid, interactable props |
 | `src/events/` | Reusable event system: triggers (interact, room entry, proximity, sequential gaze), `Encounter` base, `EventContext` steps |
 | `src/encounters/` | The doll, cane, burn ward, sink and carnival window encounters (with the 3D red balloon); the Burn Ward glow; the viewfinder scare |
 | `src/camera/` | The antique camera: held item, viewfinder shader, pickup |
@@ -210,7 +227,7 @@ encounter starts (restart the game after a change).
 | `src/perception/` | Found-footage camera pipeline; vision distortion layer (independent of found footage) |
 | `src/core/` | Runtime asset resolver and texture overrides |
 | `assets/` | `template_` audio/graphics, materials, models, Steam Audio configs and acoustic materials |
-| `tools/` | Blender builders (ward, mannequin, props, player body, cabin props), ward scene generator, texture/material/audio processing (imports, loudness, sprint step extraction), cabin asset fetch, capture and audio probes |
+| `tools/` | Blender builders (ward, mannequin, props, player body, cabin props), ward scene generator, texture/material/audio processing (imports, loudness, sprint step extraction), cabin asset fetch, capture and audio probes; Operation 007: decay map, decal and signage generators (`gen_decay_map.py`, `gen_decals.py`, `gen_signs.py`), detail builder (`blender/build_op007.py`) and matched view captures (`capture_views.gd`) |
 | `tests/` | GUT unit and integration tests |
 | `docs/ASSETS_AND_LICENSES.md` | Every external asset and its licence |
 

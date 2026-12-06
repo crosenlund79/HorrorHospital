@@ -1,4 +1,4 @@
-[gd_scene load_steps=52 format=3]
+[gd_scene load_steps=77 format=3]
 
 [ext_resource type="Script" path="res://src/environment/room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ward_shell.glb" id="2"]
@@ -26,28 +26,53 @@
 [ext_resource type="PackedScene" path="res://assets/models/television.glb" id="24"]
 [ext_resource type="PackedScene" path="res://assets/models/radio.glb" id="25"]
 [ext_resource type="PackedScene" path="res://assets/models/metal_jug/metal_jug.gltf" id="26"]
-[ext_resource type="Script" path="res://src/mirror/planar_mirror.gd" id="27"]
-[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="28"]
-[ext_resource type="Script" path="res://src/props/door.gd" id="29"]
-[ext_resource type="Script" path="res://src/props/locked_door.gd" id="30"]
-[ext_resource type="Script" path="res://src/props/power_grid.gd" id="31"]
-[ext_resource type="Script" path="res://src/props/hanging_bulb.gd" id="32"]
-[ext_resource type="Script" path="res://src/props/fuse_box.gd" id="33"]
-[ext_resource type="Script" path="res://src/props/prop_interactable.gd" id="34"]
-[ext_resource type="PackedScene" path="res://assets/models/doll.glb" id="35"]
-[ext_resource type="PackedScene" path="res://assets/models/crib.glb" id="36"]
-[ext_resource type="Script" path="res://src/camera/camera_pickup.gd" id="37"]
-[ext_resource type="PackedScene" path="res://assets/models/cane.glb" id="38"]
-[ext_resource type="Material" path="res://assets/materials/burn_sign.tres" id="39"]
-[ext_resource type="Material" path="res://assets/materials/iron_paint.tres" id="40"]
-[ext_resource type="PackedScene" path="res://assets/models/blanket_figure.glb" id="41"]
+[ext_resource type="PackedScene" path="res://assets/models/chair_wood.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/models/iv_stand.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/models/papers.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/models/folders.glb" id="30"]
+[ext_resource type="PackedScene" path="res://assets/models/bedside_items.glb" id="31"]
+[ext_resource type="PackedScene" path="res://assets/models/suitcase.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/models/shoes.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/models/extinguisher.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/models/filing_cabinet.glb" id="35"]
+[ext_resource type="Script" path="res://src/mirror/planar_mirror.gd" id="36"]
+[ext_resource type="Script" path="res://src/entity/mannequin_nav.gd" id="37"]
+[ext_resource type="Script" path="res://src/props/door.gd" id="38"]
+[ext_resource type="Script" path="res://src/props/locked_door.gd" id="39"]
+[ext_resource type="Script" path="res://src/props/power_grid.gd" id="40"]
+[ext_resource type="Script" path="res://src/props/hanging_bulb.gd" id="41"]
+[ext_resource type="Script" path="res://src/props/fuse_box.gd" id="42"]
+[ext_resource type="Script" path="res://src/props/fixture_lamp.gd" id="43"]
+[ext_resource type="PackedScene" path="res://assets/models/desk_lamp.glb" id="44"]
+[ext_resource type="Script" path="res://src/props/prop_interactable.gd" id="45"]
+[ext_resource type="PackedScene" path="res://assets/models/doll.glb" id="46"]
+[ext_resource type="PackedScene" path="res://assets/models/crib.glb" id="47"]
+[ext_resource type="Script" path="res://src/camera/camera_pickup.gd" id="48"]
+[ext_resource type="PackedScene" path="res://assets/models/cane.glb" id="49"]
+[ext_resource type="Material" path="res://assets/materials/burn_sign.tres" id="50"]
+[ext_resource type="Material" path="res://assets/materials/iron_paint.tres" id="51"]
+[ext_resource type="PackedScene" path="res://assets/models/blanket_figure.glb" id="52"]
+[ext_resource type="PackedScene" path="res://assets/models/ward_details.glb" id="53"]
+[ext_resource type="PackedScene" path="res://assets/models/ceiling_collapse.glb" id="54"]
+[ext_resource type="PackedScene" path="res://assets/models/curtain_screen.glb" id="55"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_water_stain.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_ceiling_leak.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_mould.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_soot.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_streaks.png" id="60"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_footprints.png" id="61"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_drag_marks.png" id="62"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_dust.png" id="63"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_floor_stain.png" id="64"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_brick.png" id="65"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_brick_normal.png" id="66"]
 
 [sub_resource type="Environment" id="s1"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.36, 0.4, 0.5, 1)
-ambient_light_energy = 0.012
+ambient_light_color = Color(0.34, 0.4, 0.52, 1)
+ambient_light_energy = 0.03
 reflected_light_source = 1
 tonemap_mode = 4
 tonemap_exposure = 1.0
@@ -81,6 +106,10 @@ volumetric_fog_albedo = Color(0.9, 0.9, 0.88, 1)
 volumetric_fog_gi_inject = 0.4
 volumetric_fog_anisotropy = 0.45
 volumetric_fog_length = 16.0
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.1
+adjustment_saturation = 0.8
 
 [sub_resource type="CameraAttributesPractical" id="s2"]
 exposure_multiplier = 2.0
@@ -156,7 +185,7 @@ extra_acoustics = {
 "CorridorTrash": "metal",
 "CorridorBox": "wood"
 }
-collide_props = Array[NodePath]([NodePath("Props/WardBed0"), NodePath("Props/WardBed1"), NodePath("Props/WardBed2"), NodePath("Props/WardBed3"), NodePath("Props/WardBed4"), NodePath("Props/RoomABed"), NodePath("Props/RoomBBed"), NodePath("Props/LeaningMattress"), NodePath("Props/WardNightstand0"), NodePath("Props/WardNightstand1"), NodePath("Props/WardNightstand3"), NodePath("Props/RoomANightstand"), NodePath("Props/RoomBNightstand"), NodePath("Props/RoomBCabinet"), NodePath("Props/RoomAWheelchair"), NodePath("Props/RoomAStool"), NodePath("Props/RoomBBox0"), NodePath("Props/RoomBTrash"), NodePath("Props/NurseDesk"), NodePath("Props/NurseStool"), NodePath("Props/NurseCart"), NodePath("Props/NurseRack"), NodePath("Props/NurseTelevision"), NodePath("Props/StaffBed"), NodePath("Props/StaffProjectorTable"), NodePath("Props/StaffStool"), NodePath("Props/StaffBox"), NodePath("Props/CorridorWheelchair"), NodePath("Props/CorridorTrash"), NodePath("Props/CorridorBox")])
+collide_props = Array[NodePath]([NodePath("Props/WardBed0"), NodePath("Props/WardBed1"), NodePath("Props/WardBed2"), NodePath("Props/WardBed3"), NodePath("Props/WardBed4"), NodePath("Props/RoomABed"), NodePath("Props/RoomBBed"), NodePath("Props/LeaningMattress"), NodePath("Props/WardNightstand0"), NodePath("Props/WardNightstand1"), NodePath("Props/WardNightstand3"), NodePath("Props/RoomANightstand"), NodePath("Props/RoomBNightstand"), NodePath("Props/RoomBCabinet"), NodePath("Props/RoomAWheelchair"), NodePath("Props/RoomAStool"), NodePath("Props/RoomBBox0"), NodePath("Props/RoomBTrash"), NodePath("Props/NurseDesk"), NodePath("Props/NurseStool"), NodePath("Props/NurseCart"), NodePath("Props/NurseRack"), NodePath("Props/NurseTelevision"), NodePath("Props/StaffBed"), NodePath("Props/StaffProjectorTable"), NodePath("Props/StaffStool"), NodePath("Props/StaffBox"), NodePath("Props/CorridorWheelchair"), NodePath("Props/CorridorTrash"), NodePath("Props/CorridorBox"), NodePath("Props/StaffFilingCabinet")])
 
 [node name="Shell" parent="." instance=ExtResource("2")]
 
@@ -291,6 +320,57 @@ transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -7.55, 0, 
 [node name="BathJug" parent="Props" instance=ExtResource("26")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.95, 0, 4.25)
 
+[node name="WardFloorMattress" parent="Props" instance=ExtResource("10")]
+transform = Transform3D(0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, 0.309017, -5.95, 0, -4.95)
+
+[node name="WardNightstandFallen" parent="Props" instance=ExtResource("12")]
+transform = Transform3D(5.54953e-17, 1, -2.58779e-17, -0.906308, 6.12323e-17, 0.422618, 0.422618, 0, 0.906308, -5.35, 0.25, -6.05)
+
+[node name="WardChairFallen" parent="Props" instance=ExtResource("27")]
+transform = Transform3D(0.819152, 0, 0.573576, 0.561042, 0.207912, -0.801252, -0.119253, 0.978148, 0.170311, -7.3, 0.2, -3.55)
+
+[node name="WardIVStand" parent="Props" instance=ExtResource("28")]
+transform = Transform3D(0.937404, 0.0697565, -0.341187, -0.0655496, 0.997564, 0.0238581, 0.34202, 0, 0.939693, -1.25, 0, -1.65)
+
+[node name="WardPapers" parent="Props" instance=ExtResource("29")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -3, 0, -4.95)
+
+[node name="WardFolders" parent="Props" instance=ExtResource("30")]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -1.55, 0, -2.85)
+
+[node name="RoomABedside" parent="Props" instance=ExtResource("31")]
+transform = Transform3D(0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, 0.0348995, 3.7, 0.616, -5.6)
+
+[node name="RoomASuitcase" parent="Props" instance=ExtResource("32")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 3.62, 0, -3.62)
+
+[node name="RoomAShoes" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, 3.15, 0, -3.95)
+
+[node name="RoomBExtinguisher" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(5.30288e-17, 1, 3.06162e-17, -0.866025, 6.12323e-17, -0.5, -0.5, 0, 0.866025, 6.55, 0.09, -2.45)
+
+[node name="RoomBChairFallen" parent="Props" instance=ExtResource("27")]
+transform = Transform3D(-0.5, 0, -0.866025, -0.852869, 0.173648, 0.492404, 0.150384, 0.984808, -0.0868241, 4.85, 0.2, -5.85)
+
+[node name="NursePapers" parent="Props" instance=ExtResource("29")]
+transform = Transform3D(-0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, -0.766044, -2.85, 0, 3.05)
+
+[node name="NurseFolders" parent="Props" instance=ExtResource("30")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -2.95, 1.095, 1.24)
+
+[node name="StaffFilingCabinet" parent="Props" instance=ExtResource("35")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -4.75, 0, 1.58)
+
+[node name="StaffChair" parent="Props" instance=ExtResource("27")]
+transform = Transform3D(0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.573576, -6.55, 0, 2.15)
+
+[node name="StaffShoes" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -6.95, 0, 3.4)
+
+[node name="StaffPapers" parent="Props" instance=ExtResource("29")]
+transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, -4.85, 0, 2.45)
+
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("s1")
 camera_attributes = SubResource("s2")
@@ -369,11 +449,75 @@ ambient_mode = 0
 
 [node name="Lights" type="Node3D" parent="."]
 
+[node name="MoonWard0" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -6.82689, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 3.2
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 16.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+
+[node name="MoonWard1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -3.12689, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 3.2
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 1.1
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 16.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+
+[node name="MoonRoomA" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, 1.12311, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 3.2
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.9
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 16.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+
+[node name="MoonRoomB" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, 5.17311, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 2.4
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 16.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+
 [node name="SkyGlowWard0" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -5.9, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.55
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -387,8 +531,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowWard1" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -2.2, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.55
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -402,8 +546,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowRoomA" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 2.05, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.5
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -417,8 +561,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 6.1, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.4
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -432,8 +576,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowNurses" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, -2, 2.15, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.75
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -447,8 +591,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowBath" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, 2.8, 2.475, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.45
-light_indirect_energy = 0.6
+light_energy = 0.9
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -462,8 +606,8 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowCorridorEnd" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-6.12323e-17, 0, 1, 0.451, 0.892, 2.76158e-17, -0.892, 0.451, -5.46192e-17, -8.5, 2.15, -1.71451e-17)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.2
-light_indirect_energy = 0.6
+light_energy = 0.6
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
 light_size = 0.9
@@ -477,7 +621,7 @@ spot_angle_attenuation = 1.2
 [node name="BathWindowDiffuse" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.05, 4.35)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.08
+light_energy = 0.16
 light_indirect_energy = 0.6
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -489,8 +633,8 @@ omni_attenuation = 1.4
 
 [node name="StreetGlow" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(6.12323e-17, 0, 1, 0.241922, 0.970296, -1.48134e-17, -0.970296, 0.241922, 5.94135e-17, -14, 3.15, 0.3)
-light_color = Color(1, 0.6, 0.3, 1)
-light_energy = 0.9
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 1.1
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.35
@@ -505,7 +649,7 @@ spot_angle_attenuation = 1.4
 [node name="CorridorSkyGlow" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(6.12323e-17, 0.0871557, -0.996195, 0, 0.996195, 0.0871557, 1, -5.33675e-18, 6.09993e-17, -9.6, 2.1, 0)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.25
+light_energy = 0.7
 light_indirect_energy = 0.6
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.3
@@ -861,21 +1005,21 @@ native_volume_offset_db = 3.1
 [node name="Mirrors" type="Node3D" parent="."]
 
 [node name="BathroomMirror" type="Node3D" parent="Mirrors"]
-script = ExtResource("27")
+script = ExtResource("36")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.55, 3.05)
 size = Vector2(1.5, 0.66)
 desilvering = 0.55
 grime = 0.4
 
 [node name="RoomAMirror" type="Node3D" parent="Mirrors"]
-script = ExtResource("27")
+script = ExtResource("36")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0.091, 1.5, -3.75)
 size = Vector2(0.5, 0.6)
 desilvering = 0.45
 grime = 0.3
 
 [node name="MannequinNav" type="Node3D" parent="."]
-script = ExtResource("28")
+script = ExtResource("37")
 
 [node name="C0" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -0.55)
@@ -1049,7 +1193,7 @@ metadata/via = "Ba2"
 [node name="Doors" type="Node3D" parent="."]
 
 [node name="RoomA" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.615, 0, -1.28)
 leaf_name = "RoomA"
 open_sign = 1
@@ -1058,7 +1202,7 @@ initial_angle_deg = 96
 nav_waypoint = "DRoomA"
 
 [node name="RoomB" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.715, 0, -1.28)
 leaf_name = "RoomB"
 open_sign = 1
@@ -1067,7 +1211,7 @@ initial_angle_deg = 78
 nav_waypoint = "DRoomB"
 
 [node name="Bath" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.615, 0, 1.28)
 leaf_name = "Bath"
 open_sign = -1
@@ -1076,7 +1220,7 @@ initial_angle_deg = 101
 nav_waypoint = "DBath"
 
 [node name="WardL" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.59, 0, -1.28)
 leaf_name = "WardL"
 open_sign = 1
@@ -1085,7 +1229,7 @@ initial_angle_deg = 92
 nav_waypoint = "DWard"
 
 [node name="WardR" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.21, 0, -1.28)
 leaf_name = "WardR"
 open_sign = -1
@@ -1094,7 +1238,7 @@ initial_angle_deg = 27
 nav_waypoint = "DWard"
 
 [node name="Staff" type="Node3D" parent="Doors"]
-script = ExtResource("29")
+script = ExtResource("38")
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -4.18, 0, 3.515)
 leaf_name = "Bath"
 open_sign = -1
@@ -1103,82 +1247,99 @@ initial_angle_deg = 34
 nav_waypoint = ""
 
 [node name="StoreDoor" type="Node3D" parent="Doors"]
-script = ExtResource("30")
+script = ExtResource("39")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.05, 0, 1.175)
 size = Vector3(0.9, 2.1, 0.2)
 
 [node name="ExitDoor" type="Node3D" parent="Doors"]
-script = ExtResource("30")
+script = ExtResource("39")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 8.08, 0, 0)
 size = Vector3(1.5, 2.3, 0.16)
 
 [node name="Electric" type="Node3D" parent="."]
 
 [node name="PowerGrid" type="Node" parent="Electric"]
-script = ExtResource("31")
+script = ExtResource("40")
 
 [node name="FuseBox" type="Node3D" parent="Electric"]
-script = ExtResource("33")
+script = ExtResource("42")
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4, 1.55, 3)
 
 [node name="BulbCorridor0" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3, 0)
+shade = true
 
 [node name="BulbCorridor1" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 3, 0)
+shade = true
 
 [node name="BulbCorridor2" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3, 0)
+shade = true
 
 [node name="BulbCorridor3" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 3, 0)
+shade = true
 
 [node name="BulbWard0" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3, -4)
+shade = true
 
 [node name="BulbWard1" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 3, -4)
+shade = true
 
 [node name="BulbRoomA" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.05, 3, -4)
 
 [node name="BulbRoomB" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.1, 3, -4)
 
 [node name="BulbNurses" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 3, 3)
+shade = true
 
 [node name="BulbBathroom" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 3, 3)
 
 [node name="BulbStaff" type="Node3D" parent="Electric"]
-script = ExtResource("32")
+script = ExtResource("41")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.6, 3, 3.1)
+shade = true
+
+[node name="NurseDeskLamp" type="Node3D" parent="Electric"]
+script = ExtResource("43")
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -3.32, 1.095, 1.3)
+model = ExtResource("44")
+color = Color(1, 0.8, 0.6, 1)
+energy = 1.3
+light_range = 5.5
+light_reach = 3.2
 
 [node name="Interactables" type="Node3D" parent="."]
 
 [node name="Doll" type="Node3D" parent="Interactables"]
-script = ExtResource("34")
+script = ExtResource("45")
 transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, -6.73, 0.69, -1.53)
-model = ExtResource("35")
+model = ExtResource("46")
 sound = "doll_interact"
 zone_size = Vector3(0.3, 0.36, 0.34)
 zone_centre = Vector3(0, 0.16, 0.06)
 
 [node name="Crib" type="Node3D" parent="Interactables"]
-script = ExtResource("34")
+script = ExtResource("45")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.72, 0, -3.92)
-model = ExtResource("36")
+model = ExtResource("47")
 sound = "crib_interact"
 zone_size = Vector3(1.3, 1.1, 0.75)
 zone_centre = Vector3(0, 0.55, 0)
@@ -1186,13 +1347,13 @@ solid_size = Vector3(1.26, 1.08, 0.72)
 solid_centre = Vector3(0, 0.54, 0)
 
 [node name="Camera" type="Node3D" parent="Interactables"]
-script = ExtResource("37")
+script = ExtResource("48")
 transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -3.28, 0.616, -6.24)
 
 [node name="Cane" type="Node3D" parent="Interactables"]
-script = ExtResource("34")
+script = ExtResource("45")
 transform = Transform3D(5.97809e-17, 0.21644, 0.976296, -1.32531e-17, 0.976296, -0.21644, -1, 0, 6.12323e-17, -0.3, 0, 1.75)
-model = ExtResource("38")
+model = ExtResource("49")
 sound = "cane_interact"
 zone_size = Vector3(0.2, 0.95, 0.2)
 zone_centre = Vector3(0.03, 0.47, 0)
@@ -1203,14 +1364,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.25, 2.43, -1.094)
 [node name="Face" type="MeshInstance3D" parent="BurnWardSign"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.0065)
 mesh = SubResource("s8")
-surface_material_override/0 = ExtResource("39")
+surface_material_override/0 = ExtResource("50")
 
 [node name="Plate" type="MeshInstance3D" parent="BurnWardSign"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.003)
 mesh = SubResource("s9")
-surface_material_override/0 = ExtResource("40")
+surface_material_override/0 = ExtResource("51")
 
-[node name="BlanketFigure" parent="." instance=ExtResource("41")]
+[node name="BlanketFigure" parent="." instance=ExtResource("52")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.05, 0, -4.2)
 
 [node name="FigureCollision" type="StaticBody3D" parent="BlanketFigure"]
@@ -1220,6 +1381,510 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="BlanketFigure/FigureCollision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.25, 0.15, 0.06)
 shape = SubResource("s10")
+
+[node name="Details" parent="." instance=ExtResource("53")]
+
+[node name="CeilingCollapse" parent="." instance=ExtResource("54")]
+
+[node name="WardCurtain" parent="." instance=ExtResource("55")]
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="CeilingLeak1" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -5.3, 2.97, 0.2)
+size = Vector3(1.7, 0.3, 1.5)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain2" type="Decal" parent="Decals"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -5.2, 0.05, 0.3)
+size = Vector3(1.5, 0.3, 1.3)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks3" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.65, 2, -1.1)
+size = Vector3(0.9, 0.3, 1.4)
+texture_albedo = ExtResource("60")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Soot4" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.25, 2.62, -1.1)
+size = Vector3(1.7, 0.3, 0.75)
+texture_albedo = ExtResource("59")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints5" type="Decal" parent="Decals"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -6.6, 0.05, 0.05)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("61")
+modulate = Color(1, 1, 1, 0.55)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints6" type="Decal" parent="Decals"]
+transform = Transform3D(-0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, -0.0348995, -4.7, 0.05, -0.05)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("61")
+modulate = Color(1, 1, 1, 0.55)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints7" type="Decal" parent="Decals"]
+transform = Transform3D(0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, 0.0348995, -2.8, 0.05, 0.05)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("61")
+modulate = Color(1, 1, 1, 0.55)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints8" type="Decal" parent="Decals"]
+transform = Transform3D(-0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, -0.573576, -1.4, 0.05, 0.45)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("61")
+modulate = Color(1, 1, 1, 0.55)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="DragMarks9" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.9, 0.05, -0.45)
+size = Vector3(1.3, 0.3, 1.5)
+texture_albedo = ExtResource("62")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust10" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.4, 0.05, -0.7)
+size = Vector3(1.4, 0.3, 1.2)
+texture_albedo = ExtResource("63")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust11" type="Decal" parent="Decals"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -7.5, 0.05, 0.7)
+size = Vector3(1.3, 0.3, 1.3)
+texture_albedo = ExtResource("63")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust12" type="Decal" parent="Decals"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -7.05, 0.05, -5.7)
+size = Vector3(2.7, 0.3, 2.5)
+texture_albedo = ExtResource("63")
+modulate = Color(1, 1, 1, 0.95)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak13" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -5.9, 2.97, -5.9)
+size = Vector3(1.6, 0.3, 1.5)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak14" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -7.3, 2.97, -4.5)
+size = Vector3(1.2, 0.3, 1.1)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks15" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -6.95, 1.75, -6.6)
+size = Vector3(0.5, 0.3, 1.6)
+texture_albedo = ExtResource("60")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks16" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.3, 1.75, -6.6)
+size = Vector3(0.45, 0.3, 1.5)
+texture_albedo = ExtResource("60")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould17" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -7.55, 2.45, -6.6)
+size = Vector3(1, 0.3, 1)
+texture_albedo = ExtResource("58")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould18" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -8, 2.4, -6.1)
+size = Vector3(1, 0.3, 1.1)
+texture_albedo = ExtResource("58")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Brick19" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -4.05, 1.25, -6.6)
+size = Vector3(1, 0.3, 0.8)
+texture_albedo = ExtResource("65")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+texture_normal = ExtResource("66")
+
+[node name="Brick20" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -8, 1.6, -3.1)
+size = Vector3(1.1, 0.3, 0.9)
+texture_albedo = ExtResource("65")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+texture_normal = ExtResource("66")
+
+[node name="FloorStain21" type="Decal" parent="Decals"]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -6.3, 0.05, -3)
+size = Vector3(0.9, 0.3, 0.8)
+texture_albedo = ExtResource("64")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="DragMarks22" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.9, 0.05, -2.1)
+size = Vector3(1.2, 0.3, 1.3)
+texture_albedo = ExtResource("62")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust23" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.7, 0.05, -6.1)
+size = Vector3(1.2, 0.3, 1)
+texture_albedo = ExtResource("63")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust24" type="Decal" parent="Decals"]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 3.4, 0.05, -2)
+size = Vector3(1.2, 0.3, 1)
+texture_albedo = ExtResource("63")
+modulate = Color(1, 1, 1, 0.6)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain25" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 3.55, 2.97, -6.15)
+size = Vector3(0.8, 0.3, 0.7)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.6)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Soot26" type="Decal" parent="Decals"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 8, 1.3, -4.2)
+size = Vector3(2.4, 0.3, 2.6)
+texture_albedo = ExtResource("59")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Soot27" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6.95, 1.45, -6.6)
+size = Vector3(1.4, 0.3, 2.5)
+texture_albedo = ExtResource("59")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="FloorStain28" type="Decal" parent="Decals"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 7.05, 0.05, -4.2)
+size = Vector3(2.4, 0.3, 1.5)
+texture_albedo = ExtResource("64")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak29" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 6.1, 2.97, -5.9)
+size = Vector3(1.2, 0.3, 1.1)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="FloorStain30" type="Decal" parent="Decals"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -2.55, 0.05, 3.55)
+size = Vector3(0.6, 0.3, 0.5)
+texture_albedo = ExtResource("64")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints31" type="Decal" parent="Decals"]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, -1.6, 0.05, 2.35)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("61")
+modulate = Color(1, 1, 1, 0.5)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould32" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 2.1, 2.97, 4.1)
+size = Vector3(1.5, 0.3, 1.2)
+texture_albedo = ExtResource("58")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould33" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.6, 2.97, 1.7)
+size = Vector3(1, 0.3, 0.9)
+texture_albedo = ExtResource("58")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould34" type="Decal" parent="Decals"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 4, 2.4, 4.25)
+size = Vector3(1, 0.3, 1.1)
+texture_albedo = ExtResource("58")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks35" type="Decal" parent="Decals"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 2.8, 1, 4.6)
+size = Vector3(0.9, 0.3, 1.1)
+texture_albedo = ExtResource("60")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain36" type="Decal" parent="Decals"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 2.3, 0.05, 3.3)
+size = Vector3(1.4, 0.3, 1.2)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain37" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -6.4, 2.97, 1.9)
+size = Vector3(0.9, 0.3, 0.8)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.6)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="FloorStain38" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.95, 0.05, 3.7)
+size = Vector3(0.5, 0.3, 0.45)
+texture_albedo = ExtResource("64")
+modulate = Color(1, 1, 1, 0.6)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+cull_mask = 1
 
 [node name="Storm" type="Node3D" parent="."]
 script = ExtResource("5")

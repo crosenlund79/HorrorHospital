@@ -105,6 +105,10 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/crt_glass.tres"
 },
+"curtain_cloth": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/curtain_cloth.tres"
+},
 "doll_dress": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/doll_dress.tres"
@@ -147,6 +151,18 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/elev_wall.tres"
 },
+"enamel_green": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/enamel_green.tres"
+},
+"enamel_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/enamel_white.tres"
+},
+"extinguisher_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/extinguisher_red.tres"
+},
 "fire_blanket": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/fire_blanket.tres"
@@ -181,6 +197,14 @@ _subresources={
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/leather_black.tres"
 },
+"leather_brown": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leather_brown.tres"
+},
+"manila": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/manila.tres"
+},
 "mannequin_skin": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/mannequin_skin.tres"
@@ -196,6 +220,14 @@ _subresources={
 "projector_paint": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/projector_paint.tres"
+},
+"record_paper": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/record_paper.tres"
+},
+"sign_enamel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sign_enamel.tres"
 },
 "sill_paint": {
 "use_external/enabled": true,
@@ -228,6 +260,10 @@ _subresources={
 "window_steel": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/window_steel.tres"
+},
+"wood_raw": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_raw.tres"
 },
 "wood_varnish": {
 "use_external/enabled": true,

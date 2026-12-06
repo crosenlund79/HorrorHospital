@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=12 format=3]
+[gd_resource type="ShaderMaterial" load_steps=13 format=3]
 
 [ext_resource type="Shader" path="res://src/environment/decay.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_decay_noise.jpg" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/graphics/template_ward_tiles_albedo.jpg" id="9"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_ward_tiles_normal.jpg" id="10"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_ward_tiles_orm.jpg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decay_map.png" id="12"]
 
 [resource]
 resource_name = "floor_ward"
@@ -31,3 +32,6 @@ shader_parameter/base_tint = Color(0.95, 0.95, 0.92, 1)
 shader_parameter/damp_amount = 0.7
 shader_parameter/dirt_amount = 0.85
 shader_parameter/puddle_amount = 0.6
+shader_parameter/floor_min_roughness = 0.55
+shader_parameter/use_decay_map = true
+shader_parameter/decay_map = ExtResource("12")

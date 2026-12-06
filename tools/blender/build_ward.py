@@ -78,6 +78,7 @@ DOORS = {
 # Operation 005: the elevator shaft passes through the floor slab here (x0, x1, z0, z1)
 SHAFT_HOLE = (5.0, 8.0, 1.25, 4.45)
 COUNTER = (-3.6, -1.6, 1.05, 2.3)
+COLLAPSE = (-7.7, -6.4, -6.3, -5.1)   # Operation 007: fallen ceiling over the shared ward's first bed
 
 
 def room_at(x, z):
@@ -332,7 +333,13 @@ def build_shell():
     objs.append(ob)
 
     bmx = bmesh.new()
-    add_box(bmx, (OUTER[0], H, OUTER[2]), (OUTER[1], H + SLAB, OUTER[3]))
+    # Operation 007: the shared ward's ceiling has partly fallen in (COLLAPSE); the joists,
+    # lath and rubble come from tools/blender/build_op007.py (ceiling_collapse.glb)
+    cx0, cx1, cz0, cz1 = COLLAPSE
+    add_box(bmx, (OUTER[0], H, OUTER[2]), (OUTER[1], H + SLAB, cz0))
+    add_box(bmx, (OUTER[0], H, cz1), (OUTER[1], H + SLAB, OUTER[3]))
+    add_box(bmx, (OUTER[0], H, cz0), (cx0, H + SLAB, cz1))
+    add_box(bmx, (cx1, H, cz0), (OUTER[1], H + SLAB, cz1))
     ob = finish(new_obj("plaster__Ceiling", bmx, ["ceiling_plaster"]), 1.0)
     set_colors(ob, lambda p, n, c: (0.0, 1.0, None))
     objs.append(ob)
@@ -773,15 +780,17 @@ def build_room_a_sink():
 def build_debris():
     chunks = bmesh.new()
     paper = bmesh.new()
-    piles = [((0.4, 0.75), 18, 0.45), ((-5.3, -3.9), 14, 0.6), ((7.2, -6.1), 10, 0.4), ((-2.6, 0.9), 6, 0.3),
-             ((3.2, 3.0), 6, 0.3), ((-7.6, -2.2), 8, 0.35), ((5.6, -2.2), 6, 0.3)]
+    # Operation 007: rubble where the building decayed (none in the intact room A)
+    piles = [((0.4, 0.75), 10, 0.45), ((-5.4, 0.3), 12, 0.5), ((-5.3, -3.9), 10, 0.6), ((7.2, -6.1), 10, 0.4),
+             ((-2.6, 0.9), 6, 0.3), ((3.2, 3.0), 8, 0.3), ((-7.6, -2.2), 12, 0.4), ((5.6, -2.2), 6, 0.3),
+             ((-1.2, -6.2), 8, 0.35)]
     for (cx, cz), n, spread in piles:
         for i in range(n):
             r = RNG.uniform(0.015, 0.06) if i > 2 else RNG.uniform(0.06, 0.11)
             x = cx + RNG.gauss(0, spread * 0.45)
             z = cz + RNG.gauss(0, spread * 0.45)
             jitter_chunk(chunks, (x, 0.0, z), (r, r * RNG.uniform(0.25, 0.5), r * RNG.uniform(0.6, 1.2)))
-    for (cx, cz, a) in ((-3.0, 2.1, 20), (-2.2, 2.9, 75), (-1.0, 0.3, 140), (-3.5, 3.9, 10), (1.0, -2.0, 35),
+    for (cx, cz, a) in ((-3.0, 2.1, 20), (-2.2, 2.9, 75), (-1.0, 0.3, 140), (-3.5, 3.9, 10), (-1.4, 3.3, 35),
                         (-6.4, -0.4, 200), (-0.7, 2.2, 300), (6.9, -3.0, 50), (-4.4, -2.7, 120)):
         w, l = 0.21, 0.297
         before = set(paper.verts)

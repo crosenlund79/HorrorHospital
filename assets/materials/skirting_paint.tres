@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=12 format=3]
+[gd_resource type="ShaderMaterial" load_steps=13 format=3]
 
 [ext_resource type="Shader" path="res://src/environment/decay.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_decay_noise.jpg" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_albedo.jpg" id="9"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_normal.jpg" id="10"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_orm.jpg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decay_map.png" id="12"]
 
 [resource]
 resource_name = "skirting_paint"
@@ -39,3 +40,5 @@ shader_parameter/rising_damp_height = 0.3
 shader_parameter/leak_amount = 0.0
 shader_parameter/grime_floor = 0.2
 shader_parameter/paint_roughness = 0.5
+shader_parameter/use_decay_map = true
+shader_parameter/decay_map = ExtResource("12")

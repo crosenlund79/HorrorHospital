@@ -94,6 +94,8 @@ redistribution); the font itself is not shipped.
 
 Resized, recoloured or channel-packed by `tools/make_ward_textures.py` (ward) and
 `tools/make_materials.py`; shipped as `assets/graphics/template_*.jpg`.
+Operation 007 rebuilt `template_mosaic_*`, `template_wall_tiles_*`, `template_ceiling_plaster_*`
+and `template_rusty_paint_*` from the same Poly Haven sources at 2048 px (previously 1024 px).
 
 | Source | Licence | Shipped as |
 | --- | --- | --- |
@@ -111,6 +113,8 @@ Resized, recoloured or channel-packed by `tools/make_ward_textures.py` (ward) an
 | Poly Haven `beige_wall_001` | CC0 | `template_wall_albedo` (asset-resolver fallback example) |
 | ambientCG `Metal009` | CC0 | `template_steel_*` (tarnished chrome) |
 | ambientCG `Fabric031` | CC0 | `template_blanket_weave_*` (fire blanket weave; recoloured by `tools/make_op002_textures.py`) |
+| Poly Haven `red_brick_03` | CC0 | `template_decal_brick*` (exposed brickwork decal, Operation 007; cut and masked by `tools/gen_decals.py`) |
+| Procedural (original, Operation 007) | — | `template_decay_map`, `template_paint_hi_map`, `template_paint_lo_map` (`tools/gen_decay_map.py`); `template_decal_*` stains, leaks, mould, soot, rust runs, footprints, drag marks, dust (`tools/gen_decals.py`); `template_signs_albedo` (enamel signs, clock face, calendar, visiting notice) and `template_record_albedo` (typed case notes), lettering in DejaVu Sans/Serif (Bitstream Vera licence; rasterised, the fonts are not shipped) (`tools/gen_signs.py`) |
 | Procedural (original) | — | `template_decay_noise`, `template_ticking_albedo`, `template_blanket_stains`, `template_burn_sign_*` (lettering in GNU FreeSans Bold, rasterised; the font itself is not shipped) |
 
 ## Audio (ElevenLabs Sound Effects, generated for this project)
@@ -189,6 +193,15 @@ The lake scene is procedural (original code): terrain, conifers, cabin and hospi
 water and wind shaders. It reuses the cabin's CC0 textures (`wood_trunk_wall`,
 `old_wooden_floor_01`) and HDRI (`lakeside_night`), and the packaged rain, wind, forest and
 music audio. Menu fonts are system fonts (none are shipped).
+
+## Operation 007 models (original)
+
+Built with Blender by `tools/blender/build_op007.py`: `ward_details.glb` (beams, pilasters,
+coves, dado rail, architraves, window surrounds, grilles, conduit, risers, signs, clock),
+`ceiling_collapse.glb`, `enamel_shade.glb`, `desk_lamp.glb`, `iv_stand.glb`, `suitcase.glb`,
+`shoes.glb`, `extinguisher.glb`, `filing_cabinet.glb`, `chair_wood.glb`, `bedside_items.glb`,
+`papers.glb`, `folders.glb`, `curtain_screen.glb`. Materials are plain colours or the CC0
+textures above. No paid or store assets were used (the Fab pack was not purchased).
 
 ## Shaders and code
 

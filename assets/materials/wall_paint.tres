@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=12 format=3]
+[gd_resource type="ShaderMaterial" load_steps=15 format=3]
 
 [ext_resource type="Shader" path="res://src/environment/decay.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_decay_noise.jpg" id="2"]
@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_albedo.jpg" id="9"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_normal.jpg" id="10"]
 [ext_resource type="Texture2D" path="res://assets/graphics/template_plaster_orm.jpg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decay_map.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_paint_hi_map.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_paint_lo_map.png" id="14"]
 
 [resource]
 resource_name = "wall_paint"
@@ -38,3 +41,8 @@ shader_parameter/damp_amount = 0.7
 shader_parameter/rising_damp_height = 0.85
 shader_parameter/leak_amount = 0.4
 shader_parameter/moss_amount = 0.45
+shader_parameter/use_decay_map = true
+shader_parameter/decay_map = ExtResource("12")
+shader_parameter/use_room_paint = true
+shader_parameter/paint_hi_map = ExtResource("13")
+shader_parameter/paint_lo_map = ExtResource("14")

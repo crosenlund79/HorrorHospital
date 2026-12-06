@@ -7,13 +7,18 @@ extends Node3D
 signal switched(on: bool)
 
 const MODEL := preload("res://assets/models/hanging_bulb.glb")
+const SHADE := preload("res://assets/models/enamel_shade.glb")
 const GROUP := &"bulbs"
 const BULB_CENTRE := Vector3(0.0, -0.79, 0.0)
-const WARM := Color(1.0, 0.71, 0.42)
+## Operation 007: a less orange tungsten (the old value read as sodium on camera).
+const WARM := Color(1.0, 0.77, 0.55)
 
 @export var switched_on := false
 @export var energy := 1.6
 @export var light_range := 7.5
+## Operation 007: a 1950s enamel pendant shade over the bulb (throws the light down and
+## leaves the ceiling dark).
+@export var shade := false
 
 var light: OmniLight3D
 var _swing: Node3D
@@ -35,6 +40,11 @@ func _ready() -> void:
 	add_child(_swing)
 	var model := MODEL.instantiate()
 	_swing.add_child(model)
+	if shade:
+		var sh := SHADE.instantiate() as Node3D
+		sh.name = "Shade"
+		sh.position = Vector3(0.0, -0.695, 0.0)
+		_swing.add_child(sh)
 	var bulb := model.find_child("Bulb", true, false) as MeshInstance3D
 	if bulb:
 		var base := bulb.get_active_material(0) as StandardMaterial3D
