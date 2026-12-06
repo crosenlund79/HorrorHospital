@@ -103,6 +103,13 @@ func set_sounds(names: PackedStringArray) -> void:
 		_load_streams()
 
 
+## Plays [param stream] (one made at runtime) instead of logical sounds.
+func set_stream(stream: AudioStream) -> void:
+	sounds = PackedStringArray()
+	_streams.clear()
+	_streams.append(stream)
+
+
 ## True when at least one stream resolved for this emitter's sounds.
 func has_sounds() -> bool:
 	return not _streams.is_empty()

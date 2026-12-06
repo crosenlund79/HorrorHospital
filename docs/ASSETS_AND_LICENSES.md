@@ -138,7 +138,9 @@ Operations 002, 003 and 004: no audio was generated and no ElevenLabs credits we
 (Operation 004 only read the voice's details and the account counter, which costs nothing;
 the proposed recordings are in `docs/DIALOGUE_MANIFEST.md`, awaiting approval). Audio delivered
 by the user is in `assets/audio/_inbox/`; its provenance and licences are the user's
-records.
+records. This includes the Carnival Window set in `assets/audio/_inbox/carnival/` (ambience,
+two music loops, children's and clown laughter, two claw taps, the mannequin's emergence,
+laugh, horn and disintegration), used unmodified; the close-up laugh is shaped at runtime.
 
 ## Operation 005 — The Descent
 

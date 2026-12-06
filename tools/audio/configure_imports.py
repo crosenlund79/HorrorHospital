@@ -18,13 +18,17 @@ import subprocess
 import numpy as np
 
 AUDIO = "assets/audio"
-DIRS = ["assets/audio/_inbox", "assets/audio/_inbox/Theme", "assets/audio/_derived", "assets/audio"]
+DIRS = ["assets/audio/_inbox", "assets/audio/_inbox/Theme", "assets/audio/_inbox/carnival", "assets/audio/_derived",
+        "assets/audio"]
 SR = 48000
 # Logical names that stay stereo (non-spatial layers); everything else is positional mono.
 STEREO = re.compile(r"^(amb_room_tone|amb_drone_|amb_cabin_room|amb_forest_night|enc_woozy|enc_cane_impact_sub|"
                     r"player_breathing|player_wake|mus_)")
 # Positional loops that get computed loop points.
 LOOPS = re.compile(r"^(bulb_hum|power_hum|mq_head_roll|enc_fire_roar|enc_fire_crackle|enc_spiders_porcelain)(_\d+)?$")
+# Sounds the game reshapes sample by sample at runtime (src/encounters/laugh_envelope.gd)
+# import as plain PCM so their samples can be read.
+PCM = re.compile(r"^(carnival_mannequin_laugh|carnival_mannequin_horn)$")
 LOOP_BEGIN = 0.30          # seconds; skips any fade-in at the start
 SEAM_WIN = 96              # 2 ms waveform match
 ENV_WIN = int(0.1 * SR)    # 100 ms level match
@@ -107,6 +111,8 @@ def main():
             name = logical(stem)
             params = {"force/mono": "false" if STEREO.match(name) else "true",
                       "edit/loop_mode": "0", "edit/loop_begin": "0", "edit/loop_end": "-1"}
+            if PCM.match(name):
+                params["compress/mode"] = "0"
             if LOOPS.match(name):
                 b, e, s = loop_points(a)
                 params.update({"edit/loop_mode": "2", "edit/loop_begin": str(b), "edit/loop_end": str(e)})

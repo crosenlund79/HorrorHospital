@@ -133,6 +133,16 @@ nothing waits for it. Examples: `custom/audio/door_open_2.wav`, `custom/audio/en
 asset with a warning. Positional sounds should be **dry mono**; Steam Audio adds
 direction, distance, occlusion and room acoustics. The full contract is in `assets/README.md`.
 
+### Tuning the Carnival Window
+
+`custom/tuning/carnival_window.cfg` (next to the executable, or in the project's `custom/`)
+overrides the Carnival Window's timing, gains and geometry without rebuilding: the residual
+fair's layers, the tap interval, the trigger depths at the doorway, the swing (closest gap,
+swing and creep time), the laugh envelope (repeats, floor, escalation, cut, ceiling, gain),
+the experimental horn instead of the laugh (`use_horn = true`), the dust. Every key with its
+default and meaning is in `docs/carnival_window.example.cfg`; values are read when the
+encounter starts (restart the game after a change).
+
 ## Layout
 
 | Path | Purpose |

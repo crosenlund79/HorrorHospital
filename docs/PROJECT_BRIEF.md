@@ -18,6 +18,15 @@ This file **records** decisions and approvals; it never grants them. Only the us
 
 ## Current approved development objective
 
+**Status: Delivered for review** (Carnival Window refinement, branch `claude/exciting-allen-y88rck`; a surgical change to the existing encounter, not a new operation).
+
+- **User approval (reference / summary):** User's task message "Refine the existing Carnival Window event. This is a surgical micro-injection, not a new operation or a broader redesign." Use the supplied carnival audio; identify missing or unsuitable assets rather than generating replacements; no external generation credits; do not modify the source audio files. Basic technical verification; the user playtests from a delivered build.
+- **Scope:** clearer carnival lights (a warm bulb garland between the big top's two central posts, individually fading coloured bulbs, darkness and distance kept), the old window jumpscare removed; a layered residual carnival (ambience, faint circus music, children's laughter, distant clown laughter) beyond the window; two claw taps on the glass as the player heads for the doorway, with turned-round and ignored paths; the bloodied, red-nosed mannequin pivoting rigidly up from the corridor floor at the doorway's left to the player's face, then disintegrating to dust and ash; a runtime laugh envelope (source file untouched) with exposed tuning; synchronised sequence ending in the ordinary hospital ambience.
+- **Out of scope:** anything else; audio generation.
+- **Done when:** both doorway paths, spatial audio, animation alignment and completion verified; a playable Windows build; report of changes, audio analysis and envelope timestamps, tunable parameters, missing or unsuitable assets and limitations.
+
+### Previously delivered: Operation 005 — The Descent
+
 **Status: Delivered for review** (Operation 005 — The Descent, branch `claude/exciting-allen-y88rck`; remote backup branch `backup/op004-20261205` at `7106668` created and verified before implementation; the user approved this sixth branch).
 
 - **User approval (reference / summary):** User's task message "Operation 005 — The Descent" in this conversation: "I explicitly approve the bundled scope, overriding the three-objective limit." ElevenLabs: "You are authorized to write, generate and integrate the recordings without individual approval. Hard cap: 10,000 ElevenLabs credits. Report actual consumption." Prioritise delivery and basic functional checks; the user playtests. Answers: backup → a 6th branch; elevator → behind the linen door at the corridor's east end; black-hands encounter → 80% on the first descent, 15% on any later one; lighter → always carried, F toggles it; the elevator also returns to floor 3 (from the basement only "3" works).

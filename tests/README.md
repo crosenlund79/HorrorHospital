@@ -100,8 +100,8 @@ sound or timing.
 5. Ambience: room tone and drones shift slowly; distant knocks, scrapes and rare faint
    whispers or steps come from different places; music comes and goes softly (F3/F4/F5).
 6. Carnival Window (shared ward, west window): coloured lights and distant music grow as
-   you approach; at the glass they go out; a faint red balloon and far laughter; turn
-   round: a mannequin shoots up from the floor with the rise, the horn and the laughter.
+   you approach; at the glass they go out; a faint red balloon and far laughter.
+   *(Rising mannequin replaced by the Carnival refinement; see below.)*
 7. From the corridor with room B's door open, wait a few minutes: now and then an orange
    glow fills the Burn Ward for seconds, silently.
 8. E on the door at the east end of the corridor: fade to black, "End of Prologue", then
@@ -172,3 +172,24 @@ out. None of it judges look, sound, timing or frame rate.
 8. Lighter (F): hand rises, lid flips, strike (sometimes twice); the flame sways as you turn
    and leans near the light-well; warm light with moving shadows; F closes it and the hand
    drops away.
+
+## Carnival Window refinement — additional manual checklist
+
+`tests/unit/test_laugh_envelope.gd` checks the close-up laugh stream (uncompressed source,
+peak before the cut, a full-intensity hold, no tail, never above the ceiling, last sample
+silent). Both doorway paths, the swing's distance to the eyes and the clean-up were checked
+with headless probes (not in the suite: each takes about 20 s of real time). Effectiveness,
+timing and atmosphere are for the playtest; tune them in `custom/tuning/carnival_window.cfg`
+(`docs/carnival_window.example.cfg`).
+
+1. Lights: from across the ward a ferris wheel of coloured bulbs, a big top with two king
+   poles and a garland of warm bulbs between their tops, strings of coloured bulbs that
+   fade in and out one by one; still far off and dark around them.
+2. After the balloon: a distant crowd, faint circus music in stretches, children laughing
+   now and then, rarely a far clown; all from out beyond the window, drifting in level.
+3. Head for the doorway: a sharp tap on the glass behind you, then a louder, harder one.
+   Turn round and back, or ignore it: crossing the doorway, the bloodied mannequin with the
+   red nose swings up from the floor at your left, face to face, laughing louder until it
+   crumbles to dust on the draught. The fair stops dead the moment it moves.
+4. Afterwards only the hospital: no repeat, the ward's own mannequin of that kind is gone for
+   at least 45 s and returns where it stood, unseen.

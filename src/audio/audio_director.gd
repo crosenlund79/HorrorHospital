@@ -10,13 +10,16 @@ extends Node
 ## user files in custom/audio/). A missing sound is silent: every call still returns
 ## and nothing waits for audio, so encounters and gameplay never depend on it.
 ## Default levels live in [constant LEVELS]; every call can override them in [param opts]:
-## volume_db, volume_variation_db, pitch, pitch_variation, delay, steam ("interior",
-## "exterior", "none").
+## volume_db, volume_variation_db, pitch, pitch_variation, delay, from (start offset in
+## seconds), steam ("interior", "exterior", "glass" (a pane radiating into the room),
+## "close" (no distance roll-off within 3 m and no reverb send), "none").
 
 const GROUP := &"audio_director"
 const STEAM_CONFIGS := {
 	"interior": preload("res://assets/audio/steam_interior_source.tres"),
 	"exterior": preload("res://assets/audio/steam_exterior_source.tres"),
+	"glass": preload("res://assets/audio/steam_glass_source.tres"),
+	"close": preload("res://assets/audio/steam_close_source.tres"),
 }
 ## Most one-shot emitters alive at once. They are created on demand and freed when their
 ## sound ends, so idle ones never hold a Steam Audio simulation source.
@@ -83,6 +86,12 @@ const LEVELS := {
 	"lighter_open": [-27.0, 1.5, 0.04], "lighter_close": [-26.0, 1.5, 0.04], "lighter_strike": [-25.0, 1.5, 0.05],
 	"lighter_strike_fail": [-27.0, 1.5, 0.05], "lighter_flame_loop": [-44.0, 0.0, 0.0],
 	"bsm_drip_puddle": [-33.0, 3.0, 0.1], "bsm_pipe_groan": [-29.0, 2.0, 0.05], "drip": [-38.0, 0.0, 0.0],
+	# the Carnival Window: what is left of the fair outside (far off, through the glass),
+	# the taps on the pane, the mannequin (its laugh is levelled by the encounter itself)
+	"carnival_ambience_loop": [-17.0, 0.0, 0.0], "carnival_music_loop": [-19.0, 0.0, 0.0],
+	"carnival_laughter_children": [-15.0, 3.0, 0.03], "carnival_laughter_clown_distant": [-17.0, 2.5, 0.02],
+	"carnival_window_claw_tap_01": [-27.0, 0.0, 0.0], "carnival_window_claw_tap_02": [-17.0, 0.0, 0.0],
+	"carnival_mannequin_emergence": [-12.0, 0.0, 0.0], "carnival_mannequin_disintegration": [-20.0, 0.0, 0.0],
 }
 
 var _pool: Array[SpatialEmitter] = []
@@ -141,7 +150,22 @@ func play_at(sound: String, where: Variant, opts := {}) -> SpatialEmitter:
 	var e := _take_pooled(opts.get("steam", "interior"))
 	_configure(e, sound, opts)
 	_place(e, where)
-	e.play()
+	e.play(opts.get("from", -1.0))
+	return e
+
+
+## Plays an [AudioStream] made at runtime (not a logical sound) once at [param where],
+## at [code]opts.volume_db[/code] with no loudness normalisation. Same options as
+## [method play_at] (steam, from). Returns the emitter.
+func play_stream_at(stream: AudioStream, where: Variant, opts := {}) -> SpatialEmitter:
+	if stream == null:
+		return null
+	var e := _take_pooled(opts.get("steam", "interior"))
+	e.normalize = false
+	e.volume_db = opts.get("volume_db", 0.0)
+	e.set_stream(stream)
+	_place(e, where)
+	e.play(opts.get("from", 0.0))
 	return e
 
 
