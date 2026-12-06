@@ -245,7 +245,7 @@ for (name, scene, pos, basis, acoustic, collide) in props:
 
 env = S("Environment", "\n".join([
     "background_mode = 1", "background_color = Color(0, 0, 0, 1)", "ambient_light_source = 2",
-    "ambient_light_color = Color(0.34, 0.4, 0.52, 1)", "ambient_light_energy = 0.03",
+    "ambient_light_color = Color(0.34, 0.4, 0.52, 1)", "ambient_light_energy = 0.15",
     "reflected_light_source = 1", "tonemap_mode = 4", "tonemap_exposure = 1.0",
     "ssr_enabled = true", "ssr_max_steps = 48", "ssr_fade_in = 0.2", "ssr_fade_out = 2.5",
     "ssao_enabled = true", "ssao_radius = 0.9", "ssao_intensity = 1.6", "ssao_power = 1.3", "ssao_light_affect = 0.15",
@@ -261,7 +261,7 @@ env = S("Environment", "\n".join([
     "adjustment_enabled = true", "adjustment_brightness = 1.0", "adjustment_contrast = 1.1",
     "adjustment_saturation = 0.8",
 ]))
-cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 2.0")
+cam_attr = S("CameraAttributesPractical", "exposure_multiplier = 3.0")
 node("Environment", "WorldEnvironment", props={"environment": env, "camera_attributes": cam_attr})
 
 ROOMS = {"Corridor": (-8, 8, -1.1, 1.1), "Ward": (-8, -0.075, -6.6, -1.25), "RoomA": (0.075, 4, -6.6, -1.25),
@@ -280,8 +280,8 @@ NG = [[-1, 0, 0], [0, 0.892, 0.451], [0, 0.451, -0.892]]
 NG_ROWS = [[NG[0][0], NG[1][0], NG[2][0]], [NG[0][1], NG[1][1], NG[2][1]], [NG[0][2], NG[1][2], NG[2][2]]]
 # Operation 007: the soft sky through each window (the moon's beams are separate, below);
 # stronger than before so no room is a black box, but the basement keeps its darkness
-SKY_ENERGY = {"Ward0": 0.55, "Ward1": 0.55, "RoomA": 0.5, "RoomB": 0.4, "Nurses": 0.75, "Bath": 0.9,
-              "CorridorEnd": 0.6}
+SKY_ENERGY = {"Ward0": 0.9, "Ward1": 0.9, "RoomA": 0.8, "RoomB": 0.65, "Nurses": 1.1, "Bath": 1.2,
+              "CorridorEnd": 1.0}
 def look_basis(d):
     """Rows of a basis whose -Z points along d (for TR)."""
     l = math.sqrt(sum(v * v for v in d))
@@ -308,10 +308,13 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
     pos = tuple(target[i] - d[i] * 5.0 for i in range(3))
     node("Moon" + name, "SpotLight3D", "Lights", props={
         "transform": TR(pos, look_basis(d)), "light_color": col((0.55, 0.64, 0.9)),
-        "light_energy": "%g" % (3.2 if name != "RoomB" else 2.4), "light_indirect_energy": "1.0",
+        "light_energy": "%g" % (5.0 if name != "RoomB" else 3.6), "light_indirect_energy": "1.0",
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "%g" % MOON_FOG.get(name, 0.0),
         "light_size": "0.06", "shadow_enabled": "true", "shadow_blur": "0.8", "shadow_bias": "0.03",
-        "spot_range": "16.0", "spot_attenuation": "0.4", "spot_angle": "13.0", "spot_angle_attenuation": "0.6"})
+        "spot_range": "11.0", "spot_attenuation": "0.4", "spot_angle": "13.0", "spot_angle_attenuation": "0.6",
+        # performance: the beam's shadow is only drawn near it; far away the light fades out
+        "distance_fade_enabled": "true", "distance_fade_begin": "16.0", "distance_fade_shadow": "9.0",
+        "distance_fade_length": "4.0"})
 for name, (wall, c, width, y0, y1) in WINDOWS.items():
     basis = mat3_mul(window_frame_basis(wall), NG_ROWS)
     ox, oy, oz = window_origin(wall, c)
@@ -341,9 +344,17 @@ node("StreetGlow", "SpotLight3D", "Lights", props={
 # carries down the corridor (TR: exact basis; -Z of the light points along +X)
 node("CorridorSkyGlow", "SpotLight3D", "Lights", props={
     "transform": TR((-9.6, 2.1, 0.0), mat3_mul(rot_y(-90), rot_x(-5))), "light_color": col((0.56, 0.64, 0.82)),
-    "light_energy": "0.7", "light_indirect_energy": "0.6", "light_cull_mask": "1048573",
+    "light_energy": "1.9", "light_indirect_energy": "0.8", "light_cull_mask": "1048573",
     "light_volumetric_fog_energy": "0.3", "light_size": "1.0", "shadow_enabled": "true", "shadow_blur": "2.5",
-    "spot_range": "22.0", "spot_attenuation": "0.9", "spot_angle": "34.0", "spot_angle_attenuation": "1.3"})
+    "spot_range": "22.0", "spot_attenuation": "0.8", "spot_angle": "40.0", "spot_angle_attenuation": "1.3"})
+# Operation 007: the moonlit rooms' light carrying out through their open doors into the
+# corridor (cheap: no shadows, short range), so the corridor reads without its bulbs
+for i, (x, z) in enumerate([(5.25, -0.85), (1.15, -0.85), (-3.9, -0.85), (1.05, 0.85)]):
+    node("DoorSpill%d" % i, "OmniLight3D", "Lights", props={
+        "transform": TR((x, 1.7, z), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), "light_color": col((0.56, 0.64, 0.84)),
+        "light_energy": "0.32", "light_indirect_energy": "0.5", "light_specular": "0.3",
+        "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "omni_range": "2.8",
+        "omni_attenuation": "1.6"})
 node("Lightning", "DirectionalLight3D", "Lights", props={
     "transform": "Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)",
     "visible": "false", "light_color": col((0.78, 0.84, 1.0)), "light_energy": "0.0",
@@ -504,7 +515,7 @@ for n, (x, z) in BULBS.items():
 # the nurses' desk lamp on the station's counter: on whenever there is power (FixtureLamp)
 node("NurseDeskLamp", "Node3D", "Electric", script=E("Script", "res://src/props/fixture_lamp.gd"), props={
     "transform": TR((-3.32, 1.095, 1.3), rot_y(200)), "model": E("PackedScene", "res://assets/models/desk_lamp.glb"),
-    "color": "Color(1, 0.8, 0.6, 1)", "energy": "1.3", "light_range": "5.5", "light_reach": "3.2"})
+    "color": "Color(1, 0.87, 0.72, 1)", "energy": "0.5", "light_range": "5.0", "light_reach": "3.2"})
 
 PROP = E("Script", "res://src/props/prop_interactable.gd")
 node("Interactables", "Node3D")

@@ -277,7 +277,7 @@ def build_details():
         bbox(plates, tuple(a), tuple(b))
     # wall clock (nurses' station, west partition): a turned wooden rim round the dial
     ck = (-4.0 + 0.045, 2.25, 2.3)
-    sign_quad(signs, uvl, (ck[0] + 0.012, ck[1], ck[2]), (1, 0, 0), 0.3, 0.3, "clock", 0)
+    sign_quad(signs, uvl, (ck[0] + 0.019, ck[1], ck[2]), (1, 0, 0), 0.3, 0.3, "clock", 0)   # proud of the rim's cap
     rim = bmesh.new()
     add_cyl(rim, (ck[0] - 0.012, ck[1], ck[2]), 0.17, 0.05, axis="x", segs=40)
     objs.append(finish(new_obj("ClockRim", rim, ["wood_varnish"]), 1.0, 40))

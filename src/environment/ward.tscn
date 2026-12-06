@@ -72,7 +72,7 @@ background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.34, 0.4, 0.52, 1)
-ambient_light_energy = 0.03
+ambient_light_energy = 0.15
 reflected_light_source = 1
 tonemap_mode = 4
 tonemap_exposure = 1.0
@@ -112,7 +112,7 @@ adjustment_contrast = 1.1
 adjustment_saturation = 0.8
 
 [sub_resource type="CameraAttributesPractical" id="s2"]
-exposure_multiplier = 2.0
+exposure_multiplier = 3.0
 
 [sub_resource type="StandardMaterial3D" id="s3"]
 shading_mode = 0
@@ -452,7 +452,7 @@ ambient_mode = 0
 [node name="MoonWard0" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -6.82689, 4.22789, -11.0332)
 light_color = Color(0.55, 0.64, 0.9, 1)
-light_energy = 3.2
+light_energy = 5
 light_indirect_energy = 1.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0
@@ -460,15 +460,19 @@ light_size = 0.06
 shadow_enabled = true
 shadow_blur = 0.8
 shadow_bias = 0.03
-spot_range = 16.0
+spot_range = 11.0
 spot_attenuation = 0.4
 spot_angle = 13.0
 spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
 
 [node name="MoonWard1" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -3.12689, 4.22789, -11.0332)
 light_color = Color(0.55, 0.64, 0.9, 1)
-light_energy = 3.2
+light_energy = 5
 light_indirect_energy = 1.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 1.1
@@ -476,15 +480,19 @@ light_size = 0.06
 shadow_enabled = true
 shadow_blur = 0.8
 shadow_bias = 0.03
-spot_range = 16.0
+spot_range = 11.0
 spot_attenuation = 0.4
 spot_angle = 13.0
 spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
 
 [node name="MoonRoomA" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, 1.12311, 4.22789, -11.0332)
 light_color = Color(0.55, 0.64, 0.9, 1)
-light_energy = 3.2
+light_energy = 5
 light_indirect_energy = 1.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.9
@@ -492,15 +500,19 @@ light_size = 0.06
 shadow_enabled = true
 shadow_blur = 0.8
 shadow_bias = 0.03
-spot_range = 16.0
+spot_range = 11.0
 spot_attenuation = 0.4
 spot_angle = 13.0
 spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
 
 [node name="MoonRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, 5.17311, 4.22789, -11.0332)
 light_color = Color(0.55, 0.64, 0.9, 1)
-light_energy = 2.4
+light_energy = 3.6
 light_indirect_energy = 1.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0
@@ -508,15 +520,19 @@ light_size = 0.06
 shadow_enabled = true
 shadow_blur = 0.8
 shadow_bias = 0.03
-spot_range = 16.0
+spot_range = 11.0
 spot_attenuation = 0.4
 spot_angle = 13.0
 spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
 
 [node name="SkyGlowWard0" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -5.9, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.55
+light_energy = 0.9
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -531,7 +547,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowWard1" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, -2.2, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.55
+light_energy = 0.9
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -546,7 +562,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowRoomA" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 2.05, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.5
+light_energy = 0.8
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -561,7 +577,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 6.1, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.4
+light_energy = 0.65
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -576,7 +592,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowNurses" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, -2, 2.15, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.75
+light_energy = 1.1
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -591,7 +607,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowBath" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 1.22465e-16, 5.52316e-17, 0.892, -0.451, -1.09238e-16, 0.451, 0.892, 2.8, 2.475, 5.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.9
+light_energy = 1.2
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -606,7 +622,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowCorridorEnd" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-6.12323e-17, 0, 1, 0.451, 0.892, 2.76158e-17, -0.892, 0.451, -5.46192e-17, -8.5, 2.15, -1.71451e-17)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.6
+light_energy = 1
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0
@@ -649,17 +665,61 @@ spot_angle_attenuation = 1.4
 [node name="CorridorSkyGlow" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(6.12323e-17, 0.0871557, -0.996195, 0, 0.996195, 0.0871557, 1, -5.33675e-18, 6.09993e-17, -9.6, 2.1, 0)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.7
-light_indirect_energy = 0.6
+light_energy = 1.9
+light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.3
 light_size = 1.0
 shadow_enabled = true
 shadow_blur = 2.5
 spot_range = 22.0
-spot_attenuation = 0.9
-spot_angle = 34.0
+spot_attenuation = 0.8
+spot_angle = 40.0
 spot_angle_attenuation = 1.3
+
+[node name="DoorSpill0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.7, -0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.32
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.8
+omni_attenuation = 1.6
+
+[node name="DoorSpill1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.7, -0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.32
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.8
+omni_attenuation = 1.6
+
+[node name="DoorSpill2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 1.7, -0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.32
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.8
+omni_attenuation = 1.6
+
+[node name="DoorSpill3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.7, 0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.32
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.8
+omni_attenuation = 1.6
 
 [node name="Lightning" type="DirectionalLight3D" parent="Lights"]
 transform = Transform3D(-0.997199, 0.0246452, -0.0706127, 0, 0.944147, 0.329526, 0.0747899, 0.328603, -0.941502, 0, 2, -4)
@@ -1321,9 +1381,9 @@ shade = true
 script = ExtResource("43")
 transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -3.32, 1.095, 1.3)
 model = ExtResource("44")
-color = Color(1, 0.8, 0.6, 1)
-energy = 1.3
-light_range = 5.5
+color = Color(1, 0.87, 0.72, 1)
+energy = 0.5
+light_range = 5.0
 light_reach = 3.2
 
 [node name="Interactables" type="Node3D" parent="."]
