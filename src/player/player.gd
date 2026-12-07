@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## First-person walker: WASD + mouse look, footsteps by distance travelled.
 ## The camera sits on $Head/Mount; the perception layer may offset the Camera3D itself.
 
+## Each of Claire's footsteps as it sounds (Operation 008: the Other Presence listens for them).
+signal footstep(at: Vector3, gain_db: float)
+
 @export var walk_speed := 1.25
 @export var acceleration := 6.0
 @export var deceleration := 9.0
@@ -106,6 +109,7 @@ func play_footstep(at: Vector3, gain_db := 0.0) -> void:
 	footsteps.volume_db = base + gain_db
 	footsteps.play()
 	footsteps.volume_db = base
+	footstep.emit(at, gain_db)
 
 
 ## Radial deadzone of the movement stick (keys are unaffected: they are 0 or 1).
@@ -226,3 +230,4 @@ func _step() -> void:
 	var side := -footstep_side_offset if _left_foot else footstep_side_offset
 	footsteps.position = Basis(Vector3.UP, _yaw) * Vector3(side, 0.0, -0.05) + Vector3(0.0, 0.03, 0.0)
 	footsteps.play()
+	footstep.emit(footsteps.global_position, 0.0)

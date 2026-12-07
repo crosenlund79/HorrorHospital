@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://src/monologue/darkness_watcher.gd" id="24"]
 [ext_resource type="Script" path="res://src/encounters/viewfinder_encounter.gd" id="25"]
 [ext_resource type="Script" path="res://src/projector/projector_room.gd" id="26"]
+[ext_resource type="Script" path="res://src/presence/other_presence.gd" id="27"]
+[ext_resource type="Script" path="res://src/devtools/dev_tools.gd" id="28"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -145,6 +147,12 @@ script = ExtResource("20")
 
 [node name="DarknessWatcher" type="Node" parent="."]
 script = ExtResource("24")
+
+[node name="OtherPresence" type="Node3D" parent="."]
+script = ExtResource("27")
+
+[node name="DevTools" type="CanvasLayer" parent="."]
+script = ExtResource("28")
 
 [node name="OpeningSequence" type="Node" parent="."]
 script = ExtResource("21")

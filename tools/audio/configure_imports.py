@@ -18,8 +18,9 @@ import subprocess
 import numpy as np
 
 AUDIO = "assets/audio"
+OP = "assets/audio/_inbox/OtherPresence/Horror_Voice_Processed"
 DIRS = ["assets/audio/_inbox", "assets/audio/_inbox/Theme", "assets/audio/_inbox/carnival", "assets/audio/_derived",
-        "assets/audio"]
+        "assets/audio", OP + "/00_Originals", OP + "/01_Uneasy", OP + "/02_Frightened", OP + "/03_Panicked"]
 SR = 48000
 # Logical names that stay stereo (non-spatial layers); everything else is positional mono.
 STEREO = re.compile(r"^(amb_room_tone|amb_drone_|amb_cabin_room|amb_forest_night|enc_woozy|enc_cane_impact_sub|"
@@ -28,7 +29,9 @@ STEREO = re.compile(r"^(amb_room_tone|amb_drone_|amb_cabin_room|amb_forest_night
 LOOPS = re.compile(r"^(bulb_hum|power_hum|mq_head_roll|enc_fire_roar|enc_fire_crackle|enc_spiders_porcelain)(_\d+)?$")
 # Sounds the game reshapes sample by sample at runtime (src/encounters/laugh_envelope.gd)
 # import as plain PCM so their samples can be read.
-PCM = re.compile(r"^(carnival_mannequin_laugh|carnival_mannequin_horn)$")
+# Operation 008: the Other Presence's voice lines are processed sample by sample when they
+# are spoken (src/presence/presence_voice_fx.gd).
+PCM = re.compile(r"^(carnival_mannequin_laugh|carnival_mannequin_horn|0[1-5]_.+_(Uneasy|Frightened|Panicked))$")
 LOOP_BEGIN = 0.30          # seconds; skips any fade-in at the start
 SEAM_WIN = 96              # 2 ms waveform match
 ENV_WIN = int(0.1 * SR)    # 100 ms level match

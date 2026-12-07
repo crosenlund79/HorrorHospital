@@ -108,6 +108,19 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   "End of Prologue", then the cabin.
 - **Ward life:** a few spiders on the walls and cockroaches across the floors, appearing
   now and then and slipping away when you come close.
+- **The Other Presence (Operation 008):** something unseen walks the ward, as lost as
+  Claire, trying to find her by sound. It cannot see her: it hears her footsteps, doors,
+  switches, the fuse, things she handles, the lighter and the lift (fainter through walls
+  and closed doors), goes to where it thinks the sound came from, stops to listen and
+  searches the rooms nearby. It is afraid of her: hearing her again and again without
+  finding anyone frightens it more, a sound right beside it (or brushing past her) makes it
+  run, and long silences can frighten it further. Its fear chooses how it speaks (calm,
+  uneasy, frightened, panicked; five lines), rarely and with long silences, through a
+  failing analogue-signal voice (band-limited, faint uneven static before and after the
+  words, signal sags; profiles Human, Unsettling, Corrupted). Its footsteps are much
+  quieter than Claire's and unprocessed; voice and steps come from where it is, through
+  Steam Audio. It cannot harm her, stays on the ward's floor and waits while she is below.
+  **F10** opens the developer tools to tune it live.
 - **Mirrors:** real-time, perspective-correct mirrors in the bathroom and room A. A mirror
   does not freeze the mannequin: what you see in it is the mannequin itself, moving.
 
@@ -133,6 +146,7 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | F5 | Music off / on (remembered) |
 | F | Lighter on / off |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
+| F10 | Developer tools (Other Presence: state, position, target, fear, voice lines, profile, levels, signal processing; the game keeps running) |
 
 **Controller (DualSense, also any SDL-mapped pad):**
 
@@ -189,7 +203,10 @@ project, packaged with the build) → `assets/audio/template_*`. Every name the 
 is listed in `docs/AUDIO_MANIFEST.md`; a sound that does not exist anywhere stays silent and
 nothing waits for it. Examples: `custom/audio/door_open_2.wav`, `custom/audio/enc_fire_roar.ogg`,
 `custom/graphics/plaster_albedo.png`. A missing or undecodable file falls back to the bundled
-asset with a warning. Positional sounds should be **dry mono**; Steam Audio adds
+asset with a warning. The Other Presence's lines are replaced the same way, by the file
+names in `assets/audio/_inbox/OtherPresence/Horror_Voice_Processed/` (for example
+`custom/audio/03_I_can_hear_you_Frightened.wav`, or `Jeff_G_-_Anyone_there.mp3` for the
+calm delivery); the game applies its voice processing to whatever recording it finds. Positional sounds should be **dry mono**; Steam Audio adds
 direction, distance, occlusion and room acoustics. The full contract is in `assets/README.md`.
 
 ### Tuning the Carnival Window
@@ -208,6 +225,8 @@ encounter starts (restart the game after a change).
 | --- | --- |
 | `src/app/` | Game scene, settings, global toggles (F1-F5), pause, opening sequence, end of the prologue |
 | `src/menu/` | Main menu: the live lake scene, menu style, settings panel, pause menu, credits |
+| `src/presence/` | The Other Presence (Operation 008): hearing, route-graph navigation, fear, voice lines, quiet footsteps; `PresenceVoiceFX`, the decaying-signal voice processing (three profiles) |
+| `src/devtools/` | F10 developer tools panel (an Other Presence category) |
 | `src/monologue/` | Claire's inner monologue (event cues, queue, recordings) and subtitles |
 | `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader (localised by a world-space decay map since Operation 007) |
 | `src/entity/` | The mannequins: variants, pose rig with fingers, visibility (direct, peripheral, mirror), behaviour, route graph, scripted control, ragdoll, rolling heads |

@@ -224,6 +224,29 @@ of real time with a software rasteriser). Effectiveness is for the playtest.
 10. DualSense (USB and Bluetooth): sticks, Cross, Circle (menus), Square, Triangle, L2,
     Options; settings for sensitivity, deadzone, invert Y, vibration; unplug and replug.
 
+## Operation 008 (the Other Presence) — additional manual checklist
+
+`tests/integration/test_op008.gd` checks that every line resolves in every delivery, that
+the voice render adds static around the speech without clipping, that the profiles grow
+stronger in order, that the presence hears by distance, investigates and bolts from a
+sound beside it, that anxiety picks the delivery, and that a forced line plays from its
+head. Everything else is judged by ear (headphones, Steam Audio on):
+
+1. Start a new game: nothing is heard from it for the first half minute or so after the
+   opening. F10 → Show marker shows where it is.
+2. Walk, open doors, pull cords: it comes to look, stops, listens, searches nearby rooms and
+   gives up. Through closed doors and walls it hears less.
+3. Its footsteps are clearly quieter than Claire's and sound like ordinary steps; its voice
+   comes from where the marker is, muffled through walls.
+4. Stand still near where it searches: it does not find her. Make a noise right beside it:
+   it runs (heavier, faster steps) and hides for a while.
+5. Long silences between its lines; its delivery grows more frightened as it keeps hearing
+   her without finding her.
+6. Profiles (F10): Human, Unsettling, Corrupted get progressively narrower, noisier and less
+   stable; the static starts just before the words and lingers after them; no clicks.
+7. Take the lift to the basement: it goes quiet; the lift is heard when it leaves and
+   arrives on the ward floor.
+
 ## Operation 007 (visual fidelity) — additional manual checklist
 
 `tests/integration/test_op007.gd` checks that the ward's surfaces use the localised decay
