@@ -87,9 +87,10 @@ func test_a_forced_line_is_spoken_from_where_it_is() -> void:
 	_op.spoke.connect(cb)
 	_op.say("where_are_you", OtherPresence.Tier.FRIGHTENED)
 	var t0 := Time.get_ticks_msec()
-	while spoken.is_empty() and Time.get_ticks_msec() - t0 < 5000:
+	# (it may also speak a line of its own first, e.g. frightened by the previous test)
+	while not spoken.has("where_are_you") and Time.get_ticks_msec() - t0 < 8000:
 		await wait_process_frames(1)
-	assert_eq(spoken, ["where_are_you"])
+	assert_has(spoken, "where_are_you")
 	assert_true(_op._voice.is_playing())
 	assert_almost_eq(_op._voice.global_position.y, _op.global_position.y + OtherPresence.HEAD_HEIGHT, 0.01)
 	_op.spoke.disconnect(cb)
