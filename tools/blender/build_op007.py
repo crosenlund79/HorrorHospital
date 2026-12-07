@@ -175,12 +175,19 @@ def build_details():
     for (u0, u1) in ((s0 - 0.055 - 0.1, s0 - 0.055), (s1 + 0.055, s1 + 0.155)):
         bbox(arch, (-4.0, 0.0, u0), (-3.982, 2.31, u1), bevel=0.004)
     bbox(arch, (-4.0, 2.205, s0 - 0.155), (-3.982, 2.31, s1 + 0.155), bevel=0.004)
+    # Operation 012: the children's ward doorway in the corridor's west wall (corridor face)
+    for (u0, u1) in ((-0.81 - 0.1, -0.81), (0.81, 0.81 + 0.1)):
+        bbox(arch, (-8.0, 0.0, u0), (-7.982, 2.46, u1), bevel=0.004)
+        bbox(arch, (-8.0, 0.0, u0 - 0.01), (-7.964, 0.2, u1 + 0.01), bevel=0.004)
+    bbox(arch, (-8.0, 2.36, -0.91), (-7.982, 2.46, 0.91), bevel=0.004)
     ob = finish(new_obj("Architraves", arch, ["door_paint"]), 1.0, 30)
     objs.append(ob)
 
     # -- windows: architraves and aprons on the room face, deepening the recess visually
     wb = bmesh.new()
     for name, (wall, c, width, y0, y1) in WINDOWS.items():
+        if name == "CorridorEnd":     # Operation 012: now the doorway into the children's ward
+            continue
         hw = width / 2
         if wall == "north":
             face, s = -6.6, 1

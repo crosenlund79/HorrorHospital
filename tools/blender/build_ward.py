@@ -79,6 +79,10 @@ DOORS = {
 SHAFT_HOLE = (5.0, 8.0, 1.25, 4.45)
 COUNTER = (-3.6, -1.6, 1.05, 2.3)
 COLLAPSE = (-7.7, -6.4, -6.3, -5.1)   # Operation 007: fallen ceiling over the shared ward's first bed
+# Operation 012: the corridor's end window gave way to a doorway (z0, z1, y0, y1) into the
+# children's ward beyond the west wall; its leaves are functional doors in Godot
+WEST_DOORWAY = (-0.75, 0.75, 0.0, 2.3)
+WEST_DOORWAY_REPLACES = ("CorridorEnd",)
 
 
 def room_at(x, z):
@@ -232,8 +236,12 @@ def jitter_chunk(bmx, centre, size, mat=0):
 def wall_openings():
     w = {"north": [], "south": [], "west": [], "east": []}
     for name, (wall, c, width, y0, y1) in WINDOWS.items():
+        if name in WEST_DOORWAY_REPLACES:
+            continue
         w[wall].append((c - width / 2, c + width / 2, y0, y1))
     w["east"].append((-0.75, 0.75, 0.0, 2.3))
+    # Operation 012: the doorway into the children's ward (tools/blender/build_op012.py)
+    w["west"].append(WEST_DOORWAY)
     return w
 
 
@@ -305,6 +313,7 @@ def build_shell():
                 if kind not in ("closed", "lift"):
                     add_box(bmx, (a0, -0.02, z0), (a1, 0.0, z1))
             add_box(bmx, (-4.15, -0.02, STAFF_DOOR[0]), (-4.0, 0.0, STAFF_DOOR[1]))
+            add_box(bmx, (OUTER[0], -0.02, WEST_DOORWAY[0]), (-8.0, 0.0, WEST_DOORWAY[1]))
         ob = new_obj("tile__Floor_" + mat.split("_")[1].capitalize(), bmx, [mat])
         finish(ob, 1.0, 10)
 
@@ -373,6 +382,8 @@ def build_skirting():
                     cuts = gaps["corr_s"]
             elif name == "corridor" and abs(t1 - 8.0) < 0.05:
                 cuts = [(-0.75, 0.75)]
+            elif name == "corridor" and abs(t0 + 8.0) < 0.05:
+                cuts = [(WEST_DOORWAY[0], WEST_DOORWAY[1])]
             elif axis == "z" and (abs(t0 + 4.0) < 0.05 or abs(t1 + 4.15) < 0.05):
                 cuts = [STAFF_DOOR]
             cur = a0
@@ -471,6 +482,9 @@ def window_frame(name, wall, c, width, y0, y1):
 def build_windows():
     objs = []
     for name, (wall, c, width, y0, y1) in WINDOWS.items():
+        if name in WEST_DOORWAY_REPLACES:
+            RNG.random()      # keeps the random sequence (and so the rest of the ward) unchanged
+            continue
         objs += window_frame(name, wall, c, width, y0, y1)
     return objs
 
@@ -574,6 +588,10 @@ def build_doors():
     add_box(frames, (8.0 - 0.012, 0, -0.81), (8.0, 2.36, -0.75), bevel=0.004)
     add_box(frames, (8.0 - 0.012, 0, 0.75), (8.0, 2.36, 0.81), bevel=0.004)
     add_box(frames, (8.0 - 0.012, 2.3, -0.81), (8.0, 2.36, 0.81), bevel=0.004)
+    # Operation 012: the same pressed-steel frame round the west doorway (corridor face)
+    add_box(frames, (-8.0, 0, -0.81), (-8.0 + 0.012, 2.36, -0.75), bevel=0.004)
+    add_box(frames, (-8.0, 0, 0.75), (-8.0 + 0.012, 2.36, 0.81), bevel=0.004)
+    add_box(frames, (-8.0, 2.3, -0.81), (-8.0 + 0.012, 2.36, 0.81), bevel=0.004)
     ob = finish(new_obj("wood__DoorLeaves", leaves, ["door_paint"]), 1.0, 30)
     set_colors(ob, lambda p, n, c: (0.0, 0.7, None))
     objs.append(ob)
@@ -843,4 +861,5 @@ def main():
     export(OUT + "/door_leaves.glb", build_door_leaves())
 
 
-main()
+if __name__ == "__main__":
+    main()

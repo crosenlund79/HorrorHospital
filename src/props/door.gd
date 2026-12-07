@@ -13,6 +13,9 @@ const ACOUSTIC := "res://assets/acoustics/wood.tres"
 const GROUP := &"doors"
 
 @export var leaf_name := "RoomA"
+## Operation 012: the model holding the leaf ("Leaf_<leaf_name>", "LeafHardware_<leaf_name>");
+## the ward's door_leaves.glb when unset.
+@export var leaves_scene: PackedScene
 ## Direction of opening: +1 or -1 (rotation about +Y).
 @export var open_sign := 1.0
 @export var open_angle_deg := 95.0
@@ -41,7 +44,7 @@ func _ready() -> void:
 	leaf_body.collision_mask = 0
 	leaf_body.sync_to_physics = false
 	hinge.add_child(leaf_body)
-	var src := LEAVES.instantiate()
+	var src := (leaves_scene if leaves_scene else LEAVES).instantiate()
 	var aabb := AABB()
 	for part in ["Leaf_" + leaf_name, "LeafHardware_" + leaf_name]:
 		var mi := src.find_child(part, true, false) as MeshInstance3D
