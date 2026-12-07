@@ -63,7 +63,13 @@ def main():
         t = t.replace("template_ward_tiles_%s.jpg" % kind, "template_cabin_floor_%s.jpg" % kind)
     open(os.path.join(MAT, "cw_floor_wood.tres"), "w").write(t)
 
-    tex = "template_decay_noise.jpg"
+    # a greyscale grain (one channel of the decay noise: its channels are independent, so
+    # as an albedo it would tint surfaces in rainbow speckles)
+    tex = "template_cw_grain.png"
+    from PIL import Image
+    src = Image.open(os.path.join(MAT, "..", "graphics", "template_decay_noise.jpg")).split()[0]
+    src = src.point(lambda v: int(150 + (v - 128) * 0.6))
+    src.resize((512, 512), Image.LANCZOS).save(os.path.join(MAT, "..", "graphics", tex))
     for name, col in (("cw_toy_red", (0.5, 0.11, 0.08)), ("cw_toy_blue", (0.13, 0.2, 0.38)),
                       ("cw_toy_yellow", (0.62, 0.46, 0.12)), ("cw_toy_green", (0.18, 0.32, 0.18)),
                       ("cw_toy_cream", (0.62, 0.58, 0.48)), ("cw_toy_white", (0.66, 0.64, 0.6)),
