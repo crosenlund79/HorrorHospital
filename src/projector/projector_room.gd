@@ -75,6 +75,8 @@ var _film_cam: Camera3D
 var _screen: MeshInstance3D
 var _screen_mat: ShaderMaterial
 var _beam: SpotLight3D
+## Operation 009: the beam drawn as a faint cone when volumetric fog is off.
+var _beam_cone: MeshInstance3D
 var _claire: ReplayClaire
 var _dummy: ReplayMannequin
 var _loop_emitter: Node
@@ -234,6 +236,16 @@ func _set_lamp(v: float) -> void:
 	if _beam:
 		_beam.light_energy = 0.32 * v
 		_beam.visible = v > 0.01
+	_update_cone(v)
+
+
+func _update_cone(level: float) -> void:
+	if _beam_cone == null or not is_instance_valid(_beam_cone):
+		return
+	var show := level > 0.01 and not GraphicsSettings.volumetric_enabled()
+	_beam_cone.visible = show
+	if show:
+		(_beam_cone.material_override as ShaderMaterial).set_shader_parameter("energy", 0.06 * level)
 
 
 func _process(delta: float) -> void:
@@ -244,6 +256,7 @@ func _process(delta: float) -> void:
 		return
 	if _beam:
 		_beam.light_energy = 0.32 * _lamp * (0.92 + 0.08 * randf())
+		_update_cone(_lamp * (0.92 + 0.08 * randf()))
 	_film_t += delta
 	_frame_acc += delta
 	if _film_t > _frames.size() / recorder.rate + 0.4:
@@ -443,12 +456,33 @@ func _build_film() -> void:
 	_beam.light_cull_mask = 0xFFFFF & ~(REPLAY_LAYER | SCREEN_LAYER)
 	lens.add_child(_beam)
 	_beam.look_at(screen_centre, Vector3.UP)
+	_beam_cone = MeshInstance3D.new()
+	_beam_cone.name = "BeamCone"
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.025
+	cone.bottom_radius = (screen_size.x + screen_size.y) * 0.25
+	cone.height = throw
+	cone.radial_segments = 24
+	cone.rings = 1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	_beam_cone.mesh = cone
+	var cm := ShaderMaterial.new()
+	cm.shader = preload("res://src/projector/beam_cone.gdshader")
+	_beam_cone.material_override = cm
+	_beam_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam_cone.layers = 1
+	_beam.add_child(_beam_cone)
+	# the cylinder's +Y (its narrow top) towards the lens, its length along the beam (-Z)
+	_beam_cone.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.0, -throw * 0.5))
+	_beam_cone.visible = false
 	_film_t = 0.0
 	_frame_acc = 1.0
 	_show(0.0, 0.0)
 
 
 func _teardown_film() -> void:
+	_beam_cone = null
 	for n in [_viewport, _claire, _dummy, _screen, _beam]:
 		if n and is_instance_valid(n):
 			(n as Node).queue_free()

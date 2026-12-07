@@ -249,7 +249,7 @@ func _dust(pts: PackedVector3Array, amount: int, t0: float, t1: float, wind: Vec
 	var p := GPUParticles3D.new()
 	p.name = "Ash" if flakes else "Dust"
 	p.top_level = true
-	p.amount = maxi(amount, 8)
+	p.amount = maxi(int(amount * GraphicsSettings.particle_scale()), 8)
 	p.lifetime = 2.8 if flakes else 3.4
 	p.one_shot = true
 	p.explosiveness = clampf(1.0 - (t1 - t0) / p.lifetime, 0.0, 0.95)

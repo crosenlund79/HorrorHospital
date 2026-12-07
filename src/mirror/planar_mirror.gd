@@ -36,6 +36,12 @@ var mirror_camera: Camera3D
 var surface: MeshInstance3D
 var _material: ShaderMaterial
 var _rendering := false
+## Operation 009 (graphics settings): frames between reflection updates, and whether the
+## reflection keeps SSAO, SSIL and fog (see [method set_quality]).
+var _every := 1
+var _frame := 0
+var _effects := true
+var _res_scale := 1.0
 ## Seconds the glass stays "in sight" after the last clear ray (no flicker at doorways).
 const SIGHT_HOLD := 0.35
 var _sight_hold := 0.0
@@ -46,9 +52,7 @@ func _ready() -> void:
 	process_priority = 1000  # after the player has moved and turned this frame
 	viewport = SubViewport.new()
 	viewport.name = "Reflection"
-	var res := Vector2(size) * pixels_per_metre
-	var scale := minf(1.0, float(max_resolution) / maxf(res.x, res.y))
-	viewport.size = Vector2i(maxi(16, int(res.x * scale)), maxi(16, int(res.y * scale)))
+	_resize()
 	viewport.use_hdr_2d = true
 	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -99,7 +103,45 @@ func _setup_environment() -> void:
 	# (the worst hitches). Measured on the bathroom mirror, the reflection's mean
 	# brightness differs by 0.05% without it; SSIL, SSAO and fog stay.
 	env.sdfgi_enabled = false
+	env.set_meta("mirror_authored", {"ssao": env.ssao_enabled, "ssil": env.ssil_enabled, "fog": env.volumetric_fog_enabled})
 	mirror_camera.environment = env
+	_apply_effects()
+
+
+## Operation 009: reflection quality from the graphics settings: [param q] holds "scale"
+## (of the texel density), "max" (longest side), "every" (frames between updates), "msaa",
+## "shadow_atlas" (0: no omni/spot shadows in the reflection) and "effects" (SSAO, SSIL
+## and fog as in the world, or none). A lower setting keeps the reflection, and what it
+## shows (the mannequin included), only coarser and less often updated.
+func set_quality(q: Dictionary) -> void:
+	_res_scale = float(q.get("scale", 1.0))
+	max_resolution = int(q.get("max", max_resolution))
+	_every = maxi(1, int(q.get("every", 1)))
+	_effects = bool(q.get("effects", true))
+	if viewport:
+		_resize()
+		viewport.msaa_3d = int(q.get("msaa", Viewport.MSAA_2X))
+		viewport.positional_shadow_atlas_size = int(q.get("shadow_atlas", 2048))
+		if _rendering:
+			viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _every == 1 else SubViewport.UPDATE_ONCE
+	_apply_effects()
+
+
+func _resize() -> void:
+	var res := Vector2(size) * pixels_per_metre * _res_scale
+	var scale := minf(1.0, float(max_resolution) / maxf(res.x, res.y))
+	viewport.size = Vector2i(maxi(16, int(res.x * scale)), maxi(16, int(res.y * scale)))
+
+
+func _apply_effects() -> void:
+	var env := mirror_camera.environment if mirror_camera else null
+	if env == null or not env.has_meta("mirror_authored"):
+		return
+	var a: Dictionary = env.get_meta("mirror_authored")
+	var world := get_world_3d().environment if is_inside_tree() else null
+	env.ssao_enabled = _effects and bool(a["ssao"]) and (world == null or world.ssao_enabled)
+	env.ssil_enabled = _effects and bool(a["ssil"]) and (world == null or world.ssil_enabled)
+	env.volumetric_fog_enabled = _effects and bool(a["fog"]) and (world == null or world.volumetric_fog_enabled)
 
 
 ## Mirror plane data for visibility tests (see Visibility.any_seen_in_mirror).
@@ -130,7 +172,13 @@ func _process(delta: float) -> void:
 		update_camera(cam.global_position)
 	if on != _rendering:
 		_rendering = on
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+		_frame = 0
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on and _every == 1 else (SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED)
+	elif on and _every > 1:
+		# reduced mirror quality: the reflection is redrawn every few frames
+		_frame += 1
+		if _frame % _every == 0:
+			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Places the mirror camera for an eye at `eye` (world space). Returns false if the eye is

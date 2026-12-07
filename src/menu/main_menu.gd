@@ -52,6 +52,7 @@ func _ready() -> void:
 	add_child(footage)
 	footage.set_enabled(bool(GameSettings.get_value("game", "found_footage")))
 	_build_ui()
+	add_child(PerformanceOverlay.new())
 	_start_ambience()
 	_fade(1.0, 0.0, 2.5)
 

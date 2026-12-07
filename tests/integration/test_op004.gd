@@ -124,7 +124,7 @@ func test_f_settings_are_remembered() -> void:
 	assert_false(bool(GameSettings.get_value("game", "subtitles")))
 	GameSettings.set_value("game", "subtitles", true)
 	assert_true(bool(GameSettings.get_value("game", "subtitles")))
-	assert_eq(float(GameSettings.get_value("display", "render_scale")), 1.0, "defaults for unset keys")
+	assert_eq(int(GameSettings.get_value("display", "fps_limit")), 0, "defaults for unset keys")
 
 
 func test_g_pause_menu_pauses_and_resumes() -> void:

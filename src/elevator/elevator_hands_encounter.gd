@@ -154,7 +154,7 @@ func _start_mist() -> void:
 	for h in _hands:
 		var m := GPUParticles3D.new()
 		m.name = "Mist"
-		m.amount = 90
+		m.amount = maxi(12, int(90 * GraphicsSettings.particle_scale()))
 		m.lifetime = 2.8
 		m.explosiveness = 0.15
 		m.local_coords = false

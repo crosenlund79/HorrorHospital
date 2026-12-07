@@ -13,6 +13,9 @@ extends CanvasLayer
 signal enabled_changed(enabled: bool)
 
 const POST_SHADER := preload("res://src/perception/footage_post.gdshader")
+## Operation 009: the reduced pass (one lens sample, no sharpening or chromatic aberration,
+## no mipmapped screen copy); same look in outline, a fraction of the cost.
+const POST_SHADER_LITE := preload("res://src/perception/footage_post_lite.gdshader")
 
 @export var enabled := true:
 	set = set_enabled
@@ -86,6 +89,12 @@ func set_enabled(value: bool) -> void:
 
 func toggle() -> void:
 	set_enabled(not enabled)
+
+
+## Operation 009: 0 = reduced lens/sensor pass, 1 = full.
+func set_effects_quality(level: int) -> void:
+	if _material:
+		_material.shader = POST_SHADER if level >= 1 else POST_SHADER_LITE
 
 
 ## Caps how far the automatic exposure may brighten a dark scene (Operation 005: the

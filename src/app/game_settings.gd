@@ -2,13 +2,16 @@ class_name GameSettings
 extends RefCounted
 ## The player's settings, kept in user://settings.cfg (shared with [MusicDirector], which
 ## stores the music level there itself) and applied at start-up by the menu and the game.
-## Audio: master, music, voice levels, subtitles, Steam Audio. Display: window mode,
-## V-Sync, 3D render scale, shadow quality. Picture: found footage, mouse sensitivity.
+## Audio: master, music, voice levels, subtitles, Steam Audio. Display and graphics
+## (Operation 009): see [GraphicsSettings]. Picture: found footage, mouse sensitivity.
 
 const PATH := "user://settings.cfg"
 const DEFAULTS := {
 	"audio": {"master_db": 0.0, "music_db": 0.0, "music_muted": false, "voice_db": 0.0, "steam_audio": true},
-	"display": {"fullscreen": true, "vsync": true, "render_scale": 1.0, "shadow_quality": 2},
+	"display": {"window_mode": 0, "resolution": "", "vsync": true, "fps_limit": 0, "overlay": false},
+	"graphics": {"preset": 3, "render_scale": 1.0, "upscaler": 0, "texture_quality": 2, "shadow_quality": 3, "gi": 3,
+		"ao": 3, "volumetric": 3, "mirrors": 3, "reflections": 3, "anti_aliasing": 4, "particles": 2,
+		"post_processing": 1, "footage_effects": 1},
 	"game": {"subtitles": true, "found_footage": true, "mouse_sensitivity": 1.0},
 	"controller": {"look_sensitivity": 1.0, "deadzone": 0.15, "invert_y": false, "vibration": true},
 }
@@ -32,26 +35,27 @@ static func set_value(section: String, key: String, value: Variant) -> void:
 	cfg.save(PATH)
 
 
-## Applies the audio levels and the display settings (not the scene-specific ones: found
-## footage, Steam Audio and mouse sensitivity are applied by the game scene).
+## Applies the audio levels and the display and graphics settings (not the scene-specific
+## ones: found footage on/off, Steam Audio and mouse sensitivity are applied by the game scene).
 static func apply(tree: SceneTree) -> void:
 	_bus_db(&"Master", float(get_value("audio", "master_db")))
 	_bus_db(&"Voice", float(get_value("audio", "voice_db")))
-	if DisplayServer.get_name() == "headless":
+	_migrate()
+	GraphicsSettings.apply(tree)
+
+
+## Settings files from before Operation 009 had a fullscreen switch (now a window mode).
+static func _migrate() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) != OK or not cfg.has_section_key("display", "fullscreen"):
 		return
-	var fs := bool(get_value("display", "fullscreen"))
-	var mode := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != mode:
-		DisplayServer.window_set_mode(mode)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(get_value("display", "vsync")) else DisplayServer.VSYNC_DISABLED)
-	if tree:
-		tree.root.scaling_3d_scale = clampf(float(get_value("display", "render_scale")), 0.5, 1.0)
-	var q := clampi(int(get_value("display", "shadow_quality")), 0, 3)
-	var filt: RenderingServer.ShadowQuality = [RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
-			RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q]
-	RenderingServer.directional_soft_shadow_filter_set_quality(filt)
-	RenderingServer.positional_soft_shadow_filter_set_quality(filt)
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096, 4096][q], true)
+	if not cfg.has_section_key("display", "window_mode"):
+		cfg.set_value("display", "window_mode", 0 if bool(cfg.get_value("display", "fullscreen")) else 2)
+	cfg.erase_section_key("display", "fullscreen")
+	for k in ["render_scale", "shadow_quality"]:
+		if cfg.has_section_key("display", k):
+			cfg.erase_section_key("display", k)
+	cfg.save(PATH)
 
 
 static func _bus_db(bus: StringName, db: float) -> void:

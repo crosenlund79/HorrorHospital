@@ -27,6 +27,7 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+	add_child(PerformanceOverlay.new())
 	pause_menu.settings_changed.connect(apply_scene_settings)
 	pause_menu.menu_requested.connect(return_to_menu)
 	pause_menu.quit_requested.connect(quit)
