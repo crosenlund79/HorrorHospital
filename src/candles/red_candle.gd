@@ -262,6 +262,6 @@ func _process(delta: float) -> void:
 	var lean := Vector2(_noise.get_noise_1d(_t * 0.6 + 70.0), _noise.get_noise_1d(_t * 0.6 + 140.0)) * (0.0012 + draft * 0.004)
 	_flame_mat.set_shader_parameter("lean", lean)
 	_light.light_energy = LIGHT_ENERGY * k
-	_wax_light.light_energy = 0.09 * k
+	_wax_light.light_energy = 0.022 * k
 	_light.position = Vector3(lean.x * 3.0, height + 0.035, lean.y * 3.0)
 	_wax_mat.emission_energy_multiplier = 0.1 * k
