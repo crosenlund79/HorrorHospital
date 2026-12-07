@@ -79,7 +79,7 @@ const PARTICLE_SCALES := [0.3, 0.6, 1.0]
 ## Minimal shadows: lamps cast shadows only within this distance of the camera.
 const MINIMAL_SHADOW_DISTANCE := 7.0
 ## Without real-time GI, environments authored with it get this much more ambient light.
-const GI_OFF_AMBIENT := 1.8
+const GI_OFF_AMBIENT := 1.35
 
 static var _cur: Dictionary = {}
 static var _hooked: SceneTree

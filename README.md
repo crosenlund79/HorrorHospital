@@ -193,8 +193,8 @@ Custom (or the preset it then matches).
 | --- | --- | --- | --- | --- | --- |
 | Render resolution / upscaling | 50%, FSR 1 | 75%, FSR 1 | 90%, FSR 1 | 100% | 100% |
 | Texture quality (mip bias, anisotropy, mesh detail) | Low: +1 mip, 2x, coarse LOD | Medium: +0.5, 4x | High: 0, 4x | High | Ultra: 16x, finer LOD |
-| Shadows (filter, sun atlas, lamp atlas) | Minimal: hard, 1024/1024, only the moon and Claire's lighter cast shadows | soft very low, 2048/2048 | soft low, 2048/4096 | soft medium, 4096/8192 | soft high, 8192/8192 (32-bit) |
-| Global illumination (SDFGI, SSIL) | Off | SDFGI half-res, 8 rays; no SSIL | SDFGI half-res, 16 rays; SSIL low | SDFGI 32 rays; SSIL high | SDFGI 64 rays, light every frame, +1 cascade; SSIL ultra full-res |
+| Shadows (filter, sun atlas, lamp atlas) | Minimal: hard, 1024/1024, lamps cast shadows only within 7 m (the moon and Claire's lighter always) | soft very low, 2048/2048 | soft low, 2048/4096 | soft medium, 4096/8192 | soft high, 8192/8192 (32-bit) |
+| Global illumination (SDFGI, SSIL) | Off (a little more flat ambient light instead) | SDFGI half-res, 8 rays; no SSIL | SDFGI half-res, 16 rays; SSIL low | SDFGI 32 rays; SSIL high | SDFGI 64 rays, light every frame, +1 cascade; SSIL ultra full-res |
 | Ambient occlusion (SSAO) | Off | low | medium | high | ultra, full resolution |
 | Volumetric fog and lighting | Off | 64x64x48 | 80x80x64, filtered | 96x96x64, filtered | 128x128x128, filtered |
 | Mirrors | Minimal: 1/4 density (256 px), 1 frame in 3, no reflected lamp shadows or effects | 512 px, 1 in 2 | 900 px, every frame, effects | 1280 px, MSAA 2x | 2048 px, 1.4x density, MSAA 4x |
@@ -211,7 +211,9 @@ the Other Presence, every encounter, Steam Audio and the lights (switches, cords
 lighter) are unchanged. Where an encounter leans on something it turns off: the mirrors still
 reflect (coarsely, a few times a second), so the mirror events and the mannequin in the
 glass still work; the projector's beam, normally light in the fog, is drawn as a faint cone;
-the carnival dust and the lift's mist keep a third of their particles.
+the carnival dust and the lift's mist keep a third of their particles. Without real-time GI the
+ambient light is raised a little so rooms lit by bounced moonlight stay readable, and lamps
+far from Claire stop casting shadows (near ones still do, so walls keep their light out).
 
 **Rendering method** (restart required): Forward+ (intended; everything above), Mobile
 (Vulkan; no SDFGI, SSIL, SSR, volumetric fog or FSR 2; Claire's skin loses its subsurface
