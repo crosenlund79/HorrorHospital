@@ -78,6 +78,8 @@ const MIRROR_LEVELS := [
 const PARTICLE_SCALES := [0.3, 0.6, 1.0]
 ## Minimal shadows: lamps cast shadows only within this distance of the camera.
 const MINIMAL_SHADOW_DISTANCE := 7.0
+## Without real-time GI, environments authored with it get this much more ambient light.
+const GI_OFF_AMBIENT := 1.8
 
 static var _cur: Dictionary = {}
 static var _hooked: SceneTree
@@ -352,6 +354,13 @@ static func _apply_environment(env: Environment) -> void:
 	var rf := int(_val("reflections"))
 	# (only what changes is set: re-setting SDFGI, for one, restarts its convergence)
 	_set_changed(env, "sdfgi_enabled", bool(a["sdfgi"]) and gi >= 1)
+	# without real-time GI the flat ambient light stands in for part of the lost bounce light
+	# (scaled relative to the current value: the basement sets its own while Claire is there)
+	var mult := GI_OFF_AMBIENT if bool(a["sdfgi"]) and gi < 1 else 1.0
+	var was := float(env.get_meta("gfx_ambient", 1.0))
+	if not is_equal_approx(mult, was):
+		env.ambient_light_energy *= mult / was
+		env.set_meta("gfx_ambient", mult)
 	_set_changed(env, "sdfgi_cascades", clampi(int(a["cascades"]) + (1 if gi >= 4 else 0), 1, 8))
 	_set_changed(env, "ssil_enabled", bool(a["ssil"]) and gi >= 2)
 	_set_changed(env, "ssao_enabled", bool(a["ssao"]) and int(_val("ao")) >= 1)
