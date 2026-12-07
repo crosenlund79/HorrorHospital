@@ -273,6 +273,94 @@
    "delay": 0.0,
    "tags": "[whispered disbelief]",
    "text": "Wait... me? ... Am I having a nightmare...?"
+  },
+  {
+   "id": "locked_first",
+   "cue": "locked_room:first",
+   "sound": "vo_claire_locked_first",
+   "delay": 1.6,
+   "tags": "[whispering, frozen]",
+   "text": "...Someone's in there."
+  },
+  {
+   "id": "locked_voice",
+   "cue": "locked_room:voice",
+   "sound": "vo_claire_locked_voice",
+   "delay": 2.4,
+   "tags": "[barely audible, shaken]",
+   "text": "Who... who are you?"
+  },
+  {
+   "id": "locked_hammer",
+   "cue": "locked_room:hammer",
+   "sound": "vo_claire_locked_hammer",
+   "delay": 2.2,
+   "tags": "[breathless, backing away]",
+   "text": "Okay... okay. I'm going."
+  },
+  {
+   "id": "candle_first",
+   "cue": "candles:first",
+   "sound": "vo_claire_candle_first",
+   "delay": 0.8,
+   "tags": "[quietly, uneasy]",
+   "text": "Who lit this?"
+  },
+  {
+   "id": "candle_second",
+   "cue": "candles:second",
+   "sound": "vo_claire_candle_second",
+   "delay": 0.8,
+   "tags": "[whispering]",
+   "text": "Another one..."
+  },
+  {
+   "id": "candle_pentagram",
+   "cue": "candles:pentagram",
+   "sound": "vo_claire_candle_pentagram",
+   "delay": 1.5,
+   "tags": "[shaking, barely a whisper]",
+   "text": "No... no, no, no..."
+  },
+  {
+   "id": "temptation_pills",
+   "cue": "temptation:pills",
+   "sound": "vo_claire_temptation_pills",
+   "delay": 0.6,
+   "tags": "[a quiet, relieved exhale]",
+   "text": "Just one. Just to steady my hands."
+  },
+  {
+   "id": "temptation_pen",
+   "cue": "temptation:pen",
+   "sound": "vo_claire_temptation_pen",
+   "delay": 0.6,
+   "tags": "[confused, quiet]",
+   "text": "That's my pen... How is that here?"
+  },
+  {
+   "id": "temptation_page",
+   "cue": "temptation:page",
+   "sound": "vo_claire_temptation_page",
+   "delay": 0.8,
+   "tags": "[reading under her breath, unsettled]",
+   "text": "This is mine. I wrote this."
+  },
+  {
+   "id": "temptation_scare",
+   "cue": "temptation:scare",
+   "sound": "vo_claire_temptation_scare",
+   "delay": 2.5,
+   "tags": "[shaken, angry at herself]",
+   "text": "Stupid. Stupid..."
+  },
+  {
+   "id": "sanity_low",
+   "cue": "sanity:low",
+   "sound": "vo_claire_sanity_low",
+   "delay": 0.5,
+   "tags": "[whispering to herself, trembling]",
+   "text": "Breathe, Claire. Just breathe."
   }
  ]
 }

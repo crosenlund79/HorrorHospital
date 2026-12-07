@@ -94,6 +94,30 @@ const LEVELS := {
 	"carnival_mannequin_emergence": [-12.0, 0.0, 0.0], "carnival_mannequin_disintegration": [-20.0, 0.0, 0.0],
 	# Operation 006: the camera's glimpses and the staff quarters' projector
 	"mannequin_subtle_joint_creak": [-38.0, 2.0, 0.06], "projector_8mm_loop": [-27.0, 0.0, 0.0],
+	# Operation 011: the locked room, the red candles, the Temptation
+	"lr_knock_claire": [-20.0, 1.5, 0.05], "lr_knock_inside": [-18.0, 1.5, 0.04],
+	"lr_scratch_inside": [-24.0, 1.0, 0.03], "lr_drag_furniture": [-22.0, 1.0, 0.03],
+	"lr_hammer": [-7.0, 0.5, 0.02], "lr_voice_go_away": [-26.0, 0.0, 0.0], "lr_voice_go_away_claire": [-26.0, 0.0, 0.0],
+	"cnd_heavy_impact": [-6.0, 0.5, 0.02], "cnd_impact_sub": [-9.0, 0.0, 0.0],
+	"cnd_ignite": [-31.0, 1.5, 0.05], "cnd_flames_out": [-30.0, 0.0, 0.0],
+	"tmp_roll_glass": [-31.0, 0.0, 0.0], "tmp_roll_pen": [-33.0, 0.0, 0.0],
+	"tmp_pickup_pills": [-27.0, 1.5, 0.04], "tmp_pickup_pen": [-29.0, 1.5, 0.04], "tmp_pickup_paper": [-29.0, 1.5, 0.04],
+}
+
+## Operation 011: existing sounds that stand in for a logical sound that has no files of
+## its own (yet). The stand-in plays at the logical sound's level; files supplied later
+## under the logical name (template_, _inbox or custom/) take over automatically.
+const ALIASES := {
+	"lr_scratch_inside": ["enc_drain_scratch", "scratch"],
+	"lr_drag_furniture": ["amb_distance_scrape"],
+	"lr_hammer": ["door_pound"],
+	"lr_voice_go_away": ["amb_whisper"],
+	"lr_voice_go_away_claire": ["amb_whisper"],
+	"cnd_heavy_impact": ["mq_collapse_heavy"],
+	"cnd_impact_sub": ["enc_cane_impact_sub"],
+	"cnd_ignite": ["lighter_strike"],
+	"cnd_flames_out": ["lighter_close"],
+	"tmp_pickup_pen": ["player_hand_contact"],
 }
 
 var _pool: Array[SpatialEmitter] = []
@@ -137,13 +161,24 @@ static func has_sound(sound: String) -> bool:
 	return not AssetResolver.shared().get_audio_set(sound).is_empty()
 
 
+## The name whose files actually play for [param sound]: itself when it has files,
+## else its first available stand-in from [constant ALIASES], else "".
+static func resolve(sound: String) -> String:
+	if has_sound(sound):
+		return sound
+	for alt: String in ALIASES.get(sound, []):
+		if has_sound(alt):
+			return alt
+	return ""
+
+
 # ---------------------------------------------------------------- spatial
 
 ## Plays one variation of [param sound] once at [param where] (a Vector3, or a Node3D the
 ## sound follows while it plays). Returns the emitter used, or null when the sound is
 ## missing.
 func play_at(sound: String, where: Variant, opts := {}) -> SpatialEmitter:
-	if not has_sound(sound):
+	if resolve(sound) == "":
 		return null
 	var delay: float = opts.get("delay", 0.0)
 	if delay > 0.0:
@@ -174,7 +209,7 @@ func play_stream_at(stream: AudioStream, where: Variant, opts := {}) -> SpatialE
 ## Starts a looping sound at [param where] on its own emitter (not pooled). Stop it with
 ## [method release]. Returns null when the sound is missing.
 func loop_at(sound: String, where: Variant, opts := {}) -> SpatialEmitter:
-	if not has_sound(sound):
+	if resolve(sound) == "":
 		return null
 	var e := _make_emitter("Loop_" + sound, true, opts.get("steam", "interior"))
 	_configure(e, sound, opts)
@@ -412,7 +447,7 @@ func _free_when_done(e: SpatialEmitter) -> void:
 
 func _configure(e: SpatialEmitter, sound: String, opts: Dictionary) -> void:
 	var lv := level(sound)
-	e.set_sounds(PackedStringArray([sound]))
+	e.set_sounds(PackedStringArray([resolve(sound)]))
 	e.volume_db = opts.get("volume_db", lv[0]) + opts.get("gain_db", 0.0)
 	e.volume_variation_db = opts.get("volume_variation_db", lv[1])
 	e.pitch_variation = opts.get("pitch_variation", lv[2])

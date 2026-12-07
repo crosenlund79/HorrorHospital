@@ -18,6 +18,9 @@ extends Node3D
 
 signal departed(floor: int)
 signal arrived(floor: int)
+## Operation 011: the car has started moving; [param halting] is true when the black
+## hands encounter will stop it on the way (nothing else may run on that journey).
+signal journey_started(target: int, with_player: bool, halting: bool)
 
 const GROUP := &"elevator"
 const FLOOR_Y := {3: 0.0, -1: -14.4}
@@ -51,6 +54,8 @@ var car: Node3D
 var lamp: OmniLight3D
 var buttons: Array[ElevatorButton] = []
 var hands: ElevatorHandsEncounter
+## Operation 011: while above 0 the doors stay shut on arrival (the red candles).
+var hold_doors := 0
 
 var _car_doors: Array[Node3D] = []
 var _car_door_x: Array[float] = []
@@ -270,6 +275,7 @@ func travel(target: int, with_player := true) -> void:
 	await get_tree().create_timer(1.1, false).timeout
 	_start_loops()
 	var halt := descending and with_player and _roll_hands()
+	journey_started.emit(target, with_player, halt and hands != null)
 	if halt and hands:
 		await move_to(HALT_Y, true)
 		await hands.run_in(self)
@@ -283,6 +289,8 @@ func travel(target: int, with_player := true) -> void:
 	floor = target
 	_show_level(target)
 	await get_tree().create_timer(0.9, false).timeout
+	while hold_doors > 0 and is_inside_tree():
+		await get_tree().process_frame
 	if ad:
 		ad.play_at("elev_bell", car.to_global(Vector3(0.0, 2.2, 0.5)))
 	arrived.emit(target)
