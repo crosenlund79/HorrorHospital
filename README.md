@@ -55,9 +55,10 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 - **Visual fidelity (Operation 007):** each room has its own light: cool moonbeams through
   the north windows print the glazing bars on the floor (and hang in the air in the shared
   ward and room A), soft sky light through the others, a warm sodium glow and grey sky down
-  the corridor from its end window, and the nurses' desk lamp (on whenever the ward has
-  power) spilling warm light through the station's hatch. Enamel shades over the corridor,
-  ward and staff bulbs keep the ceilings dark. Decay is local (`tools/gen_decay_map.py`):
+  the corridor from its end window and moonlight carrying out of the rooms' open doors, and the
+  nurses' desk lamp (on whenever the ward has power) spilling warm light through the station's
+  hatch. Enamel shades over the corridor, ward and staff bulbs keep the ceilings dark. Decay is
+  local (`tools/gen_decay_map.py`):
   room A is almost untouched, the shared ward has lost part of its ceiling over a bed, the
   bathroom is wet and mouldy, the burn ward is blackened by soot that also escaped into the
   corridor; each room has its own paint scheme. Decals add water stains, ceiling leaks,
