@@ -42,10 +42,11 @@ func test_glass_and_exterior_materials_are_assigned() -> void:
 func test_soundscape_emitters_use_steam_audio() -> void:
 	var emitters := get_tree().get_nodes_in_group(SpatialEmitter.GROUP)
 	# 7 rain-on-glass, 7 outside rain, 3 wind, 2 drips, 4 scratch, thunder, footsteps, 4 per mannequin
-	# (x3 roaming + the staff quarters' crumpled fixture, Operation 006);
+	# (x3 roaming + the staff quarters' crumpled fixture, Operation 006), the Other Presence's
+	# voice and footsteps (Operation 008);
 	# AudioDirector loops and one-shots (bulb and fuse-board hum, ambience) come and go
 	var fixed := emitters.filter(func(e): return not (String(e.name).begins_with("Loop_") or String(e.name).begins_with("OneShot")))
-	assert_eq(fixed.size(), 41)
+	assert_eq(fixed.size(), 43)
 	for e in emitters:
 		assert_eq((e as SpatialEmitter).get_effective_backend(), SpatialEmitter.Backend.STEAM_AUDIO, e.name)
 
