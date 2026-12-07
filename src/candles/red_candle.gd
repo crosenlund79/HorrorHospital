@@ -23,6 +23,7 @@ var draft := 0.25
 var _flame: MeshInstance3D
 var _flame_mat: ShaderMaterial
 var _light: OmniLight3D
+var _wax_light: OmniLight3D
 ## The wax is on its own render layer, which candle flames do not light: a flame a few
 ## centimetres above it would otherwise burn the wax out to pink. Room lights, the lighter
 ## and the wax's own faint glow still show it.
@@ -139,6 +140,18 @@ func _build() -> void:
 	_light.position = Vector3(0.0, height + 0.035, 0.0)
 	_light.visible = false
 	add_child(_light)
+	# the wax's own light: a faint, shadowless glow from the flame, on the wax only,
+	# brightest at the rim of the cup and falling off down the sides
+	_wax_light = OmniLight3D.new()
+	_wax_light.name = "WaxLight"
+	_wax_light.light_color = Color(1.0, 0.5, 0.25)
+	_wax_light.light_energy = 0.0
+	_wax_light.omni_range = 0.3
+	_wax_light.omni_attenuation = 2.2
+	_wax_light.light_cull_mask = WAX_LAYER
+	_wax_light.position = Vector3(0.0, height + 0.03, 0.0)
+	_wax_light.visible = false
+	add_child(_wax_light)
 
 
 ## The wax body as a lathe: straight sides, a rounded shoulder and a shallow cup on top.
@@ -187,6 +200,7 @@ func light_up(animate := true) -> void:
 	lit = true
 	_flame.visible = true
 	_light.visible = true
+	_wax_light.visible = true
 	if animate:
 		flame_level = 0.05
 		var ad := AudioDirector.of(get_tree())
@@ -233,6 +247,7 @@ func _process(delta: float) -> void:
 	if not lit and flame_level <= 0.0:
 		_flame.visible = false
 		_light.visible = false
+		_wax_light.visible = false
 		_wax_mat.emission_energy_multiplier = 0.0
 		return
 	# the odd gutter: the flame shrinks and recovers over half a second
@@ -247,5 +262,6 @@ func _process(delta: float) -> void:
 	var lean := Vector2(_noise.get_noise_1d(_t * 0.6 + 70.0), _noise.get_noise_1d(_t * 0.6 + 140.0)) * (0.0012 + draft * 0.004)
 	_flame_mat.set_shader_parameter("lean", lean)
 	_light.light_energy = LIGHT_ENERGY * k
+	_wax_light.light_energy = 0.09 * k
 	_light.position = Vector3(lean.x * 3.0, height + 0.035, lean.y * 3.0)
 	_wax_mat.emission_energy_multiplier = 0.1 * k
