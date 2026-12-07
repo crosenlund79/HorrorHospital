@@ -67,7 +67,7 @@ func _ready() -> void:
 	# performance: its shadow is drawn only nearby; from far away the light fades out
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 14.0
-	light.distance_fade_shadow = 8.0
+	light.distance_fade_shadow = 5.0
 	light.distance_fade_length = 3.0
 	light.light_volumetric_fog_energy = 0.4
 	light.light_cull_mask = 0xFFFFF & ~HospitalRoom.GLASS_LAYER

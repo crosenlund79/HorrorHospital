@@ -512,7 +512,7 @@ distance_fade_length = 4.0
 [node name="MoonRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, 5.17311, 4.22789, -11.0332)
 light_color = Color(0.55, 0.64, 0.9, 1)
-light_energy = 3.6
+light_energy = 4.6
 light_indirect_energy = 1.0
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0
@@ -577,7 +577,7 @@ spot_angle_attenuation = 1.2
 [node name="SkyGlowRoomB" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1, 0, 0, 0, 0.892, 0.451, 0, 0.451, -0.892, 6.1, 2.15, -7.1)
 light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 0.65
+light_energy = 0.95
 light_indirect_energy = 0.8
 light_cull_mask = 1048573
 light_volumetric_fog_energy = 0.0

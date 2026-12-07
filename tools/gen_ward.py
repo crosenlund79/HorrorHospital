@@ -280,7 +280,7 @@ NG = [[-1, 0, 0], [0, 0.892, 0.451], [0, 0.451, -0.892]]
 NG_ROWS = [[NG[0][0], NG[1][0], NG[2][0]], [NG[0][1], NG[1][1], NG[2][1]], [NG[0][2], NG[1][2], NG[2][2]]]
 # Operation 007: the soft sky through each window (the moon's beams are separate, below);
 # stronger than before so no room is a black box, but the basement keeps its darkness
-SKY_ENERGY = {"Ward0": 0.9, "Ward1": 0.9, "RoomA": 0.8, "RoomB": 0.65, "Nurses": 1.1, "Bath": 1.2,
+SKY_ENERGY = {"Ward0": 0.9, "Ward1": 0.9, "RoomA": 0.8, "RoomB": 0.95, "Nurses": 1.1, "Bath": 1.2,
               "CorridorEnd": 1.0}
 def look_basis(d):
     """Rows of a basis whose -Z points along d (for TR)."""
@@ -308,7 +308,7 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
     pos = tuple(target[i] - d[i] * 5.0 for i in range(3))
     node("Moon" + name, "SpotLight3D", "Lights", props={
         "transform": TR(pos, look_basis(d)), "light_color": col((0.55, 0.64, 0.9)),
-        "light_energy": "%g" % (5.0 if name != "RoomB" else 3.6), "light_indirect_energy": "1.0",
+        "light_energy": "%g" % (5.0 if name != "RoomB" else 4.6), "light_indirect_energy": "1.0",
         "light_cull_mask": "1048573", "light_volumetric_fog_energy": "%g" % MOON_FOG.get(name, 0.0),
         "light_size": "0.06", "shadow_enabled": "true", "shadow_blur": "0.8", "shadow_bias": "0.03",
         "spot_range": "11.0", "spot_attenuation": "0.4", "spot_angle": "13.0", "spot_angle_attenuation": "0.6",
