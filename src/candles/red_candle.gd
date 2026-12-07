@@ -23,6 +23,10 @@ var draft := 0.25
 var _flame: MeshInstance3D
 var _flame_mat: ShaderMaterial
 var _light: OmniLight3D
+## The wax is on its own render layer, which candle flames do not light: a flame a few
+## centimetres above it would otherwise burn the wax out to pink. Room lights, the lighter
+## and the wax's own faint glow still show it.
+const WAX_LAYER := 1 << 16
 var _wax_mat: StandardMaterial3D
 var _noise := FastNoiseLite.new()
 var _t := 0.0
@@ -49,7 +53,7 @@ func is_lit() -> bool:
 
 func _build() -> void:
 	_wax_mat = StandardMaterial3D.new()
-	_wax_mat.albedo_color = Color(0.42, 0.015, 0.025)
+	_wax_mat.albedo_color = Color(0.36, 0.012, 0.02)
 	_wax_mat.roughness = 0.38
 	_wax_mat.metallic_specular = 0.35
 	_wax_mat.subsurf_scatter_enabled = true
@@ -62,6 +66,7 @@ func _build() -> void:
 	body.name = "Wax"
 	body.mesh = _lathe()
 	body.material_override = _wax_mat
+	body.layers = WAX_LAYER
 	add_child(body)
 	# drips: thin capsules down the side, a few pooled at the foot
 	for i in _rng.randi_range(3, 5):
@@ -73,6 +78,7 @@ func _build() -> void:
 		cap.rings = 2
 		d.mesh = cap
 		d.material_override = _wax_mat
+		d.layers = WAX_LAYER
 		var a := _rng.randf() * TAU
 		d.position = Vector3(cos(a) * radius * 0.97, height - 0.012 - cap.height * 0.5, sin(a) * radius * 0.97)
 		d.rotation = Vector3(0, -a, _rng.randf_range(-0.05, 0.05))
@@ -85,6 +91,7 @@ func _build() -> void:
 	cyl.radial_segments = 20
 	foot.mesh = cyl
 	foot.material_override = _wax_mat
+	foot.layers = WAX_LAYER
 	foot.position.y = 0.002
 	add_child(foot)
 	# wick
@@ -126,6 +133,8 @@ func _build() -> void:
 	_light.omni_attenuation = 1.5
 	_light.shadow_enabled = true
 	_light.light_size = 0.015
+	_light.light_cull_mask = 0xFFFFF & ~WAX_LAYER
+	_light.shadow_opacity = 0.8
 	_light.shadow_bias = 0.04
 	_light.position = Vector3(0.0, height + 0.035, 0.0)
 	_light.visible = false
@@ -239,4 +248,4 @@ func _process(delta: float) -> void:
 	_flame_mat.set_shader_parameter("lean", lean)
 	_light.light_energy = LIGHT_ENERGY * k
 	_light.position = Vector3(lean.x * 3.0, height + 0.035, lean.y * 3.0)
-	_wax_mat.emission_energy_multiplier = 0.06 * k
+	_wax_mat.emission_energy_multiplier = 0.1 * k

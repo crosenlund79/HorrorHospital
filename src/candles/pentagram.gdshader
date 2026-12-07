@@ -32,11 +32,11 @@ void fragment() {
 		d = min(d, seg(p, points[i], points[(i + 2) % 5]));
 	}
 	float n = noise(p * 90.0) * 0.6 + noise(p * 23.0) * 0.4;
-	float w = 0.006 + n * 0.006;
+	float w = 0.011 + n * 0.009;
 	float line = 1.0 - smoothstep(w * 0.4, w, d);
 	float halo = (1.0 - smoothstep(0.0, w * 4.0, d)) * 0.35;
 	float a = clamp(line * (0.65 + 0.35 * n) + halo * n, 0.0, 1.0) * fade;
 	ALBEDO = vec3(0.025, 0.02, 0.018);
 	ROUGHNESS = 0.95;
-	ALPHA = a * 0.85;
+	ALPHA = a * 0.95;
 }

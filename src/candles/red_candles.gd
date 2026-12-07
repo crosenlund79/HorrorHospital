@@ -436,7 +436,7 @@ func _show_star(car: Node3D, pts: Array[Vector3]) -> void:
 	_star.material_override = m
 	_star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	car.add_child(_star)
-	_star.position = centre + Vector3.UP * 0.003
+	_star.position = centre + Vector3.UP * 0.008
 	var tw := create_tween()
 	tw.tween_method(func(v: float): m.set_shader_parameter("fade", v), 0.0, 1.0, 4.0)
 
