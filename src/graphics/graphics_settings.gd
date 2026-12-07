@@ -76,6 +76,8 @@ const MIRROR_LEVELS := [
 ]
 ## Fraction of particles that encounters emit, per environmental particle level.
 const PARTICLE_SCALES := [0.3, 0.6, 1.0]
+## Minimal shadows: lamps cast shadows only within this distance of the camera.
+const MINIMAL_SHADOW_DISTANCE := 7.0
 
 static var _cur: Dictionary = {}
 static var _hooked: SceneTree
@@ -364,15 +366,26 @@ static func _set_changed(o: Object, prop: String, v: Variant) -> void:
 		o.set(prop, v)
 
 
-## At minimal shadow quality only the moon and Claire's own light cast shadows; otherwise
-## each light keeps the shadow it was authored with.
+## At minimal shadow quality the lamps keep their shadows only close to the camera (they
+## fade out within MINIMAL_SHADOW_DISTANCE), so nearby walls still stop their light while
+## distant lamps render no shadow maps; Claire's own light always casts shadows. Otherwise
+## each light keeps the shadow and distance fade it was authored with.
 static func _apply_light_shadow(light: Light3D) -> void:
 	if not light.has_meta("gfx_shadow"):
-		light.set_meta("gfx_shadow", light.shadow_enabled)
-	var authored := bool(light.get_meta("gfx_shadow"))
-	if int(_val("shadow_quality")) > 0:
-		light.shadow_enabled = authored
-		return
+		light.set_meta("gfx_shadow", [light.shadow_enabled, light.distance_fade_enabled,
+			light.distance_fade_begin, light.distance_fade_shadow, light.distance_fade_length])
+	var a: Array = light.get_meta("gfx_shadow")
+	light.shadow_enabled = bool(a[0])
 	var players := light.get_tree().get_nodes_in_group(&"player")
 	var own := not players.is_empty() and (players[0] as Node).is_ancestor_of(light)
-	light.shadow_enabled = authored and own
+	if int(_val("shadow_quality")) > 0 or own or not bool(a[0]):
+		light.distance_fade_enabled = bool(a[1])
+		light.distance_fade_begin = float(a[2])
+		light.distance_fade_shadow = float(a[3])
+		light.distance_fade_length = float(a[4])
+		return
+	light.distance_fade_enabled = true
+	if not bool(a[1]):
+		light.distance_fade_begin = 4096.0     # the light itself does not fade
+	light.distance_fade_shadow = minf(float(a[3]) if bool(a[1]) else 1e9, MINIMAL_SHADOW_DISTANCE)
+	light.distance_fade_length = 2.0
