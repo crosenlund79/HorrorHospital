@@ -2,8 +2,9 @@ class_name DevTools
 extends CanvasLayer
 ## Developer tools (Operation 008): F10 opens a panel at the right of the screen while the
 ## game keeps running, so things can be tuned while playing. The mouse is freed and the
-## view held still while it is open; walking still works. One tab per category; the only
-## category so far is the Other Presence ([OtherPresence]).
+## view held still while it is open; walking still works. One tab per category: the Other
+## Presence ([OtherPresence]); since Operation 011 also the Locked Room ([LockedRoom]),
+## the Red Candles ([RedCandles]), the Temptation ([Temptation]) and Sanity ([Sanity]).
 
 const LAYER := 110
 const WIDTH := 470.0
@@ -57,6 +58,22 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 4)
 	scroll.add_child(box)
 	_build_presence(box)
+	_build_locked_room(_tab(tabs, "Locked Room"))
+	_build_candles(_tab(tabs, "Candles"))
+	_build_temptation(_tab(tabs, "Temptation"))
+	_build_sanity(_tab(tabs, "Sanity"))
+
+
+func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = title
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 4)
+	scroll.add_child(box)
+	return box
 
 
 func is_open() -> bool:
@@ -95,6 +112,7 @@ func _process(_delta: float) -> void:
 		_presence = OtherPresence.of(get_tree())
 		if _presence:
 			_refresh_from_presence()
+	_process_op011()
 	if _presence:
 		_status.text = _presence.status_text()
 		if not _anxiety.has_focus():
@@ -326,3 +344,241 @@ func _slider(box: VBoxContainer, label: String, lo: float, hi: float, step: floa
 	if key != "":
 		_sliders[key] = s
 	return s
+
+
+# ---------------------------------------------------------------- Operation 011
+
+var _lr_status: Label
+var _cnd_status: Label
+var _tmp_status: Label
+var _san_status: Label
+var _san_value: HSlider
+var _cfg_sliders: Array = []      # [HSlider, target Callable -> Object, key]
+
+
+func _status_label(box: VBoxContainer) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.y = 44
+	l.add_theme_font_size_override("font_size", 13)
+	box.add_child(l)
+	return l
+
+
+func _note(box: VBoxContainer, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 12)
+	l.modulate = Color(0.75, 0.75, 0.75)
+	box.add_child(l)
+
+
+func _process_op011() -> void:
+	var lr := LockedRoom.of(get_tree())
+	if _lr_status:
+		_lr_status.text = lr.status_text() if lr else "(no locked room in this scene)"
+	var rc := get_tree().get_first_node_in_group(&"red_candles_encounter") as RedCandles
+	if _cnd_status:
+		_cnd_status.text = rc.status_text() if rc else "(no candles in this scene)"
+	var t := Temptation.of(get_tree())
+	if _tmp_status:
+		_tmp_status.text = t.status_text() if t else "(no Temptation in this scene)"
+	var s := Sanity.of(get_tree())
+	if _san_status:
+		if s:
+			_san_status.text = "Sanity %.1f / 100%s%s" % [s.value, " · in the dark" if s.is_dark() else "",
+				" · frozen" if s.frozen else ""]
+		else:
+			_san_status.text = "(no sanity in this scene)"
+		if s and not _san_value.has_focus():
+			_updating = true
+			_san_value.value = s.value
+			_updating = false
+
+
+func _build_locked_room(box: VBoxContainer) -> void:
+	_lr_status = _status_label(box)
+	_note(box, "The mortuary doors at the west end of the basement corridor. Answers play there, behind the doors (go down to hear them in place).")
+	_heading(box, "Answer now")
+	var names: Array = LockedRoom.RESPONSE_NAMES
+	for i in range(0, names.size(), 2):
+		var row := HBoxContainer.new()
+		for j in range(i, mini(i + 2, names.size())):
+			var k := j
+			_button(row, String(names[j]), func():
+				var lr := LockedRoom.of(get_tree())
+				if lr:
+					lr.respond(k, PackedFloat64Array([0.0, 0.45, 0.9])))
+		box.add_child(row)
+	_heading(box, "Knock (as Claire) and let it choose")
+	var row2 := HBoxContainer.new()
+	_button(row2, "Knock ×3", func(): _knock([0.0, 0.42, 0.84]))
+	_button(row2, "Knock-knock … knock", func(): _knock([0.0, 0.25, 1.0]))
+	box.add_child(row2)
+	var row3 := HBoxContainer.new()
+	_options(box, "Next answer", ["(chosen as usual)"] + names, func(i: int):
+		var lr := LockedRoom.of(get_tree())
+		if lr:
+			lr.forced = i - 1)
+	_button(row3, "Reset (forget all knocking)", func():
+		var lr := LockedRoom.of(get_tree())
+		if lr:
+			lr.reset())
+	box.add_child(row3)
+
+
+func _knock(times: Array) -> void:
+	var lr := LockedRoom.of(get_tree())
+	if lr:
+		lr.knock_pattern(PackedFloat64Array(times))
+
+
+func _build_candles(box: VBoxContainer) -> void:
+	_cnd_status = _status_label(box)
+	_note(box, "Stages 1 and 2 place a lit candle in a room Claire is not in (out of her sight). Stage 3 arms the next elevator journey with Claire inside (the black hands are held off for it).")
+	var row := HBoxContainer.new()
+	for n in [1, 2, 3]:
+		var k: int = n
+		_button(row, ["", "1: first candle", "2: second candle", "3: arm the elevator"][k], func():
+			var rc := get_tree().get_first_node_in_group(&"red_candles_encounter") as RedCandles
+			if rc:
+				rc.force_stage(k))
+	box.add_child(row)
+
+
+func _build_temptation(box: VBoxContainer) -> void:
+	_tmp_status = _status_label(box)
+	_heading(box, "Spawn")
+	var row := HBoxContainer.new()
+	for k in ["pills", "pen", "page"]:
+		var kind: String = k
+		_button(row, "Lying: " + kind, func():
+			var t := Temptation.of(get_tree())
+			if t:
+				t.spawn_stationary(kind, true))
+	box.add_child(row)
+	var row2 := HBoxContainer.new()
+	_button(row2, "Rolling (harmless)", func():
+		var t := Temptation.of(get_tree())
+		if t:
+			t.spawn_mover(false, true))
+	_button(row2, "Rolling (ends in a scare)", func():
+		var t := Temptation.of(get_tree())
+		if t:
+			t.spawn_mover(true, true))
+	box.add_child(row2)
+	_note(box, "Lying objects go beside a route point anywhere; rolling ones start at the corridor point of the pursuit nearest Claire.")
+	_heading(box, "Force a Temptation scare now")
+	var row3 := HBoxContainer.new()
+	for v in ["", "door", "breath"]:
+		var vv: String = v
+		_button(row3, "any" if vv == "" else vv, func():
+			var t := Temptation.of(get_tree())
+			if t:
+				t.force_scare(vv))
+	box.add_child(row3)
+	var row4 := HBoxContainer.new()
+	for v in ["snatch", "mannequin", "bulb"]:
+		var vv: String = v
+		_button(row4, vv, func():
+			var t := Temptation.of(get_tree())
+			if t:
+				t.force_scare(vv))
+	box.add_child(row4)
+	_heading(box, "Settings (saved with Save)")
+	var t := Temptation.of(get_tree())
+	var ranges := {
+		"reward_pills": [0, 40, 1], "reward_pen": [0, 40, 1], "reward_page": [0, 40, 1],
+		"stationary_count": [0, 15, 1], "mover_count": [0, 4, 1], "mover_share": [0, 1, 0.05],
+		"respawn_after": [20, 600, 10], "trigger_distance": [1, 8, 0.1], "roll_speed": [0.3, 4, 0.1],
+		"wait_distance": [3, 15, 0.5], "resume_distance": [1, 10, 0.5], "scare_chance": [0, 1, 0.01],
+		"safe_pursuits": [0, 10, 1],
+	}
+	_cfg_block(box, ranges, func(): return Temptation.of(get_tree()))
+	var row5 := HBoxContainer.new()
+	_button(row5, "Save", func():
+		var tt := Temptation.of(get_tree())
+		if tt:
+			tt.save_settings())
+	_button(row5, "Defaults", func():
+		var tt := Temptation.of(get_tree())
+		if tt:
+			tt.cfg = Temptation.DEFAULTS.duplicate()
+			_refresh_cfg())
+	box.add_child(row5)
+	if t == null:
+		_note(box, "(no Temptation in this scene)")
+
+
+func _build_sanity(box: VBoxContainer) -> void:
+	_san_status = _status_label(box)
+	_san_value = _slider(box, "Sanity", 0, 100, 0.5, func(x: float):
+		var s := Sanity.of(get_tree())
+		if s:
+			s.set_value(x))
+	var row := HBoxContainer.new()
+	var freeze := CheckBox.new()
+	freeze.text = "Freeze"
+	freeze.toggled.connect(func(v: bool):
+		var s := Sanity.of(get_tree())
+		if s:
+			s.frozen = v)
+	row.add_child(freeze)
+	for d in [-20, -5, 5, 20]:
+		var dd: int = d
+		_button(row, ("%+d" % dd), func(): Sanity.apply(get_tree(), dd))
+	box.add_child(row)
+	_heading(box, "Settings (saved with Save)")
+	var ranges := {
+		"start": [0, 100, 1], "drain_per_min": [0, 5, 0.1], "dark_drain_per_min": [0, 10, 0.1],
+		"encounter_loss": [0, 30, 0.5], "effects_below": [0, 100, 1], "effect_strength": [0, 2, 0.05],
+		"whispers_below": [0, 100, 1], "whisper_interval": [10, 300, 5],
+	}
+	_cfg_block(box, ranges, func(): return Sanity.of(get_tree()))
+	var en := CheckBox.new()
+	en.text = "Enabled"
+	var s0 := Sanity.of(get_tree())
+	en.button_pressed = bool(s0.cfg["enabled"]) if s0 else true
+	en.toggled.connect(func(v: bool):
+		var s := Sanity.of(get_tree())
+		if s:
+			s.cfg["enabled"] = v)
+	box.add_child(en)
+	var row2 := HBoxContainer.new()
+	_button(row2, "Save", func():
+		var s := Sanity.of(get_tree())
+		if s:
+			s.save_settings())
+	_button(row2, "Defaults", func():
+		var s := Sanity.of(get_tree())
+		if s:
+			s.cfg = Sanity.DEFAULTS.duplicate()
+			_refresh_cfg())
+	box.add_child(row2)
+
+
+## One slider per key of a node's [code]cfg[/code] dictionary.
+func _cfg_block(box: VBoxContainer, ranges: Dictionary, target: Callable) -> void:
+	for key: String in ranges:
+		var r: Array = ranges[key]
+		var k := key
+		var s := _slider(box, key.replace("_", " "), r[0], r[1], r[2], func(x: float):
+			var o: Object = target.call()
+			if o:
+				var cfg: Dictionary = o.get("cfg")
+				if typeof(cfg.get(k)) == TYPE_INT:
+					cfg[k] = int(x)
+				else:
+					cfg[k] = x)
+		_cfg_sliders.append([s, target, k])
+	_refresh_cfg()
+
+
+func _refresh_cfg() -> void:
+	_updating = true
+	for e: Array in _cfg_sliders:
+		var o: Object = (e[1] as Callable).call()
+		if o:
+			(e[0] as HSlider).value = float((o.get("cfg") as Dictionary).get(e[2], 0.0))
+	_updating = false

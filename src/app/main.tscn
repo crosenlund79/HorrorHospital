@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -28,6 +28,10 @@
 [ext_resource type="Script" path="res://src/projector/projector_room.gd" id="26"]
 [ext_resource type="Script" path="res://src/presence/other_presence.gd" id="27"]
 [ext_resource type="Script" path="res://src/devtools/dev_tools.gd" id="28"]
+[ext_resource type="Script" path="res://src/sanity/sanity.gd" id="29"]
+[ext_resource type="Script" path="res://src/locked_room/locked_room.gd" id="30"]
+[ext_resource type="Script" path="res://src/candles/red_candles.gd" id="31"]
+[ext_resource type="Script" path="res://src/temptation/temptation.gd" id="32"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -134,9 +138,22 @@ script = ExtResource("25")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.25, 0.616, 2.85)
 script = ExtResource("26")
 
+[node name="RedCandles" type="Node3D" parent="Encounters"]
+script = ExtResource("31")
+
 [node name="Elevator" parent="." instance=ExtResource("22")]
 
 [node name="Basement" parent="." instance=ExtResource("23")]
+
+[node name="LockedRoom" type="Node3D" parent="Basement"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -1.2)
+script = ExtResource("30")
+
+[node name="Sanity" type="Node" parent="."]
+script = ExtResource("29")
+
+[node name="Temptation" type="Node3D" parent="."]
+script = ExtResource("32")
 
 [node name="PrologueEnd" type="Node" parent="."]
 script = ExtResource("19")

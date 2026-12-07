@@ -59,6 +59,7 @@ var _hands_saved := -1.0
 func _ready() -> void:
 	once = false
 	super._ready()
+	add_to_group(&"red_candles_encounter")
 	_rng.randomize()
 	first_after = _rng.randf_range(75.0, 150.0)
 	second_after = _rng.randf_range(120.0, 240.0)
@@ -172,6 +173,11 @@ func _level_parent(basement: bool) -> Node3D:
 
 
 func _room_of(at: Vector3) -> String:
+	return room_at(at)
+
+
+## The ward room containing [param at] ("" in the corridor or elsewhere).
+static func room_at(at: Vector3) -> String:
 	for r in ROOMS:
 		if (ROOMS[r] as AABB).has_point(at + Vector3.UP * 0.5):
 			return r
@@ -234,7 +240,7 @@ func run() -> void:
 	var tw := create_tween()
 	tw.tween_property(e, "_lamp_level", 0.62, 6.0)
 	# 1. a lit candle on the floor, where nobody was looking
-	var first := _least_seen(car, pts, 6.0)
+	var first: int = await _least_seen(car, pts, 6.0)
 	var order := _star_order(first)
 	var c0 := _car_candle(car, pts[first])
 	c0.light_up(false)

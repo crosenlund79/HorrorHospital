@@ -231,6 +231,12 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
 			if near < float(cfg["trigger_distance"]) and _ctx.is_seen(PackedVector3Array([global_position + Vector3.UP * 0.03]), 0.0):
+				if t:
+					route = t.current_route(self)
+					_dist = 0.0
+				if route.size() < 2:
+					state = State.RESTING     # its way is shut: it simply stays
+					return
 				state = State.ROLLING
 				_start_loop()
 		State.WAITING:
