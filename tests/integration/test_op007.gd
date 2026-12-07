@@ -28,7 +28,8 @@ func test_ward_surfaces_use_the_decay_map() -> void:
 	assert_true(bool(wp.get_shader_parameter("use_room_paint")))
 	# the basement's materials keep their uniform behaviour
 	var bsm := load("res://assets/materials/bsm_wall_paint.tres") as ShaderMaterial
-	assert_false(bool(bsm.get_shader_parameter("use_decay_map")))
+	# unset there, so the shader default (false) applies
+	assert_ne(bsm.get_shader_parameter("use_decay_map"), true)
 
 
 func test_decay_map_separates_intact_and_decayed_rooms() -> void:
