@@ -261,9 +261,9 @@ static func _apply_globals() -> void:
 	RenderingServer.gi_set_use_half_resolution(gi <= 1)
 	RenderingServer.environment_set_sdfgi_ray_count([RenderingServer.ENV_SDFGI_RAY_COUNT_8, RenderingServer.ENV_SDFGI_RAY_COUNT_8,
 			RenderingServer.ENV_SDFGI_RAY_COUNT_16, RenderingServer.ENV_SDFGI_RAY_COUNT_32, RenderingServer.ENV_SDFGI_RAY_COUNT_64][gi])
-	RenderingServer.environment_set_sdfgi_frames_to_update_light([RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_16,
-			RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_8, RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_4,
-			RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_2, RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_1][gi])
+	RenderingServer.environment_set_sdfgi_frames_to_update_light([RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_16_FRAMES,
+			RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_8_FRAMES, RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_4_FRAMES,
+			RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_2_FRAMES, RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_1_FRAME][gi])
 	RenderingServer.environment_set_ssil_quality([RenderingServer.ENV_SSIL_QUALITY_VERY_LOW, RenderingServer.ENV_SSIL_QUALITY_VERY_LOW,
 			RenderingServer.ENV_SSIL_QUALITY_LOW, RenderingServer.ENV_SSIL_QUALITY_HIGH, RenderingServer.ENV_SSIL_QUALITY_ULTRA][gi],
 			gi < 4, 0.5, 4, 50.0, 300.0)
@@ -349,17 +349,17 @@ static func _apply_environment(env: Environment) -> void:
 	var gi := int(_val("gi"))
 	var rf := int(_val("reflections"))
 	# (only what changes is set: re-setting SDFGI, for one, restarts its convergence)
-	_set(env, "sdfgi_enabled", bool(a["sdfgi"]) and gi >= 1)
-	_set(env, "sdfgi_cascades", clampi(int(a["cascades"]) + (1 if gi >= 4 else 0), 1, 8))
-	_set(env, "ssil_enabled", bool(a["ssil"]) and gi >= 2)
-	_set(env, "ssao_enabled", bool(a["ssao"]) and int(_val("ao")) >= 1)
-	_set(env, "ssr_enabled", bool(a["ssr"]) and rf >= 1)
-	_set(env, "ssr_max_steps", maxi(8, int(float(a["ssr_steps"]) * [0.0, 0.35, 0.65, 1.0, 2.0][rf])))
-	_set(env, "volumetric_fog_enabled", bool(a["fog"]) and int(_val("volumetric")) >= 1)
-	_set(env, "glow_enabled", bool(a["glow"]) and int(_val("post_processing")) >= 1)
+	_set_changed(env, "sdfgi_enabled", bool(a["sdfgi"]) and gi >= 1)
+	_set_changed(env, "sdfgi_cascades", clampi(int(a["cascades"]) + (1 if gi >= 4 else 0), 1, 8))
+	_set_changed(env, "ssil_enabled", bool(a["ssil"]) and gi >= 2)
+	_set_changed(env, "ssao_enabled", bool(a["ssao"]) and int(_val("ao")) >= 1)
+	_set_changed(env, "ssr_enabled", bool(a["ssr"]) and rf >= 1)
+	_set_changed(env, "ssr_max_steps", maxi(8, int(float(a["ssr_steps"]) * [0.0, 0.35, 0.65, 1.0, 2.0][rf])))
+	_set_changed(env, "volumetric_fog_enabled", bool(a["fog"]) and int(_val("volumetric")) >= 1)
+	_set_changed(env, "glow_enabled", bool(a["glow"]) and int(_val("post_processing")) >= 1)
 
 
-static func _set(o: Object, prop: String, v: Variant) -> void:
+static func _set_changed(o: Object, prop: String, v: Variant) -> void:
 	if o.get(prop) != v:
 		o.set(prop, v)
 

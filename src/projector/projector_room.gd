@@ -242,7 +242,7 @@ func _set_lamp(v: float) -> void:
 func _update_cone(level: float) -> void:
 	if _beam_cone == null or not is_instance_valid(_beam_cone):
 		return
-	var show := level > 0.01 and not GraphicsSettings.volumetric_enabled()
+	var show: bool = level > 0.01 and not GraphicsSettings.volumetric_enabled()
 	_beam_cone.visible = show
 	if show:
 		(_beam_cone.material_override as ShaderMaterial).set_shader_parameter("energy", 0.06 * level)

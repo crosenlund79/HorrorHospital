@@ -83,7 +83,7 @@ func _text(delta: float) -> String:
 	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(_rid)
 	var script_ms := (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
 	var internal := Vector2i(Vector2(get_viewport().get_visible_rect().size) * get_viewport().scaling_3d_scale)
-	var preset := GraphicsSettings.PRESET_NAMES[clampi(GraphicsSettings.preset(), 0, 5)]
+	var preset: String = GraphicsSettings.PRESET_NAMES[clampi(GraphicsSettings.preset(), 0, 5)]
 	var lines := PackedStringArray([
 		"FPS %d   avg %.0f   1%% low %.0f" % [Engine.get_frames_per_second(), avg_fps, low_fps],
 		"Frame %.2f ms" % (delta * 1000.0),

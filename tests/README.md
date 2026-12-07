@@ -269,3 +269,28 @@ and prints draw calls, primitives, video/texture memory, frame time and luminanc
 5. Navigation: no new prop blocks a doorway, the mannequins' routes or an encounter.
 6. Performance on a GPU: the corridor with all bulbs lit, the shared ward's moonbeams and
    the bathroom mirror; look for spikes.
+
+## Operation 009 (graphics settings) — additional manual checklist
+
+`tests/integration/test_op009.gd` checks that each preset sets every setting and is
+recognised again, that changing one setting makes the preset Custom (and back), that
+Performance is below Low in every setting, and that Performance switches off real-time GI,
+SSAO, SSR and volumetric fog, halves the render scale and shrinks the mirrors in the
+shipped scene while High restores what each environment was authored with.
+`tools/capture_presets.gd` renders fixed views under each preset and prints draw calls,
+primitives, memory, frame time and luminance (frame times from a software rasteriser
+compare only with each other).
+
+1. Settings opens from the main menu and the pause menu; every graphics change shows at
+   once, in the menu and in play. Only the rendering method says "Restart required".
+2. Window mode and resolution: a change asks to be kept; with no answer it reverts after
+   15 seconds. Settings survive a restart.
+3. V-Sync and each frame-rate limit (the overlay shows the cap).
+4. F9 (or the setting) shows the overlay: FPS, average, 1% low, frame time, CPU and GPU
+   time, rendering method, preset and internal resolution.
+5. Each preset on a GPU, in the corridor, the shared ward, the bathroom mirror and the
+   staff quarters' projector. Performance shows its note; the mirrors still reflect, the
+   projector beam is a faint cone, the lighter still throws a shadow.
+6. Changing one setting turns the preset into Custom.
+7. Mobile and Compatibility after a restart: the game runs; Compatibility's exposure is
+   fixed. Start with `--rendering-method forward_plus` to recover from a method that fails.

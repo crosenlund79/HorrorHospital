@@ -146,6 +146,7 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | F5 | Music off / on (remembered) |
 | F | Lighter on / off |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
+| F9 | Performance overlay on / off (FPS, average, 1% low, frame, CPU and GPU time, renderer, preset) |
 | F10 | Developer tools (Other Presence: state, position, target, fear, voice lines, profile, levels, signal processing; the game keeps running) |
 
 **Controller (DualSense, also any SDL-mapped pad):**
@@ -172,6 +173,52 @@ music and voice volume, music on/off, subtitles, Steam Audio, found footage, ful
 V-Sync, render resolution, shadow quality, mouse sensitivity; kept in `user://settings.cfg`. **Use headphones**: binaural rendering is
 designed for headphones, not speakers. There is no HUD; mode changes are printed to the
 console (run the `*.console.exe` wrapper to see them).
+
+## Graphics settings and performance (Operation 009)
+
+Settings (main menu or pause menu) has a **Display** and a **Graphics** section. Every change
+applies at once, in the menu and during play; only the rendering method needs a restart.
+
+**Display:** window mode (Fullscreen, Borderless, Windowed), resolution (common sizes that
+fit the screen, and the screen's own), V-Sync, frame-rate limit (30, 60, 120, 144, unlimited),
+the performance overlay (also F9) and the rendering method. A new window mode or resolution
+must be confirmed within 15 seconds or it is undone. Godot never changes the monitor's
+display mode: in Fullscreen and Borderless a lower resolution renders the 3D picture at that
+size and scales it up (the menus stay sharp); in Windowed it sets the window's size.
+
+**Graphics:** a preset and the settings it sets. Changing any one setting makes the preset
+Custom (or the preset it then matches).
+
+| Setting | Performance | Low | Medium | High (intended) | Ultra |
+| --- | --- | --- | --- | --- | --- |
+| Render resolution / upscaling | 50%, FSR 1 | 75%, FSR 1 | 90%, FSR 1 | 100% | 100% |
+| Texture quality (mip bias, anisotropy, mesh detail) | Low: +1 mip, 2x, coarse LOD | Medium: +0.5, 4x | High: 0, 4x | High | Ultra: 16x, finer LOD |
+| Shadows (filter, sun atlas, lamp atlas) | Minimal: hard, 1024/1024, only the moon and Claire's lighter cast shadows | soft very low, 2048/2048 | soft low, 2048/4096 | soft medium, 4096/8192 | soft high, 8192/8192 (32-bit) |
+| Global illumination (SDFGI, SSIL) | Off | SDFGI half-res, 8 rays; no SSIL | SDFGI half-res, 16 rays; SSIL low | SDFGI 32 rays; SSIL high | SDFGI 64 rays, light every frame, +1 cascade; SSIL ultra full-res |
+| Ambient occlusion (SSAO) | Off | low | medium | high | ultra, full resolution |
+| Volumetric fog and lighting | Off | 64x64x48 | 80x80x64, filtered | 96x96x64, filtered | 128x128x128, filtered |
+| Mirrors | Minimal: 1/4 density (256 px), 1 frame in 3, no reflected lamp shadows or effects | 512 px, 1 in 2 | 900 px, every frame, effects | 1280 px, MSAA 2x | 2048 px, 1.4x density, MSAA 4x |
+| Surface reflections (SSR) | Off (probes only) | 35% steps, no rough | 65%, low rough | as authored, medium rough | 2x steps, high rough |
+| Anti-aliasing | FXAA | FXAA | TAA | MSAA 2x + TAA | MSAA 4x + TAA |
+| Environmental particles | 30% | 60% | full | full | full |
+| Post-processing | Minimal: no glow, no debanding | glow | glow | glow | glow, bicubic upscale |
+| Found-footage effects | Reduced | Reduced | Full | Full | Full |
+
+**Performance Mode** is for judging play on modest hardware, not for looking at: it shows
+the note "Performance Mode significantly reduces visual fidelity and atmospheric effects.
+This is not the intended visual experience of Unwritten Memories." Gameplay, the mannequins,
+the Other Presence, every encounter, Steam Audio and the lights (switches, cords, fuse,
+lighter) are unchanged. Where an encounter leans on something it turns off: the mirrors still
+reflect (coarsely, a few times a second), so the mirror events and the mannequin in the
+glass still work; the projector's beam, normally light in the fog, is drawn as a faint cone;
+the carnival dust and the lift's mist keep a third of their particles.
+
+**Rendering method** (restart required): Forward+ (intended; everything above), Mobile
+(Vulkan; no SDFGI, SSIL, SSR, volumetric fog or FSR 2; Claire's skin loses its subsurface
+scattering) and Compatibility (OpenGL 3; also no SSAO, TAA, FSR or automatic exposure, so the
+found-footage exposure is fixed). The choice is stored in the user folder
+(`renderer_override.cfg`); starting the game with `--rendering-method forward_plus`
+overrides it if a method does not work on a machine.
 
 ## Running
 
@@ -226,6 +273,7 @@ encounter starts (restart the game after a change).
 | `src/app/` | Game scene, settings, global toggles (F1-F5), pause, opening sequence, end of the prologue |
 | `src/menu/` | Main menu: the live lake scene, menu style, settings panel, pause menu, credits |
 | `src/presence/` | The Other Presence (Operation 008): hearing, route-graph navigation, fear, voice lines, quiet footsteps; `PresenceVoiceFX`, the decaying-signal voice processing (three profiles) |
+| `src/graphics/` | Display and graphics settings, presets, their live application (engine, environments, mirrors, lights, found-footage pass) and the performance overlay (Operation 009) |
 | `src/devtools/` | F10 developer tools panel (an Other Presence category) |
 | `src/monologue/` | Claire's inner monologue (event cues, queue, recordings) and subtitles |
 | `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader (localised by a world-space decay map since Operation 007) |

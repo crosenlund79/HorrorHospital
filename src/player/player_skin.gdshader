@@ -22,8 +22,12 @@ void fragment() {
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), n, pore_strength);
 	ROUGHNESS = clamp(roughness_base + (texture(pore_noise, UV * pore_scale * 0.37).g - 0.5) * 0.18, 0.3, 0.9);
 	SPECULAR = 0.42;
+	// Operation 009: subsurface scattering and transmittance only in Forward+ (the Mobile
+	// renderer of Godot 4.6.3 fails to compile this material with them)
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	SSS_STRENGTH = sss_strength;
 	SSS_TRANSMITTANCE_COLOR = vec4(1.0, 0.36, 0.24, 1.0);
 	SSS_TRANSMITTANCE_DEPTH = 0.18;
 	SSS_TRANSMITTANCE_BOOST = 0.12;
+#endif
 }
