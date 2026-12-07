@@ -62,6 +62,7 @@ func _ready() -> void:
 	_build_candles(_tab(tabs, "Candles"))
 	_build_temptation(_tab(tabs, "Temptation"))
 	_build_sanity(_tab(tabs, "Sanity"))
+	_build_childrens_ward(_tab(tabs, "Children's Ward"))
 
 
 func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
@@ -582,3 +583,88 @@ func _refresh_cfg() -> void:
 		if o:
 			(e[0] as HSlider).value = float((o.get("cfg") as Dictionary).get(e[2], 0.0))
 	_updating = false
+
+
+# ---------------------------------------------------------------- Operation 012: the children's ward
+
+func _cw(path: String) -> Node:
+	var scene := get_tree().current_scene
+	return scene.get_node_or_null("ChildrensWard/Haunting/" + path) if scene else null
+
+
+func _build_childrens_ward(box: VBoxContainer) -> void:
+	_note(box, "The wing west of the ward corridor. Most events wait for Claire to be in the wing, out of sight of what changes; these buttons run them now.")
+	var row0 := HBoxContainer.new()
+	_button(row0, "Go to the wing", func():
+		var p := get_tree().get_first_node_in_group(&"player") as FirstPersonPlayer
+		if p:
+			p.global_position = Vector3(-9.4, 0.05, 0.2)
+			p.set("_yaw", deg_to_rad(90.0))
+			p.call("_apply_view"))
+	_button(row0, "Haunting on/off", func():
+		for n in ["Voices", "Toys", "Ball", "Hand", "Teddy"]:
+			var x := _cw(n)
+			if x:
+				x.set("enabled", not bool(x.get("enabled"))))
+	box.add_child(row0)
+	_heading(box, "The children who are not there")
+	var kinds := ["laugh", "run", "behind_door", "music_box", "door_creep", "whisper"]
+	for i in range(0, kinds.size(), 3):
+		var row := HBoxContainer.new()
+		for j in range(i, mini(i + 3, kinds.size())):
+			var k: String = kinds[j]
+			_button(row, k.replace("_", " "), func():
+				var v := _cw("Voices")
+				if v:
+					v.call("play_random", k))
+		box.add_child(row)
+	_heading(box, "Toys, the rocking horse, the teddy")
+	var row2 := HBoxContainer.new()
+	_button(row2, "Move an unseen toy", func():
+		var t := _cw("Toys")
+		if t:
+			t.call("shuffle_one", false))
+	_button(row2, "Move a toy (even seen)", func():
+		var t := _cw("Toys")
+		if t:
+			t.call("shuffle_one", true))
+	_button(row2, "Rock the horse", func():
+		var t := _cw("Toys")
+		if t:
+			t.call("rock_horse", 7.0))
+	box.add_child(row2)
+	var row3 := HBoxContainer.new()
+	_button(row3, "Move the teddy (unseen)", func():
+		var t := _cw("Teddy")
+		if t:
+			t.call("relocate", false))
+	_button(row3, "Move the teddy now", func():
+		var t := _cw("Teddy")
+		if t:
+			t.call("relocate", true))
+	box.add_child(row3)
+	_heading(box, "Encounters")
+	var row4 := HBoxContainer.new()
+	_button(row4, "Roll the ball (side room 3)", func():
+		var b := _cw("Ball")
+		if b:
+			b.call("roll"))
+	_button(row4, "Hand on the playroom frame", func():
+		var h := _cw("Hand")
+		if h:
+			h.set("done", false)
+			h.call("appear"))
+	box.add_child(row4)
+	var row5 := HBoxContainer.new()
+	_button(row5, "Under the bed (side room 2)", func():
+		var u := _cw("UnderBed") as Encounter
+		var p := get_tree().get_first_node_in_group(&"player") as Node3D
+		if u == null or p == null:
+			return
+		u.runs = 0
+		(u.get_node("Drawing") as Node3D).visible = true
+		p.global_position = Vector3(-16.6, 0.05, 2.6)
+		if is_open():
+			toggle()
+		u.start())
+	box.add_child(row5)

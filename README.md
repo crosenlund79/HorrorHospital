@@ -174,6 +174,44 @@ V-Sync, render resolution, shadow quality, mouse sensitivity; kept in `user://se
 designed for headphones, not speakers. There is no HUD; mode changes are printed to the
 console (run the `*.console.exe` wrapper to see them).
 
+## The Children's Ward (Operation 012)
+
+- **Where.** The ward corridor no longer ends in a window: its west end is a pair of glazed
+  doors under a CHILDREN'S WARD sign. Beyond lies a second corridor with the children's
+  dormitory (eight cots, one pushed out into the aisle, bunting, a nursery frieze, a mobile),
+  the nurses' observation station (windows into the dormitory, the playroom and the corridor,
+  a desk lamp still burning), the playroom (low table and chairs, a rocking horse, toy shelf,
+  blackboard, a box of toys, drawings pinned along the wall), the children's bathroom (low
+  basins and WCs, potties), three small side rooms (a crib watched by a chair; a bed with a
+  drawing half under it; an oxygen tent behind a boarded window, no light at all) and a store
+  room of abandoned belongings (suitcases, shoes, a pram, folded cots, teddies, dolls). Moon
+  through the north windows, a sodium glow through the west window, pull-cord bulbs in every
+  room but one (all off at first), Steam Audio geometry on every wall, door and large prop.
+- **What happens there.** Most of the time, nothing: long quiet stretches with the rain.
+  Now and then one small thing: a child laughing somewhere far off with no place to it,
+  small feet running between rooms (or above the ceiling), a giggle behind a closed door, a
+  few notes of a music box running down, a door easing itself almost shut. Toys Claire is not
+  looking at are not quite where they were (chairs and dolls turned to face her), the rocking
+  horse is still swinging when she comes to look, and one teddy bear keeps turning up in a
+  new place ahead of her. Once each per session: a ball rolls slowly out of the dark side room
+  across the corridor while she is looking down it; a small hand grips the playroom's door
+  frame at child height, and is snatched back into the dark when she sees it; and in side room
+  2, picking up the drawing under the bed ("DONT LOOK") lowers her, slowly, to the floor to
+  look - and something is there. The mannequins (and a second child mannequin, standing
+  between the cots) and the Other Presence walk the wing; candles, collectibles and their
+  pursuits can appear in its rooms; Claire has twelve new lines there (subtitles only).
+- **Developer tools.** F10 → "Children's Ward": go to the wing, switch the haunting off, play
+  any ambient event, move a toy or the teddy, rock the horse, roll the ball, show the hand,
+  start the under-bed sequence.
+- **Audio.** The ElevenLabs API key is still at its own credit quota (no credits spent):
+  laughter, running feet, whispers and breathing reuse the existing recordings; the ball, music
+  box, rocking-horse creak and toy scrape are procedural stand-ins
+  (`tools/audio/synth_op012.py`); Claire's new lines are subtitles with
+  `recording_pending` (files named `vo_claire_cw_*` in `custom/audio/` play automatically).
+- Sources: geometry and props `tools/blender/build_op012.py`, scene `tools/gen_op012.py`,
+  textures `tools/gen_op012_textures.py`, materials `tools/make_op012_materials.py`, scripts
+  `src/childrens_ward/`.
+
 ## Content expansion (Operation 011)
 
 - **The locked room.** The chained mortuary doors at the west end of the basement corridor
@@ -314,6 +352,7 @@ encounter starts (restart the game after a change).
 | `src/candles/` | The red candles (Operation 011): the candle (wax, flame, light), placement, the elevator sequence, the pentagram |
 | `src/temptation/` | The Temptation (Operation 011): collectibles (pills, pen, page; rolling), placement and pursuits, the occasional scare |
 | `src/sanity/` | Sanity (Operation 011): drain, losses, rewards, the perception veil and whispers |
+| `src/childrens_ward/` | The children's ward (Operation 012): its ambience, moving toys, rocking horse, ball, hand, teddy and the bed |
 | `src/monologue/` | Claire's inner monologue (event cues, queue, recordings) and subtitles |
 | `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader (localised by a world-space decay map since Operation 007) |
 | `src/entity/` | The mannequins: variants, pose rig with fingers, visibility (direct, peripheral, mirror), behaviour, route graph, scripted control, ragdoll, rolling heads |

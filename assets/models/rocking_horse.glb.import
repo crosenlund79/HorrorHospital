@@ -1,0 +1,397 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://7hxfikq8doc0"
+path="res://.godot/imported/rocking_horse.glb-1f2ff5ea680965762e9413a2c17679b0.scn"
+
+[deps]
+
+source_file="res://assets/models/rocking_horse.glb"
+dest_files=["res://.godot/imported/rocking_horse.glb-1f2ff5ea680965762e9413a2c17679b0.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"bakelite": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bakelite.tres"
+},
+"brass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/brass.tres"
+},
+"bsm_ceiling": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_ceiling.tres"
+},
+"bsm_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_floor.tres"
+},
+"bsm_pipe": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_pipe.tres"
+},
+"bsm_sign": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_sign.tres"
+},
+"bsm_wall": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_wall.tres"
+},
+"bsm_wall_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bsm_wall_paint.tres"
+},
+"bulb_glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bulb_glass.tres"
+},
+"burn_sign": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/burn_sign.tres"
+},
+"ceiling_plaster": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceiling_plaster.tres"
+},
+"ceramic_aged": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ceramic_aged.tres"
+},
+"charred_skin": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/charred_skin.tres"
+},
+"chrome_tarnished": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/chrome_tarnished.tres"
+},
+"creature_chitin": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/creature_chitin.tres"
+},
+"crt_glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/crt_glass.tres"
+},
+"curtain_cloth": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/curtain_cloth.tres"
+},
+"cw_blanket": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_blanket.tres"
+},
+"cw_blocks": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_blocks.tres"
+},
+"cw_ceiling": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_ceiling.tres"
+},
+"cw_chalk": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_chalk.tres"
+},
+"cw_child_skin": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_child_skin.tres"
+},
+"cw_cot_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_cot_paint.tres"
+},
+"cw_drawings": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_drawings.tres"
+},
+"cw_eye": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_eye.tres"
+},
+"cw_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_floor.tres"
+},
+"cw_floor_corr": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_floor_corr.tres"
+},
+"cw_floor_mosaic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_floor_mosaic.tres"
+},
+"cw_floor_wood": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_floor_wood.tres"
+},
+"cw_frieze": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_frieze.tres"
+},
+"cw_glass_clear": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_glass_clear.tres"
+},
+"cw_linen": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_linen.tres"
+},
+"cw_nail": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_nail.tres"
+},
+"cw_pram": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_pram.tres"
+},
+"cw_ribbon": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_ribbon.tres"
+},
+"cw_rubber": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_rubber.tres"
+},
+"cw_signs": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_signs.tres"
+},
+"cw_teddy": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_teddy.tres"
+},
+"cw_teddy_pale": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_teddy_pale.tres"
+},
+"cw_tent": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_tent.tres"
+},
+"cw_toy_blue": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_toy_blue.tres"
+},
+"cw_toy_cream": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_toy_cream.tres"
+},
+"cw_toy_green": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_toy_green.tres"
+},
+"cw_toy_red": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cw_toy_red.tres",
+"use_external/path": "res://assets/materials/cw_toy_red.tres"
+},
+"cw_toy_white": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cw_toy_white.tres",
+"use_external/path": "res://assets/materials/cw_toy_white.tres"
+},
+"cw_toy_yellow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_toy_yellow.tres"
+},
+"cw_wall_bath": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_wall_bath.tres"
+},
+"cw_wall_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cw_wall_paint.tres"
+},
+"doll_dress": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_dress.tres"
+},
+"doll_hair": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_hair.tres"
+},
+"doll_paint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/doll_paint.tres",
+"use_external/path": "res://assets/materials/doll_paint.tres"
+},
+"doll_porcelain": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/doll_porcelain.tres"
+},
+"door_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/door_paint.tres"
+},
+"elev_dial": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_dial.tres"
+},
+"elev_door": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_door.tres"
+},
+"elev_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_floor.tres"
+},
+"elev_panel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_panel.tres"
+},
+"elev_wall": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/elev_wall.tres"
+},
+"enamel_green": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/enamel_green.tres"
+},
+"enamel_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/enamel_white.tres"
+},
+"extinguisher_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/extinguisher_red.tres"
+},
+"fire_blanket": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/fire_blanket.tres"
+},
+"flex_cloth": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/flex_cloth.tres"
+},
+"floor_mosaic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_mosaic.tres"
+},
+"floor_terrazzo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_terrazzo.tres"
+},
+"floor_ward": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/floor_ward.tres"
+},
+"frame_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/frame_steel.tres"
+},
+"iron_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/iron_paint.tres"
+},
+"leather_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leather_black.tres"
+},
+"leather_brown": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leather_brown.tres"
+},
+"manila": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/manila.tres"
+},
+"mannequin_skin": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/mannequin_skin.tres"
+},
+"mattress_ticking": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/mattress_ticking.tres"
+},
+"paper_old": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper_old.tres"
+},
+"projector_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/projector_paint.tres"
+},
+"record_paper": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/record_paper.tres"
+},
+"sign_enamel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sign_enamel.tres"
+},
+"sill_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/sill_paint.tres"
+},
+"skirting_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/skirting_paint.tres"
+},
+"slate": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/slate.tres"
+},
+"void_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/void_black.tres"
+},
+"wall_bath": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_bath.tres"
+},
+"wall_exterior": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_exterior.tres"
+},
+"wall_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wall_paint.tres"
+},
+"window_steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/window_steel.tres"
+},
+"wood_raw": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_raw.tres"
+},
+"wood_varnish": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood_varnish.tres",
+"use_external/path": "res://assets/materials/wood_varnish.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1

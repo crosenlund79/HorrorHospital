@@ -91,9 +91,8 @@ def main():
     std("cw_nail", "albedo_color = %s\nroughness = 0.5" % C(0.28, 0.24, 0.22))
     std("cw_eye", "albedo_color = %s\nroughness = 0.08\nmetallic_specular = 0.9\nemission_enabled = true\n"
                   "emission = Color(0.6, 0.62, 0.6, 1)\nemission_energy_multiplier = 0.06" % C(0.62, 0.6, 0.55))
-    std("cw_glass_clear", "transparency = 1\nalbedo_color = %s\nroughness = 0.08\nmetallic_specular = 0.6\n"
-                          "cull_mode = 2\nalbedo_texture = ExtResource(\"1\")\nuv1_scale = Vector3(2, 2, 2)\n"
-                          "uv1_triplanar = true" % C(0.55, 0.6, 0.58, 0.16), [tex])
+    std("cw_glass_clear", "transparency = 1\nalbedo_color = %s\nroughness = 0.22\nmetallic_specular = 0.35\n"
+                          "cull_mode = 2" % C(0.5, 0.55, 0.53, 0.2), [])
     std("cw_tent", "transparency = 1\nalbedo_color = %s\nroughness = 0.3\ncull_mode = 2\nalbedo_texture = ExtResource(\"1\")\n"
                    "uv1_scale = Vector3(2, 2, 2)\nuv1_triplanar = true" % C(0.78, 0.74, 0.56, 0.3), [tex])
     std("cw_drawings", "albedo_texture = ExtResource(\"1\")\nroughness = 0.92\ncull_mode = 2\ntexture_filter = 5",

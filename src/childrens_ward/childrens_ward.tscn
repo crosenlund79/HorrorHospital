@@ -1,0 +1,1476 @@
+[gd_scene load_steps=71 format=3]
+
+[ext_resource type="Script" path="res://src/environment/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/cw_shell.glb" id="2"]
+[ext_resource type="Script" path="res://src/audio/spatial_emitter.gd" id="3"]
+[ext_resource type="Resource" path="res://assets/audio/steam_glass_source.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/audio/steam_exterior_source.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/audio/steam_interior_source.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/cot.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/cot_bare.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/child_bed.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/child_bed_bare.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/painted_wooden_nightstand/painted_wooden_nightstand.gltf" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/chair_wood.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/shoes.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/toy_blocks_pile.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/papers.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/models/doll.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/models/small_table.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/models/small_chair.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/models/small_chair_red.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/models/toy_shelf.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/models/toy_block.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/models/toy_train.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/models/blackboard.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/models/toy_box.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_office_desk/metal_office_desk.gltf" id="25"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_stool_02/metal_stool_02.gltf" id="26"]
+[ext_resource type="PackedScene" path="res://assets/models/filing_cabinet.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/models/clipboard/clipboard.gltf" id="28"]
+[ext_resource type="PackedScene" path="res://assets/models/folders.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/models/crib.glb" id="30"]
+[ext_resource type="PackedScene" path="res://assets/models/suitcase.glb" id="31"]
+[ext_resource type="PackedScene" path="res://assets/models/oxygen_tent.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/models/worn_metal_rack/worn_metal_rack.gltf" id="33"]
+[ext_resource type="PackedScene" path="res://assets/models/cardboard_box_01/cardboard_box_01.gltf" id="34"]
+[ext_resource type="PackedScene" path="res://assets/models/pram.glb" id="35"]
+[ext_resource type="PackedScene" path="res://assets/models/teddy.glb" id="36"]
+[ext_resource type="PackedScene" path="res://assets/models/mattress.glb" id="37"]
+[ext_resource type="PackedScene" path="res://assets/models/potty.glb" id="38"]
+[ext_resource type="PackedScene" path="res://assets/models/wheelchair_01/wheelchair_01.gltf" id="39"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial_storage_cart/industrial_storage_cart.gltf" id="40"]
+[ext_resource type="Script" path="res://src/childrens_ward/rocking_horse.gd" id="41"]
+[ext_resource type="PackedScene" path="res://assets/models/rocking_horse.glb" id="42"]
+[ext_resource type="Script" path="res://src/childrens_ward/mobile_turn.gd" id="43"]
+[ext_resource type="PackedScene" path="res://assets/models/mobile.glb" id="44"]
+[ext_resource type="Script" path="res://src/props/door.gd" id="45"]
+[ext_resource type="PackedScene" path="res://assets/models/cw_door_leaves.glb" id="46"]
+[ext_resource type="Script" path="res://src/props/hanging_bulb.gd" id="47"]
+[ext_resource type="Script" path="res://src/props/fixture_lamp.gd" id="48"]
+[ext_resource type="PackedScene" path="res://assets/models/desk_lamp.glb" id="49"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_water_stain.png" id="50"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_ceiling_leak.png" id="51"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_mould.png" id="52"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_streaks.png" id="53"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_footprints.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_drag_marks.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_dust.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/graphics/template_decal_floor_stain.png" id="57"]
+[ext_resource type="Script" path="res://src/events/event_trigger.gd" id="58"]
+[ext_resource type="Script" path="res://src/props/prop_interactable.gd" id="59"]
+[ext_resource type="Script" path="res://src/childrens_ward/children_ambience.gd" id="60"]
+[ext_resource type="Script" path="res://src/childrens_ward/toy_shuffle.gd" id="61"]
+[ext_resource type="Script" path="res://src/childrens_ward/rolling_ball.gd" id="62"]
+[ext_resource type="PackedScene" path="res://assets/models/ball.glb" id="63"]
+[ext_resource type="Script" path="res://src/childrens_ward/doorframe_hand.gd" id="64"]
+[ext_resource type="PackedScene" path="res://assets/models/child_hand.glb" id="65"]
+[ext_resource type="Script" path="res://src/childrens_ward/wandering_teddy.gd" id="66"]
+[ext_resource type="Script" path="res://src/childrens_ward/under_bed.gd" id="67"]
+[ext_resource type="PackedScene" path="res://assets/models/under_bed_child.glb" id="68"]
+[ext_resource type="PackedScene" path="res://src/childrens_ward/drawing_sheet.tscn" id="69"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(15.7, 3.2, 11.3)
+
+[node name="ChildrensWard" type="Node3D"]
+script = ExtResource("1")
+extra_acoustics = {
+"DormCotN0": "metal",
+"DormCotN1": "metal",
+"DormCotN2": "metal",
+"DormCotN3": "metal",
+"DormCotS0": "metal",
+"DormCotS1": "metal",
+"DormCotS2": "metal",
+"DormCotAskew": "metal",
+"DormLocker0": "wood",
+"DormLocker1": "wood",
+"DormLocker2": "wood",
+"DormChair": "wood",
+"PlayTable": "wood",
+"PlayChair0": "wood",
+"PlayChair1": "wood",
+"PlayChair2": "wood",
+"PlayChairFallen": "wood",
+"PlayShelf": "wood",
+"Blackboard": "wood",
+"ToyBox": "wood",
+"ObsDesk": "metal",
+"ObsStool": "metal",
+"Side1Crib": "wood",
+"Side1Chair": "wood",
+"Side1Table": "wood",
+"Side2Bed": "metal",
+"Side2Locker": "wood",
+"Side3Bed": "metal",
+"Side3Tent": "metal",
+"Side3Chair": "wood",
+"StoreRack0": "metal",
+"StoreRack1": "metal",
+"StoreBox0": "wood",
+"StoreBox1": "wood",
+"StoreBox2": "wood",
+"StorePram": "wood",
+"StoreToyBox": "wood",
+"StoreCot": "metal",
+"CorridorPram": "wood",
+"CorridorWheelchair": "metal",
+"CorridorCart": "metal",
+"CorridorBox": "wood"
+}
+collide_props = Array[NodePath]([NodePath("Props/DormCotN0"), NodePath("Props/DormCotN1"), NodePath("Props/DormCotN2"), NodePath("Props/DormCotN3"), NodePath("Props/DormCotS0"), NodePath("Props/DormCotS1"), NodePath("Props/DormCotS2"), NodePath("Props/DormCotAskew"), NodePath("Props/DormLocker0"), NodePath("Props/DormLocker1"), NodePath("Props/DormLocker2"), NodePath("Props/PlayTable"), NodePath("Props/PlayShelf"), NodePath("Props/Blackboard"), NodePath("Props/ToyBox"), NodePath("Props/ObsDesk"), NodePath("Props/ObsCabinet"), NodePath("Props/Side1Crib"), NodePath("Props/Side1Table"), NodePath("Props/Side2Bed"), NodePath("Props/Side2Locker"), NodePath("Props/Side3Bed"), NodePath("Props/StoreRack0"), NodePath("Props/StoreRack1"), NodePath("Props/StoreBox0"), NodePath("Props/StoreBox2"), NodePath("Props/StorePram"), NodePath("Props/StoreToyBox"), NodePath("Props/CorridorPram"), NodePath("Props/CorridorWheelchair"), NodePath("Props/CorridorCart"), NodePath("Props/CorridorBox")])
+
+[node name="Shell" parent="." instance=ExtResource("2")]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="DormCotN0" parent="Props" instance=ExtResource("7")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -16, 0, -5.85)
+
+[node name="DormCotN1" parent="Props" instance=ExtResource("8")]
+transform = Transform3D(0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.052336, -13.9, 0, -5.85)
+
+[node name="DormCotN2" parent="Props" instance=ExtResource("7")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -11.8, 0, -5.85)
+
+[node name="DormCotN3" parent="Props" instance=ExtResource("7")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -9.7, 0, -5.85)
+
+[node name="DormCotS0" parent="Props" instance=ExtResource("8")]
+transform = Transform3D(0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, 0.0697565, -16, 0, -2.05)
+
+[node name="DormCotS1" parent="Props" instance=ExtResource("7")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -10.7, 0, -2.05)
+
+[node name="DormCotS2" parent="Props" instance=ExtResource("7")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.3, 0, -2.05)
+
+[node name="DormCotAskew" parent="Props" instance=ExtResource("8")]
+transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -14.75, 0, -3.25)
+
+[node name="DormLocker0" parent="Props" instance=ExtResource("11")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, -0, 0, 0.82, -15.05, 0, -6.3)
+
+[node name="DormLocker1" parent="Props" instance=ExtResource("11")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, -0, 0, 0.82, -10.75, 0, -6.3)
+
+[node name="DormLocker2" parent="Props" instance=ExtResource("11")]
+transform = Transform3D(-0.82, 0, 1.00421e-16, 0, 0.82, 0, -1.00421e-16, 0, -0.82, -9.95, 0, -1.55)
+
+[node name="DormChair" parent="Props" instance=ExtResource("12")]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, -16.5, 0, -4.2)
+
+[node name="DormSlippers0" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(0.0955065, 0, 0.541644, 0, 0.55, 0, -0.541644, 0, 0.0955065, -13.85, 0, -4.85)
+
+[node name="DormSlippers1" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(-0.0868241, 0, -0.492404, 0, 0.5, 0, 0.492404, 0, -0.0868241, -10.6, 0, -2.95)
+
+[node name="DormBlocks" parent="Props" instance=ExtResource("14")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -12.6, 0, -4.6)
+
+[node name="DormPapers" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -15.6, 0, -4.4)
+
+[node name="DormDoll" parent="Props" instance=ExtResource("16")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -9.55, 0.53, -5.6)
+
+[node name="PlayTable" parent="Props" instance=ExtResource("17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.6, 0, -3.4)
+
+[node name="PlayChair0" parent="Props" instance=ExtResource("18")]
+transform = Transform3D(-0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, -0.0348995, -22.2, 0, -3.42)
+
+[node name="PlayChair1" parent="Props" instance=ExtResource("19")]
+transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, -21, 0, -3.36)
+
+[node name="PlayChair2" parent="Props" instance=ExtResource("18")]
+transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -21.62, 0, -3.98)
+
+[node name="PlayChairFallen" parent="Props" instance=ExtResource("19")]
+transform = Transform3D(-0.939693, -0.341812, 0.0119363, 0, 0.0348995, 0.999391, -0.34202, 0.93912, -0.0327948, -21.55, 0.15, -2.62)
+
+[node name="PlayShelf" parent="Props" instance=ExtResource("20")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -23.05, 0, -1.42)
+
+[node name="PlayShelfDoll" parent="Props" instance=ExtResource("16")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -23.35, 0.37, -1.5)
+
+[node name="PlayShelfBlocks" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -22.75, 0.37, -1.45)
+
+[node name="PlayShelfBlocks2" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -22.68, 0.37, -1.52)
+
+[node name="PlayShelfTrain" parent="Props" instance=ExtResource("22")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.9, 0.68, -1.45)
+
+[node name="Blackboard" parent="Props" instance=ExtResource("23")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -20.35, 0, -5.75)
+
+[node name="ToyBox" parent="Props" instance=ExtResource("24")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.55, 0, -2.6)
+
+[node name="PlayBlocks" parent="Props" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.6, 0, -2.4)
+
+[node name="PlayTrain" parent="Props" instance=ExtResource("22")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -21.2, 0, -4.9)
+
+[node name="PlayBlockLoose0" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -21.75, 0.51, -3.3)
+
+[node name="PlayBlockLoose1" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, -21.45, 0.51, -3.48)
+
+[node name="PlayBlockLoose2" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.798636, 0, 0.601815, 0, 1, 0, -0.601815, 0, 0.798636, -20.15, 0, -3.65)
+
+[node name="ObsDesk" parent="Props" instance=ExtResource("25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.25, 0, -6.12)
+
+[node name="ObsStool" parent="Props" instance=ExtResource("26")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -18, 0, -5.3)
+
+[node name="ObsCabinet" parent="Props" instance=ExtResource("27")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -19.12, 0, -4.1)
+
+[node name="ObsClipboard" parent="Props" instance=ExtResource("28")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -18.5, 0.788, -6)
+
+[node name="ObsFolders" parent="Props" instance=ExtResource("29")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -17.95, 0.788, -6.2)
+
+[node name="ObsCounterPapers" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, -0, 0, 0.45, -17.7, 0.92, -1.36)
+
+[node name="ObsFloorPapers" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, -18.4, 0, -2.6)
+
+[node name="Side1Crib" parent="Props" instance=ExtResource("30")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -14.79, 0, 2.6)
+
+[node name="Side1Chair" parent="Props" instance=ExtResource("12")]
+transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, -13.4, 0, 2.55)
+
+[node name="Side1Table" parent="Props" instance=ExtResource("17")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, -0, 0, 0.8, -13.1, 0, 4.05)
+
+[node name="Side1Papers" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(-0.657785, 0, -0.239414, 0, 0.7, 0, 0.239414, 0, -0.657785, -13.6, 0, 3.5)
+
+[node name="Side2Bed" parent="Props" instance=ExtResource("9")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -15.85, 0, 3.69)
+
+[node name="Side2Locker" parent="Props" instance=ExtResource("11")]
+transform = Transform3D(-0.82, 0, 1.00421e-16, 0, 0.82, 0, -1.00421e-16, 0, -0.82, -17.75, 0, 4.25)
+
+[node name="Side2Slippers" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(0.482963, 0, 0.12941, 0, 0.5, 0, -0.12941, 0, 0.482963, -16.5, 0, 2.75)
+
+[node name="Side2Suitcase" parent="Props" instance=ExtResource("31")]
+transform = Transform3D(0.689365, 0, -0.121554, 0, 0.7, 0, 0.121554, 0, 0.689365, -17.65, 0, 1.6)
+
+[node name="Side3Bed" parent="Props" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.1, 0, 3.6)
+
+[node name="Side3Tent" parent="Props" instance=ExtResource("32")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19.8, 0, 3.6)
+
+[node name="Side3Chair" parent="Props" instance=ExtResource("12")]
+transform = Transform3D(-0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, -0.766044, -18.75, 0, 2.3)
+
+[node name="StoreRack0" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.65, 0, 2.4)
+
+[node name="StoreRack1" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.65, 0, 3.8)
+
+[node name="StoreBox0" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -21.5, 0, 4.3)
+
+[node name="StoreBox1" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -21.55, 0.335, 4.28)
+
+[node name="StoreBox2" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -22.2, 0, 4.35)
+
+[node name="StorePram" parent="Props" instance=ExtResource("35")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -22.4, 0, 2.75)
+
+[node name="StoreToyBox" parent="Props" instance=ExtResource("24")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -21.75, 0, 3.4)
+
+[node name="StoreSuitcase0" parent="Props" instance=ExtResource("31")]
+transform = Transform3D(4.89859e-17, 0, 0.8, 0, 0.8, 0, -0.8, 0, 4.89859e-17, -23.6, 0.42, 2.3)
+
+[node name="StoreSuitcase1" parent="Props" instance=ExtResource("31")]
+transform = Transform3D(0.239414, 0, 0.657785, 0, 0.7, 0, -0.657785, 0, 0.239414, -23.5, 0, 4.3)
+
+[node name="StoreShoes0" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(0.492404, 0, 0.0868241, 0, 0.5, 0, -0.0868241, 0, 0.492404, -22.9, 0, 4.4)
+
+[node name="StoreShoes1" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(-0.0435779, 0, 0.498097, 0, 0.5, 0, -0.498097, 0, -0.0435779, -23.65, 1.02, 3.7)
+
+[node name="StoreDoll" parent="Props" instance=ExtResource("16")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.62, 0.74, 3.95)
+
+[node name="StoreTeddy0" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(5.51091e-17, 0, 0.9, 0, 0.9, 0, -0.9, 0, 5.51091e-17, -23.7, 0.74, 2.6)
+
+[node name="StoreTeddy1" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(0.253643, 0, 0.946607, 0, 0.98, 0, -0.946607, 0, 0.253643, -23.62, 1.3, 3.6)
+
+[node name="StoreTeddy2" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(-1.06, 0, 1.29813e-16, 0, 1.06, 0, -1.29813e-16, 0, -1.06, -21.95, 0.4, 3.32)
+
+[node name="StoreTeddy3" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(0.779423, 0, 0.45, 0, 0.9, 0, -0.45, 0, 0.779423, -22.1, 0, 4.05)
+
+[node name="StoreTeddy4" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(-0.33518, 0, 0.920899, 0, 0.98, 0, -0.920899, 0, -0.33518, -23.68, 0.18, 3.95)
+
+[node name="StoreMattresses" parent="Props" instance=ExtResource("37")]
+transform = Transform3D(4.89859e-17, 0, 0.8, 0, 0.8, 0, -0.8, 0, 4.89859e-17, -21.75, 0, 2.05)
+
+[node name="StoreMattresses2" parent="Props" instance=ExtResource("37")]
+transform = Transform3D(-0.0418688, 0, 0.798904, 0, 0.8, 0, -0.798904, 0, -0.0418688, -21.73, 0.12, 2.07)
+
+[node name="StoreCot" parent="Props" instance=ExtResource("8")]
+transform = Transform3D(6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0, 1, -22.95, 0.71, 4.45)
+
+[node name="Potty0" parent="Props" instance=ExtResource("38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.5, 0, 4.2)
+
+[node name="Potty1" parent="Props" instance=ExtResource("38")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -11.1, 0, 4.3)
+
+[node name="Potty2" parent="Props" instance=ExtResource("38")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -10.75, 0, 3.95)
+
+[node name="CorridorPram" parent="Props" instance=ExtResource("35")]
+transform = Transform3D(-0.996195, 0, -0.0871557, 0, 1, 0, 0.0871557, 0, -0.996195, -17.7, 0, 0.6)
+
+[node name="CorridorWheelchair" parent="Props" instance=ExtResource("39")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -22.6, 0, -0.55)
+
+[node name="CorridorCart" parent="Props" instance=ExtResource("40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.9, 0, -0.75)
+
+[node name="CorridorBox" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -23.6, 0, 0.75)
+
+[node name="CorridorPapers" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.69282, -15.6, 0, 0.3)
+
+[node name="CorridorBlock" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -12.1, 0, -0.35)
+
+[node name="RockingHorse" type="Node3D" parent="Props"]
+script = ExtResource("41")
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -23, 0, -4.6)
+rocker_radius = 1.3
+
+[node name="Pivot" type="Node3D" parent="Props/RockingHorse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+
+[node name="Model" parent="Props/RockingHorse/Pivot" instance=ExtResource("42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0)
+
+[node name="DormMobile" type="Node3D" parent="Props"]
+script = ExtResource("43")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 3, -5.85)
+
+[node name="Model" parent="Props/DormMobile" instance=ExtResource("44")]
+
+[node name="Side1Mobile" type="Node3D" parent="Props"]
+script = ExtResource("43")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.79, 3, 2.6)
+
+[node name="Model" parent="Props/Side1Mobile" instance=ExtResource("44")]
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Corridor" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.19, 1.5, 0)
+update_mode = 0
+size = Vector3(15.62, 3, 2.2)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Dorm" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.64, 1.5, -3.925)
+update_mode = 0
+size = Vector3(8.52, 3, 5.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Obs" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.225, 1.5, -3.925)
+update_mode = 0
+size = Vector3(2.35, 3, 5.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Play" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.775, 1.5, -3.925)
+update_mode = 0
+size = Vector3(4.45, 3, 5.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Bath" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.34, 1.5, 2.925)
+update_mode = 0
+size = Vector3(3.92, 3, 3.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Side1" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.825, 1.5, 2.925)
+update_mode = 0
+size = Vector3(2.75, 3, 3.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Side2" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.725, 1.5, 2.925)
+update_mode = 0
+size = Vector3(2.75, 3, 3.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Side3" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.625, 1.5, 2.925)
+update_mode = 0
+size = Vector3(2.75, 3, 3.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Store" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.575, 1.5, 2.925)
+update_mode = 0
+size = Vector3(2.85, 3, 3.35)
+box_projection = true
+interior = true
+enable_shadows = false
+max_distance = 20.0
+ambient_mode = 0
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="MoonDorm0" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -15.6269, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 4.6
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 11.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="MoonDorm1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -11.5269, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 4.6
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 1
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 11.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="MoonPlay" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.976644, 0.108629, -0.185379, 0, 0.862781, 0.505578, 0.214862, 0.49377, -0.84263, -22.7269, 4.22789, -11.0332)
+light_color = Color(0.55, 0.64, 0.9, 1)
+light_energy = 4.6
+light_indirect_energy = 1.0
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0
+light_size = 0.06
+shadow_enabled = true
+shadow_blur = 0.8
+shadow_bias = 0.03
+spot_range = 11.0
+spot_attenuation = 0.4
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowDorm0" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1, 0, 0, 0, 0.894427, 0.447214, -0, 0.447214, -0.894427, -14.7, 2.15, -6.52)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.85
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowDorm1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1, 0, 0, 0, 0.894427, 0.447214, -0, 0.447214, -0.894427, -10.6, 2.15, -6.52)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.85
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowPlay" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1, 0, 0, 0, 0.894427, 0.447214, -0, 0.447214, -0.894427, -21.8, 2.15, -6.52)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.9
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowSide1" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, -0, 0, 0, 0.894427, 0.447214, -0, -0.447214, 0.894427, -13.82, 2.1, 4.52)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.7
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowSide2" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, -0, 0, 0, 0.894427, 0.447214, -0, -0.447214, 0.894427, -16.72, 2.1, 4.52)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.55
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="SkyGlowEnd" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0, 0.447214, -0.894427, 0, 0.894427, 0.447214, 1, -0, 0, -23.92, 2.15, 0)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.9
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.9
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 8.0
+spot_attenuation = 1.2
+spot_angle = 58.0
+spot_angle_attenuation = 1.2
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_shadow = 9.0
+distance_fade_length = 4.0
+
+[node name="BathWindowDiffuse" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 2.05, 4.35)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.14
+light_indirect_energy = 0.6
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+light_size = 0.8
+shadow_enabled = true
+shadow_blur = 3.0
+omni_range = 4.0
+omni_attenuation = 1.4
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_shadow = 7.0
+distance_fade_length = 3.0
+
+[node name="Side3BoardGlow" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1, -0, 0, 0, 0.943858, 0.33035, -0, -0.33035, 0.943858, -19.62, 1.7, 4.5)
+light_color = Color(0.56, 0.64, 0.82, 1)
+light_energy = 0.35
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.6
+shadow_enabled = true
+shadow_blur = 0.5
+spot_range = 5.0
+spot_attenuation = 1.0
+spot_angle = 35.0
+spot_angle_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_shadow = 7.0
+distance_fade_length = 3.0
+
+[node name="StreetGlow" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0, 0.242536, -0.970143, 0, 0.970143, 0.242536, 1, 0, -0, -30, 3.15, 0.3)
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 1.1
+light_indirect_energy = 0.8
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.35
+light_size = 0.6
+shadow_enabled = true
+shadow_blur = 2.0
+spot_range = 18.0
+spot_attenuation = 1.1
+spot_angle = 30.0
+spot_angle_attenuation = 1.4
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_shadow = 14.0
+distance_fade_length = 4.0
+
+[node name="DoorSpill0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 1.7, -0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.26
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.6
+omni_attenuation = 1.6
+
+[node name="DoorSpill1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.75, 1.7, -0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.26
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.6
+omni_attenuation = 1.6
+
+[node name="DoorSpill2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.875, 1.7, 0.85)
+light_color = Color(0.56, 0.64, 0.84, 1)
+light_energy = 0.26
+light_indirect_energy = 0.5
+light_specular = 0.3
+light_cull_mask = 1048573
+light_volumetric_fog_energy = 0.0
+omni_range = 2.6
+omni_attenuation = 1.6
+
+[node name="NativeReverbZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.2, 1.5, -1)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+reverb_bus_enabled = true
+reverb_bus_name = &"NativeRoom"
+reverb_bus_amount = 0.6
+reverb_bus_uniformity = 0.35
+
+[node name="Shape" type="CollisionShape3D" parent="NativeReverbZone"]
+shape = SubResource("s1")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="CWEntryL" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -8.19, 0, -0.745)
+leaf_name = "CWEntryL"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 95
+initial_angle_deg = 88
+nav_waypoint = "KDoor"
+
+[node name="CWEntryR" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -8.19, 0, 0.745)
+leaf_name = "CWEntryR"
+leaves_scene = ExtResource("46")
+open_sign = 1
+open_angle_deg = 95
+initial_angle_deg = 24
+nav_waypoint = "KDoor"
+
+[node name="CWDormL" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.385, 0, -1.28)
+leaf_name = "CWDormL"
+leaves_scene = ExtResource("46")
+open_sign = 1
+open_angle_deg = 92
+initial_angle_deg = 70
+nav_waypoint = "DDorm"
+
+[node name="CWDormR" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.015, 0, -1.28)
+leaf_name = "CWDormR"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 92
+initial_angle_deg = 85
+nav_waypoint = "DDorm"
+
+[node name="CWObs" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19.235, 0, -1.28)
+leaf_name = "CWVision"
+leaves_scene = ExtResource("46")
+open_sign = 1
+open_angle_deg = 95
+initial_angle_deg = 90
+nav_waypoint = "DObs"
+
+[node name="CWPlay" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.185, 0, -1.28)
+leaf_name = "CWSingle"
+leaves_scene = ExtResource("46")
+open_sign = 1
+open_angle_deg = 95
+initial_angle_deg = 40
+nav_waypoint = "DPlay"
+
+[node name="CWBath" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.885, 0, 1.28)
+leaf_name = "CWSingle"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 100
+initial_angle_deg = 95
+nav_waypoint = "DCBath"
+
+[node name="CWSide1" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.285, 0, 1.28)
+leaf_name = "CWVision"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 95
+initial_angle_deg = 80
+nav_waypoint = "DSide1"
+
+[node name="CWSide2" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.185, 0, 1.28)
+leaf_name = "CWVision"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 95
+initial_angle_deg = 15
+nav_waypoint = "DSide2"
+
+[node name="CWSide3" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.085, 0, 1.28)
+leaf_name = "CWVision"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 95
+initial_angle_deg = 62
+nav_waypoint = "DSide3"
+
+[node name="CWStore" type="Node3D" parent="Doors"]
+script = ExtResource("45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.985, 0, 1.28)
+leaf_name = "CWSingle"
+leaves_scene = ExtResource("46")
+open_sign = -1
+open_angle_deg = 95
+initial_angle_deg = 0
+nav_waypoint = "DStore"
+
+[node name="Electric" type="Node3D" parent="."]
+
+[node name="BulbCWCorridor0" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.1, 3, 0)
+shade = true
+
+[node name="BulbCWCorridor1" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 3, 0)
+shade = true
+
+[node name="BulbCWCorridor2" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 3, 0)
+shade = true
+
+[node name="BulbCWDorm0" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 3, -3.9)
+shade = true
+
+[node name="BulbCWDorm1" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 3, -3.9)
+shade = true
+
+[node name="BulbCWPlay" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3, -3.9)
+shade = true
+
+[node name="BulbCWObs" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 3, -3.9)
+
+[node name="BulbCWBath" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, 3, 2.9)
+
+[node name="BulbCWSide1" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 3, 2.9)
+
+[node name="BulbCWSide2" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7, 3, 2.9)
+
+[node name="BulbCWStore" type="Node3D" parent="Electric"]
+script = ExtResource("47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 3, 2.9)
+
+[node name="ObsDeskLamp" type="Node3D" parent="Electric"]
+script = ExtResource("48")
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -18.85, 0.788, -6.2)
+model = ExtResource("49")
+color = Color(1, 0.87, 0.72, 1)
+energy = 0.45
+light_range = 4.5
+light_reach = 3.0
+flicker_chance = 0.04
+
+[node name="Soundscape" type="Node3D" parent="."]
+
+[node name="RainOnGlassDorm0" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 1.7, -6.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassDorm1" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 1.7, -6.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassPlay" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 1.7, -6.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassSide1" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.82, 1.65, 4.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassSide2" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.72, 1.65, 4.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassSide3" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.62, 1.65, 4.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 4
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassBath" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 2.025, 4.78)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 4
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOnGlassEnd" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.18, 1.7, 0)
+sounds = PackedStringArray("rain_glass")
+looping = true
+autoplay = true
+volume_db = 6
+steam_config = ExtResource("4")
+native_unit_size = 0.8
+native_volume_offset_db = 4.0
+
+[node name="RainOutsideNorth0" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.2, -10.5)
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 9.0
+steam_config = ExtResource("5")
+native_unit_size = 2.0
+native_volume_offset_db = -5.6
+
+[node name="RainOutsideNorth1" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 2, -10)
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 9.0
+steam_config = ExtResource("5")
+native_unit_size = 2.0
+native_volume_offset_db = -5.6
+
+[node name="RainOutsideSouth0" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.6, 8.6)
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 9.0
+steam_config = ExtResource("5")
+native_unit_size = 2.0
+native_volume_offset_db = -5.6
+
+[node name="RainOutsideSouth1" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 2.2, 8.4)
+sounds = PackedStringArray("rain_outside")
+looping = true
+autoplay = true
+volume_db = 9.0
+steam_config = ExtResource("5")
+native_unit_size = 2.0
+native_volume_offset_db = -5.6
+
+[node name="WindWest" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 2.5, -2)
+sounds = PackedStringArray("wind")
+looping = true
+autoplay = true
+volume_db = 12.0
+steam_config = ExtResource("5")
+native_unit_size = 3.0
+native_volume_offset_db = -15.9
+
+[node name="DripBath" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.02, 2.3)
+sounds = PackedStringArray("drip")
+looping = true
+autoplay = true
+volume_db = -3
+random_loop_offset = true
+steam_config = ExtResource("6")
+native_unit_size = 0.8
+native_volume_offset_db = 0.0
+
+[node name="DripStore" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3, 0.02, 3.6)
+sounds = PackedStringArray("drip")
+looping = true
+autoplay = true
+volume_db = -6
+random_loop_offset = true
+steam_config = ExtResource("6")
+native_unit_size = 0.8
+native_volume_offset_db = 0.0
+
+[node name="DripDorm" type="Node3D" parent="Soundscape"]
+script = ExtResource("3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.02, -4.6)
+sounds = PackedStringArray("drip")
+looping = true
+autoplay = true
+volume_db = -7
+random_loop_offset = true
+steam_config = ExtResource("6")
+native_unit_size = 0.8
+native_volume_offset_db = 0.0
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="Dust1" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0.05, -0.6)
+size = Vector3(1.4, 0.3, 1.2)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain2" type="Decal" parent="Decals"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -15.4, 0.05, 0.2)
+size = Vector3(1.6, 0.3, 1.3)
+texture_albedo = ExtResource("50")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak3" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -15.5, 2.97, 0)
+size = Vector3(1.8, 0.3, 1.5)
+texture_albedo = ExtResource("51")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Footprints4" type="Decal" parent="Decals"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -11.5, 0.05, 0.1)
+size = Vector3(0.5, 0.3, 1.8)
+texture_albedo = ExtResource("54")
+modulate = Color(1, 1, 1, 0.4)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="DragMarks5" type="Decal" parent="Decals"]
+transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -14.75, 0.05, -3.25)
+size = Vector3(1.2, 0.3, 1.4)
+texture_albedo = ExtResource("55")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak6" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -15.9, 2.97, -5.6)
+size = Vector3(1.4, 0.3, 1.3)
+texture_albedo = ExtResource("51")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust7" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2, 0.05, -6.1)
+size = Vector3(1.4, 0.3, 1)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks8" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -13.7, 1.75, -6.6)
+size = Vector3(0.45, 0.3, 1.5)
+texture_albedo = ExtResource("53")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould9" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -16.75, 2.45, -6.6)
+size = Vector3(0.9, 0.3, 1)
+texture_albedo = ExtResource("52")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="FloorStain10" type="Decal" parent="Decals"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -21, 0.05, -5.2)
+size = Vector3(0.8, 0.3, 0.7)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain11" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -22.8, 2.97, -2.4)
+size = Vector3(1, 0.3, 0.9)
+texture_albedo = ExtResource("50")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould12" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -24, 2.4, -6)
+size = Vector3(1, 0.3, 1.1)
+texture_albedo = ExtResource("52")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould13" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -10.4, 2.97, 3.9)
+size = Vector3(1.6, 0.3, 1.2)
+texture_albedo = ExtResource("52")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Streaks14" type="Decal" parent="Decals"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -10.35, 1, 4.6)
+size = Vector3(0.8, 0.3, 1.1)
+texture_albedo = ExtResource("53")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="WaterStain15" type="Decal" parent="Decals"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -10, 0.05, 3)
+size = Vector3(1.4, 0.3, 1.2)
+texture_albedo = ExtResource("50")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Mould16" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -21, 2.3, 4)
+size = Vector3(1, 0.3, 1)
+texture_albedo = ExtResource("52")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust17" type="Decal" parent="Decals"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -20, 0.05, 2.4)
+size = Vector3(1.3, 0.3, 1.1)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="CeilingLeak18" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -22.6, 2.97, 3.5)
+size = Vector3(1.3, 0.3, 1.1)
+texture_albedo = ExtResource("51")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Dust19" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.4, 0.05, 3.4)
+size = Vector3(1.8, 0.3, 1.6)
+texture_albedo = ExtResource("56")
+modulate = Color(1, 1, 1, 0.95)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="FloorStain20" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.3, 0.05, 3.3)
+size = Vector3(0.7, 0.3, 0.6)
+texture_albedo = ExtResource("57")
+modulate = Color(1, 1, 1, 0.6)
+normal_fade = 0.45
+upper_fade = 0.2
+lower_fade = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+cull_mask = 1
+
+[node name="Haunting" type="Node3D" parent="."]
+
+[node name="Voices" type="Node3D" parent="Haunting"]
+script = ExtResource("60")
+
+[node name="Toys" type="Node3D" parent="Haunting"]
+script = ExtResource("61")
+toys = Array[NodePath]([NodePath("../../Props/PlayChair0"), NodePath("../../Props/PlayChair2"), NodePath("../../Props/PlayTrain"), NodePath("../../Props/PlayBlockLoose2"), NodePath("../../Props/DormBlocks"), NodePath("../../Props/DormDoll"), NodePath("../../Props/CorridorBlock"), NodePath("../../Props/PlayShelfDoll"), NodePath("../../Props/Side1Chair"), NodePath("../../Props/DormSlippers0"), NodePath("../../Props/StoreDoll")])
+horse_path = NodePath("../../Props/RockingHorse")
+
+[node name="Ball" type="Node3D" parent="Haunting"]
+script = ExtResource("62")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.45, 0, 3.25)
+
+[node name="Spin" type="Node3D" parent="Haunting/Ball"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+
+[node name="Model" parent="Haunting/Ball/Spin" instance=ExtResource("63")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+
+[node name="Hand" type="Node3D" parent="Haunting"]
+script = ExtResource("64")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.312, 0.86, -1.087)
+visible = false
+
+[node name="Model" parent="Haunting/Hand" instance=ExtResource("65")]
+
+[node name="Teddy" type="Node3D" parent="Haunting"]
+script = ExtResource("66")
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -11.85, 0.51, -5.75)
+
+[node name="Model" parent="Haunting/Teddy" instance=ExtResource("36")]
+
+[node name="TeddySpots" type="Node3D" parent="Haunting"]
+
+[node name="DormCot" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -11.85, 0.51, -5.75)
+
+[node name="DormFloor" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -13, 0, -2.6)
+
+[node name="PlayChair" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -21.6, 0.31, -3.98)
+
+[node name="PlayShelf" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -23.4, 0.68, -1.5)
+
+[node name="ObsDesk" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -17.85, 0.788, -6.05)
+
+[node name="CorridorFloor" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -14.9, 0, 0.75)
+
+[node name="CorridorEnd" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.6, 0, 0)
+
+[node name="Side1Crib" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -14.75, 0.52, 2.9)
+
+[node name="Side2Bed" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -15.9, 0.65, 4.2)
+
+[node name="Side3Bed" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.4, 0.65, 3.7)
+
+[node name="BathSill" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -9.3, 0.63, 2.4)
+
+[node name="StoreBox" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -21.5, 0.67, 4.25)
+
+[node name="DormWindow" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.6, 0.9, -6.42)
+
+[node name="WardDoorway" type="Marker3D" parent="Haunting/TeddySpots"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.6, 0, 0.45)
+
+[node name="UnderBed" type="Node3D" parent="Haunting"]
+script = ExtResource("67")
+bed_centre = Vector3(-15.85, 0, 3.69)
+kneel_at = Vector3(-16.85, 0, 3.45)
+
+[node name="Figure" parent="Haunting/UnderBed" instance=ExtResource("68")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -15.88, 0, 3.62)
+visible = false
+
+[node name="Drawing" type="Node3D" parent="Haunting/UnderBed"]
+script = ExtResource("59")
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, -16.33, 0.004, 3.35)
+model = ExtResource("69")
+sound = "player_hand_contact"
+zone_size = Vector3(0.36, 0.12, 0.36)
+zone_centre = Vector3(0, 0.03, 0)
+prompt = "Pick up"
+
+[node name="OnDrawing" type="Node3D" parent="Haunting/UnderBed"]
+script = ExtResource("58")
+kind = 0
+target = NodePath("../Drawing")

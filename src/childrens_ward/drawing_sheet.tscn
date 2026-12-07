@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/graphics/template_cw_drawings.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="m"]
+albedo_texture = ExtResource("1")
+roughness = 0.95
+cull_mode = 2
+texture_filter = 5
+uv1_scale = Vector3(0.25, 0.3333, 1)
+uv1_offset = Vector3(0, 0.3333, 0)
+
+[sub_resource type="PlaneMesh" id="q"]
+size = Vector2(0.24, 0.32)
+material = SubResource("m")
+
+[node name="DrawingSheet" type="Node3D"]
+
+[node name="Sheet" type="MeshInstance3D" parent="."]
+mesh = SubResource("q")

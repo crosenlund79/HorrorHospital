@@ -48,6 +48,15 @@ const ZONES := {
 	"BsmBoiler": AABB(Vector3(-7.0, -14.9, 0.0), Vector3(7.0, 3.5, 6.5)),
 	"BsmTunnel": AABB(Vector3(-14.0, -14.9, -2.2), Vector3(13.0, 3.5, 2.0)),
 	"BsmStorage": AABB(Vector3(-14.0, -14.9, 0.0), Vector3(6.8, 3.5, 5.0)),
+	# Operation 012: the children's ward
+	"CWCorridor": AABB(Vector3(-24.0, -0.5, -1.1), Vector3(15.6, 3.5, 2.2)),
+	"CWDorm": AABB(Vector3(-16.9, -0.5, -6.6), Vector3(8.5, 3.5, 5.35)),
+	"CWObs": AABB(Vector3(-19.4, -0.5, -6.6), Vector3(2.35, 3.5, 5.35)),
+	"CWPlay": AABB(Vector3(-24.0, -0.5, -6.6), Vector3(4.45, 3.5, 5.35)),
+	"CWBath": AABB(Vector3(-12.3, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
+	"CWSide1": AABB(Vector3(-15.2, -0.5, 1.25), Vector3(2.75, 3.5, 3.35)),
+	"CWSide3": AABB(Vector3(-21.0, -0.5, 1.25), Vector3(2.75, 3.5, 3.35)),
+	"CWStore": AABB(Vector3(-24.0, -0.5, 1.25), Vector3(2.85, 3.5, 3.35)),
 }
 
 var lines: Dictionary = {}

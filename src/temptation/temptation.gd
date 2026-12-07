@@ -40,6 +40,11 @@ const PURSUITS := [
 	{"id": "room_b", "from": "C5", "to": "B1", "room": "RoomB", "doorway": "DRoomB", "doors": ["RoomB"], "bulb": "BulbRoomB"},
 	{"id": "nurses", "from": "C2", "to": "N1", "room": "Nurses", "doorway": "DNurse", "doors": [], "bulb": "BulbNurses"},
 	{"id": "bathroom", "from": "C3", "to": "Ba2", "room": "Bathroom", "doorway": "DBath", "doors": ["Bath"], "bulb": "BulbBathroom"},
+	# Operation 012: the children's ward
+	{"id": "cw_dorm", "from": "K1", "to": "Sl0", "room": "CWDorm", "doorway": "DDorm", "doors": ["CWDormL", "CWDormR"], "bulb": "BulbCWDorm0"},
+	{"id": "cw_play", "from": "K6", "to": "Pl1", "room": "CWPlay", "doorway": "DPlay", "doors": ["CWPlay"], "bulb": "BulbCWPlay"},
+	{"id": "cw_side2", "from": "K3", "to": "S2", "room": "CWSide2", "doorway": "DSide2", "doors": ["CWSide2"], "bulb": "BulbCWSide2"},
+	{"id": "cw_store", "from": "K7", "to": "St0", "room": "CWStore", "doorway": "DStore", "doors": ["CWStore"], "bulb": "BulbCWStore"},
 	{"id": "corridor", "from": "C6", "to": "C0", "room": "", "doors": [], "bulb": "BulbCorridor0"},
 ]
 const BASEMENT_SPOTS := [Vector3(-3.4, -14.4, 3.2), Vector3(-10.6, -14.4, 2.6), Vector3(4.3, -14.4, 0.3),

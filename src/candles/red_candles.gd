@@ -20,6 +20,9 @@ const WARD_SPOTS := [
 	["Ward", Vector3(-2.6, 0, -4.7)], ["Ward", Vector3(-6.0, 0, -2.5)], ["RoomA", Vector3(2.4, 0, -4.4)],
 	["RoomB", Vector3(6.5, 0, -2.7)], ["Nurses", Vector3(-1.5, 0, 3.7)], ["Bathroom", Vector3(2.9, 0, 2.15)],
 	["Staff", Vector3(-6.1, 0, 3.0)],
+	# Operation 012: the children's ward
+	["CWDorm", Vector3(-12.8, 0, -4.4)], ["CWPlay", Vector3(-22.4, 0, -5.2)], ["CWObs", Vector3(-18.6, 0, -2.4)],
+	["CWSide1", Vector3(-13.2, 0, 3.3)], ["CWStore", Vector3(-22.6, 0, 1.9)], ["CWBath", Vector3(-10.2, 0, 2.1)],
 ]
 ## Basement spots (world), used when Claire is down there at the time.
 const BASEMENT_SPOTS := [["Boiler", Vector3(-3.4, -14.4, 3.2)], ["Storage", Vector3(-10.6, -14.4, 2.6)],
@@ -31,6 +34,15 @@ const ROOMS := {
 	"Nurses": AABB(Vector3(-4.0, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
 	"Bathroom": AABB(Vector3(0.075, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
 	"Staff": AABB(Vector3(-8.0, -0.5, 1.25), Vector3(3.85, 3.5, 3.35)),
+	"CWCorridor": AABB(Vector3(-24.0, -0.5, -1.1), Vector3(15.6, 3.5, 2.2)),
+	"CWDorm": AABB(Vector3(-16.9, -0.5, -6.6), Vector3(8.5, 3.5, 5.35)),
+	"CWObs": AABB(Vector3(-19.4, -0.5, -6.6), Vector3(2.35, 3.5, 5.35)),
+	"CWPlay": AABB(Vector3(-24.0, -0.5, -6.6), Vector3(4.45, 3.5, 5.35)),
+	"CWBath": AABB(Vector3(-12.3, -0.5, 1.25), Vector3(3.9, 3.5, 3.35)),
+	"CWSide1": AABB(Vector3(-15.2, -0.5, 1.25), Vector3(2.75, 3.5, 3.35)),
+	"CWSide2": AABB(Vector3(-18.1, -0.5, 1.25), Vector3(2.75, 3.5, 3.35)),
+	"CWSide3": AABB(Vector3(-21.0, -0.5, 1.25), Vector3(2.75, 3.5, 3.35)),
+	"CWStore": AABB(Vector3(-24.0, -0.5, 1.25), Vector3(2.85, 3.5, 3.35)),
 }
 ## Pentagram in the car (car-local floor): centre range and radius.
 const STAR_RADIUS := 0.6

@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://src/app/main.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/audio/runtime_config.tres" id="2"]
@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://src/locked_room/locked_room.gd" id="30"]
 [ext_resource type="Script" path="res://src/candles/red_candles.gd" id="31"]
 [ext_resource type="Script" path="res://src/temptation/temptation.gd" id="32"]
+[ext_resource type="PackedScene" path="res://src/childrens_ward/childrens_ward.tscn" id="33"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -49,6 +50,8 @@ script = ExtResource("15")
 script = ExtResource("16")
 
 [node name="Room" parent="." instance=ExtResource("3")]
+
+[node name="ChildrensWard" parent="." instance=ExtResource("33")]
 
 [node name="Player" parent="." instance=ExtResource("4")]
 transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 2.6, 0, -2.25)
@@ -71,9 +74,15 @@ start_anchor = "WardBedSit"
 player_path = NodePath("../Player")
 variant = "child"
 
+[node name="MannequinChild2" parent="." instance=ExtResource("6")]
+nav_path = NodePath("../Room/MannequinNav")
+start_anchor = "DormCots"
+player_path = NodePath("../Player")
+variant = "child"
+
 [node name="Creatures" type="Node3D" parent="."]
 script = ExtResource("9")
-hide_spots = PackedVector3Array(-6.97, 0, -5.6, -4.52, 0, -5.4, -3.57, 0, -5.8, -1.42, 0, -5.5, -6.33, 0, -2.4, -2.38, 0, -2.2, 3, 0, -4.22, 5.2, 0, -3.92, 6.9, 0, -1.95, -3.03, 0, 3.5, -1.21, 0, 3.6, -6.05, 0, 1.08, 6.45, 0, 1.08, 7.92, 0, 0.3, -5.55, 0, 0.5, 3.1, 0, 0.6, -2, 0, -1.08, 6.9, 0, -1.08, -5, 0, 1.08, 2.5, 0, 1.08)
+hide_spots = PackedVector3Array(-16.4, 0, -6.3, -9.9, 0, -6.3, -23.7, 0, -6.2, -11.9, 0, 4.4, -23.8, 0, 1.5, -18.9, 0, 4.4, -22.0, 0, -1.05, -14.0, 0, 1.05, -6.97, 0, -5.6, -4.52, 0, -5.4, -3.57, 0, -5.8, -1.42, 0, -5.5, -6.33, 0, -2.4, -2.38, 0, -2.2, 3, 0, -4.22, 5.2, 0, -3.92, 6.9, 0, -1.95, -3.03, 0, 3.5, -1.21, 0, 3.6, -6.05, 0, 1.08, 6.45, 0, 1.08, 7.92, 0, 0.3, -5.55, 0, 0.5, 3.1, 0, 0.6, -2, 0, -1.08, 6.9, 0, -1.08, -5, 0, 1.08, 2.5, 0, 1.08)
 
 [node name="Encounters" type="Node3D" parent="."]
 

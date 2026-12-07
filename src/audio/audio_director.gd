@@ -102,6 +102,9 @@ const LEVELS := {
 	"cnd_ignite": [-31.0, 1.5, 0.05], "cnd_flames_out": [-30.0, 0.0, 0.0],
 	"tmp_roll_glass": [-31.0, 0.0, 0.0], "tmp_roll_pen": [-33.0, 0.0, 0.0],
 	"tmp_pickup_pills": [-27.0, 1.5, 0.04], "tmp_pickup_pen": [-29.0, 1.5, 0.04], "tmp_pickup_paper": [-29.0, 1.5, 0.04],
+	# Operation 012: the children's ward (the ball, the music box, the rocking horse, toys)
+	"cw_ball_roll": [-30.0, 0.0, 0.0], "cw_ball_bounce": [-27.0, 1.5, 0.04], "cw_ball_tap": [-28.0, 1.5, 0.04],
+	"cw_music_box": [-31.0, 1.0, 0.0], "cw_rock_creak": [-31.0, 2.0, 0.05], "cw_toy_scrape": [-33.0, 2.0, 0.05],
 }
 
 ## Operation 011: existing sounds that stand in for a logical sound that has no files of
@@ -118,6 +121,11 @@ const ALIASES := {
 	"cnd_ignite": ["lighter_strike"],
 	"cnd_flames_out": ["lighter_close"],
 	"tmp_pickup_pen": ["player_hand_contact"],
+	"cw_ball_roll": ["tmp_roll_glass"],
+	"cw_ball_bounce": ["player_hand_contact"],
+	"cw_ball_tap": ["player_hand_contact"],
+	"cw_rock_creak": ["amb_cabin_wood_creak", "mannequin_subtle_joint_creak"],
+	"cw_toy_scrape": ["amb_distance_scrape"],
 }
 
 var _pool: Array[SpatialEmitter] = []

@@ -371,6 +371,122 @@
    "delay": 0.5,
    "tags": "[whispering to herself, trembling]",
    "text": "Breathe, Claire. Just breathe."
+  },
+  {
+   "id": "cw_corridor",
+   "cue": "enter:CWCorridor",
+   "sound": "vo_claire_cw_corridor",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[quiet, uneasy]",
+   "text": "A children's ward. All the way out here, away from everyone.",
+   "dwell": 4
+  },
+  {
+   "id": "cw_dorm",
+   "cue": "enter:CWDorm",
+   "sound": "vo_claire_cw_dorm",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[soft, sad]",
+   "text": "So many little beds. Someone made them up every morning.",
+   "dwell": 6
+  },
+  {
+   "id": "cw_play",
+   "cue": "enter:CWPlay",
+   "sound": "vo_claire_cw_play",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[hushed]",
+   "text": "A playroom... It still smells of chalk.",
+   "dwell": 5
+  },
+  {
+   "id": "cw_obs",
+   "cue": "enter:CWObs",
+   "sound": "vo_claire_cw_obs",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[quiet, bitter]",
+   "text": "You could see every bed from here. Every single one.",
+   "dwell": 5
+  },
+  {
+   "id": "cw_bath",
+   "cue": "enter:CWBath",
+   "sound": "vo_claire_cw_bath",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[whispering]",
+   "text": "Everything is so low. Made for small hands.",
+   "dwell": 6
+  },
+  {
+   "id": "cw_side1",
+   "cue": "enter:CWSide1",
+   "sound": "vo_claire_cw_side1",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[quiet]",
+   "text": "Someone sat here. Watching the crib. All night, probably.",
+   "dwell": 6
+  },
+  {
+   "id": "cw_side3",
+   "cue": "enter:CWSide3",
+   "sound": "vo_claire_cw_side3",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[uneasy, slow]",
+   "text": "An oxygen tent... Why would anyone board up a child's window?",
+   "dwell": 5
+  },
+  {
+   "id": "cw_store",
+   "cue": "enter:CWStore",
+   "sound": "vo_claire_cw_store",
+   "recording_pending": true,
+   "delay": 0.0,
+   "tags": "[sad, quiet]",
+   "text": "Their shoes. Their suitcases. Nobody came back for any of it.",
+   "dwell": 5
+  },
+  {
+   "id": "cw_ball",
+   "cue": "cw:ball",
+   "sound": "vo_claire_cw_ball",
+   "recording_pending": true,
+   "delay": 0.6,
+   "tags": "[breath caught, whispering]",
+   "text": "...Hello?"
+  },
+  {
+   "id": "cw_hand",
+   "cue": "cw:hand",
+   "sound": "vo_claire_cw_hand",
+   "recording_pending": true,
+   "delay": 0.6,
+   "tags": "[shaken, whispering]",
+   "text": "There's a child in there. There's a child in there."
+  },
+  {
+   "id": "cw_teddy",
+   "cue": "cw:teddy",
+   "sound": "vo_claire_cw_teddy",
+   "recording_pending": true,
+   "delay": 0.6,
+   "tags": "[uneasy, to herself]",
+   "text": "That bear again. I didn't move it. I didn't."
+  },
+  {
+   "id": "cw_underbed",
+   "cue": "cw:underbed",
+   "sound": "vo_claire_cw_underbed",
+   "recording_pending": true,
+   "delay": 0.6,
+   "tags": "[shaking, trying to steady herself]",
+   "text": "There's nothing under the bed. There was nothing there."
   }
  ]
 }
