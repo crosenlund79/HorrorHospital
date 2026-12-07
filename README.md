@@ -137,7 +137,7 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | --- | --- |
 | W A S D | Walk |
 | Mouse | Look |
-| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the camera, the elevator's buttons, the door at the end of the corridor |
+| E | Use what is highlighted: doors, pull cords, fuse, doll, crib, cane, the camera, the elevator's buttons, the door at the end of the corridor; knock on the basement's locked mortuary doors; take pills, a pen or a manuscript page |
 | Q | Antique camera out / away (once picked up) |
 | Right mouse button (hold) | Look through the camera's viewfinder |
 | F1 | Toggle clean / found-footage rendering (remembered) |
@@ -147,7 +147,7 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | F | Lighter on / off |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
 | F9 | Performance overlay on / off (FPS, average, 1% low, frame, CPU and GPU time, renderer, preset) |
-| F10 | Developer tools (Other Presence: state, position, target, fear, voice lines, profile, levels, signal processing; the game keeps running) |
+| F10 | Developer tools (the game keeps running): Other Presence (state, position, target, fear, voice lines, profile, levels, signal processing); Locked Room (answers, knocking, reset); Candles (stages 1-3); Temptation (spawn lying or rolling objects, force a scare, settings); Sanity (value, freeze, settings) |
 
 **Controller (DualSense, also any SDL-mapped pad):**
 
@@ -173,6 +173,39 @@ music and voice volume, music on/off, subtitles, Steam Audio, found footage, ful
 V-Sync, render resolution, shadow quality, mouse sensitivity; kept in `user://settings.cfg`. **Use headphones**: binaural rendering is
 designed for headphones, not speakers. There is no HUD; mode changes are printed to the
 console (run the `*.console.exe` wrapper to see them).
+
+## Content expansion (Operation 011)
+
+- **The locked room.** The chained mortuary doors at the west end of the basement corridor
+  never open. E knocks (one knock per press). When Claire stops, something inside may answer
+  from behind the doors (Steam Audio, occluded): her rhythm knocked back, a late, hesitant
+  knock from low down, fingernails drawn down the inside, furniture dragged deeper in, a
+  whisper telling her to go away, a sudden violent hammering, or nothing. Answers never repeat
+  back to back, the quiet ones come first, persistent knocking agitates it, hammering is
+  followed by a long silence, and enough knocking can silence it for good.
+- **The red candles.** After a while exploring, a lit red candle stands in a room Claire is
+  not in; minutes after she finds it, another in a different room. On the next elevator ride
+  after that (never one the black hands stop), the lamp sags, a candle is suddenly standing on
+  the car floor, four more drop one by one with the weight of concrete, then they light in the
+  order a star is drawn, the lamp dies and a sooty pentagram shows between them. The doors
+  stay shut until the last has caught.
+- **The Temptation and sanity.** Amber pill bottles, Claire's fountain pen and pages of her
+  typed manuscript lie about the hospital; taking one restores a little sanity. Some roll away
+  as she comes near, into a room or down the corridor, and wait if she falls behind. The first
+  pursuits are always harmless; after that about one in ten ends with something waiting (a
+  door slamming behind her, a breath at her ear, the object snatched away with a giggle, a
+  mannequin in the doorway behind her, the room's light dying). Sanity drains slowly, faster
+  in the dark, and drops with encounters; low sanity slowly narrows and drains the edges of the
+  picture and, when very low, brings faint whispers. Nothing is blocked or lost by it.
+- Every sanity and Temptation number is adjustable in F10 and saved to
+  `user://temptation.cfg` (sections `sanity`, `temptation`).
+- **Audio.** The ElevenLabs API key reached its own credit quota after one take (12 credits):
+  Claire's eleven new lines show as subtitles only (one recording, "Another one...", exists),
+  the occupant's "go away" is an unintelligible whisper with a subtitle, and the remaining
+  effects reuse existing sounds (`AudioDirector.ALIASES`) or are procedural stand-ins
+  (`tools/audio/synth_op011.py`: knocks, rolling, pickups). Files supplied later under the
+  logical names (`tools/audio/op011_audio_spec.json`, or `custom/audio/`) replace them with no
+  code change.
 
 ## Graphics settings and performance (Operation 009)
 
@@ -276,7 +309,11 @@ encounter starts (restart the game after a change).
 | `src/menu/` | Main menu: the live lake scene, menu style, settings panel, pause menu, credits |
 | `src/presence/` | The Other Presence (Operation 008): hearing, route-graph navigation, fear, voice lines, quiet footsteps; `PresenceVoiceFX`, the decaying-signal voice processing (three profiles) |
 | `src/graphics/` | Display and graphics settings, presets, their live application (engine, environments, mirrors, lights, found-footage pass) and the performance overlay (Operation 009) |
-| `src/devtools/` | F10 developer tools panel (an Other Presence category) |
+| `src/devtools/` | F10 developer tools panel (Other Presence, Locked Room, Candles, Temptation, Sanity) |
+| `src/locked_room/` | The locked mortuary (Operation 011): knocking and the answers from inside |
+| `src/candles/` | The red candles (Operation 011): the candle (wax, flame, light), placement, the elevator sequence, the pentagram |
+| `src/temptation/` | The Temptation (Operation 011): collectibles (pills, pen, page; rolling), placement and pursuits, the occasional scare |
+| `src/sanity/` | Sanity (Operation 011): drain, losses, rewards, the perception veil and whispers |
 | `src/monologue/` | Claire's inner monologue (event cues, queue, recordings) and subtitles |
 | `src/environment/` | Ward wiring (acoustic geometry, collision, wet/frosted glass), decay surface shader (localised by a world-space decay map since Operation 007) |
 | `src/entity/` | The mannequins: variants, pose rig with fingers, visibility (direct, peripheral, mirror), behaviour, route graph, scripted control, ragdoll, rolling heads |
