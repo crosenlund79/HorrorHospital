@@ -619,21 +619,6 @@ spot_attenuation = 1.2
 spot_angle = 72
 spot_angle_attenuation = 1.2
 
-[node name="SkyGlowCorridorEnd" type="SpotLight3D" parent="Lights"]
-transform = Transform3D(-6.12323e-17, 0, 1, 0.451, 0.892, 2.76158e-17, -0.892, 0.451, -5.46192e-17, -8.5, 2.15, -1.71451e-17)
-light_color = Color(0.56, 0.64, 0.82, 1)
-light_energy = 1
-light_indirect_energy = 0.8
-light_cull_mask = 1048573
-light_volumetric_fog_energy = 0.0
-light_size = 0.9
-shadow_enabled = true
-shadow_blur = 2.5
-spot_range = 9.0
-spot_attenuation = 1.2
-spot_angle = 58
-spot_angle_attenuation = 1.2
-
 [node name="BathWindowDiffuse" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.05, 4.35)
 light_color = Color(0.56, 0.64, 0.82, 1)
@@ -646,21 +631,6 @@ shadow_enabled = true
 shadow_blur = 3.0
 omni_range = 4.5
 omni_attenuation = 1.4
-
-[node name="StreetGlow" type="SpotLight3D" parent="Lights"]
-transform = Transform3D(6.12323e-17, 0, 1, 0.241922, 0.970296, -1.48134e-17, -0.970296, 0.241922, 5.94135e-17, -14, 3.15, 0.3)
-light_color = Color(1, 0.72, 0.48, 1)
-light_energy = 1.1
-light_indirect_energy = 0.8
-light_cull_mask = 1048573
-light_volumetric_fog_energy = 0.35
-light_size = 0.6
-shadow_enabled = true
-shadow_blur = 2.0
-spot_range = 18.0
-spot_attenuation = 1.1
-spot_angle = 30.0
-spot_angle_attenuation = 1.4
 
 [node name="CorridorSkyGlow" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(6.12323e-17, 0.0871557, -0.996195, 0, 0.996195, 0.0871557, 1, -5.33675e-18, 6.09993e-17, -9.6, 2.1, 0)
@@ -841,17 +811,6 @@ steam_config = ExtResource("6")
 native_unit_size = 0.8
 native_volume_offset_db = 4.0
 
-[node name="RainOnGlassCorridorEnd" type="Node3D" parent="Soundscape"]
-script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.18, 1.7, 2.44929e-18)
-sounds = PackedStringArray("rain_glass")
-looping = true
-autoplay = true
-volume_db = 7
-steam_config = ExtResource("6")
-native_unit_size = 0.8
-native_volume_offset_db = 4.0
-
 [node name="RainOutsideNorth0" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.6, -10)
@@ -920,7 +879,7 @@ native_volume_offset_db = -5.6
 
 [node name="RainOutsideWest0" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 1.4, 0.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 1.4, 0.4)
 sounds = PackedStringArray("rain_outside")
 looping = true
 autoplay = true
@@ -1083,7 +1042,7 @@ script = ExtResource("37")
 
 [node name="C0" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -0.55)
-metadata/links = PackedStringArray("C1")
+metadata/links = PackedStringArray("C1", "KDoor")
 
 [node name="C1" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -0.5)
@@ -1185,6 +1144,130 @@ metadata/links = PackedStringArray("Ba0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 0, 3)
 metadata/links = PackedStringArray("Ba0")
 
+[node name="KDoor" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.19, 0, 0)
+metadata/links = PackedStringArray("C0", "K0")
+
+[node name="K0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, 0)
+metadata/links = PackedStringArray("KDoor", "K1")
+
+[node name="K1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, -0.2)
+metadata/links = PackedStringArray("K0", "K2", "DCBath")
+
+[node name="K2" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0, 0.15)
+metadata/links = PackedStringArray("K1", "K3", "DDorm")
+
+[node name="K3" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0, 0.1)
+metadata/links = PackedStringArray("K2", "K4", "DSide1")
+
+[node name="K4" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0, -0.1)
+metadata/links = PackedStringArray("K3", "K5", "DSide2")
+
+[node name="K5" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 0, 0.1)
+metadata/links = PackedStringArray("K4", "K6", "DObs")
+
+[node name="K6" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.7, 0, -0.1)
+metadata/links = PackedStringArray("K5", "K7", "DSide3")
+
+[node name="K7" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.75, 0, 0)
+metadata/links = PackedStringArray("K6", "K8", "DPlay")
+
+[node name="K8" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 0.1)
+metadata/links = PackedStringArray("K7", "K9", "DStore")
+
+[node name="K9" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0, 0)
+metadata/links = PackedStringArray("K8")
+
+[node name="DDorm" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0, -1.85)
+metadata/links = PackedStringArray("K2", "Sl0")
+
+[node name="Sl0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0, -3.95)
+metadata/links = PackedStringArray("DDorm", "Sl1", "Sl2")
+
+[node name="Sl1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 0, -3.95)
+metadata/links = PackedStringArray("Sl0")
+
+[node name="Sl2" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, -3.95)
+metadata/links = PackedStringArray("Sl0")
+
+[node name="DObs" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 0, -1.85)
+metadata/links = PackedStringArray("K5", "Ob0")
+
+[node name="Ob0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 0, -3.2)
+metadata/links = PackedStringArray("DObs")
+
+[node name="DPlay" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.75, 0, -1.85)
+metadata/links = PackedStringArray("K7", "Pl0")
+
+[node name="Pl0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.6, 0, -3)
+metadata/links = PackedStringArray("DPlay", "Pl1")
+
+[node name="Pl1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.2, 0, -5.7)
+metadata/links = PackedStringArray("Pl0")
+
+[node name="DCBath" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, 1.85)
+metadata/links = PackedStringArray("K1", "CB0")
+
+[node name="CB0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, 2.6)
+metadata/links = PackedStringArray("DCBath", "CB1")
+
+[node name="CB1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 0, 3.4)
+metadata/links = PackedStringArray("CB0")
+
+[node name="DSide1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.875, 0, 1.85)
+metadata/links = PackedStringArray("K3", "S1")
+
+[node name="S1" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, 2.7)
+metadata/links = PackedStringArray("DSide1")
+
+[node name="DSide2" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.775, 0, 1.85)
+metadata/links = PackedStringArray("K4", "S2")
+
+[node name="S2" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.85, 0, 2.4)
+metadata/links = PackedStringArray("DSide2")
+
+[node name="DSide3" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.675, 0, 1.85)
+metadata/links = PackedStringArray("K6", "S3")
+
+[node name="S3" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 0, 2.4)
+metadata/links = PackedStringArray("DSide3")
+
+[node name="DStore" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.575, 0, 1.85)
+metadata/links = PackedStringArray("K8", "St0")
+
+[node name="St0" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 2.5)
+metadata/links = PackedStringArray("DStore")
+
 [node name="CorridorWest" type="Marker3D" parent="MannequinNav"]
 transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, -7.5, 0, 0.3)
 metadata/pose = "stand_head_down"
@@ -1249,6 +1332,46 @@ metadata/via = "Ba1"
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 1.95, 0, 3.55)
 metadata/pose = "stand_reach"
 metadata/via = "Ba2"
+
+[node name="DormAisle" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11, 0, -3.6)
+metadata/pose = "stand_head_down"
+metadata/via = "Sl2"
+
+[node name="DormCots" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.95, 0, -4.9)
+metadata/pose = "stand_head_tilt"
+metadata/via = "Sl1"
+
+[node name="PlayCorner" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -23.5, 0, -6.1)
+metadata/pose = "stand"
+metadata/via = "Pl1"
+
+[node name="ObsWindow" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 0, -3.6)
+metadata/pose = "stand"
+metadata/via = "Ob0"
+
+[node name="CWCorridorEnd" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -23.5, 0, 0.5)
+metadata/pose = "stand_head_down"
+metadata/via = "K9"
+
+[node name="Side1Crib" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -13.4, 0, 3.9)
+metadata/pose = "stand_head_down"
+metadata/via = "S1"
+
+[node name="StoreBack" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -23.4, 0, 3.9)
+metadata/pose = "stand"
+metadata/via = "St0"
+
+[node name="CWBasins" type="Marker3D" parent="MannequinNav"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -11.6, 0, 2.75)
+metadata/pose = "stand_head_down"
+metadata/via = "CB1"
 
 [node name="Doors" type="Node3D" parent="."]
 

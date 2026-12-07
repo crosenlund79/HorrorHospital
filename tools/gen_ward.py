@@ -194,7 +194,7 @@ WINDOWS = {
     "RoomB": ("north", 6.1, 1.5, 0.9, 2.5),
     "Nurses": ("south", -2.0, 1.5, 0.9, 2.5),
     "Bath": ("south", 2.8, 0.9, 1.6, 2.45),
-    "CorridorEnd": ("west", 0.0, 1.2, 0.9, 2.5),
+    # Operation 012: the corridor's end window is now the doorway into the children's ward
 }
 GLASS = {"north": -6.82, "south": 4.82, "west": -8.22}
 WALL_YAW = {"north": 0.0, "south": 180.0, "west": 90.0}   # rotates local -z (into the building) ...
@@ -280,8 +280,7 @@ NG = [[-1, 0, 0], [0, 0.892, 0.451], [0, 0.451, -0.892]]
 NG_ROWS = [[NG[0][0], NG[1][0], NG[2][0]], [NG[0][1], NG[1][1], NG[2][1]], [NG[0][2], NG[1][2], NG[2][2]]]
 # Operation 007: the soft sky through each window (the moon's beams are separate, below);
 # stronger than before so no room is a black box, but the basement keeps its darkness
-SKY_ENERGY = {"Ward0": 0.9, "Ward1": 0.9, "RoomA": 0.8, "RoomB": 0.95, "Nurses": 1.1, "Bath": 1.2,
-              "CorridorEnd": 1.0}
+SKY_ENERGY = {"Ward0": 0.9, "Ward1": 0.9, "RoomA": 0.8, "RoomB": 0.95, "Nurses": 1.1, "Bath": 1.2}
 def look_basis(d):
     """Rows of a basis whose -Z points along d (for TR)."""
     l = math.sqrt(sum(v * v for v in d))
@@ -333,15 +332,11 @@ node("BathWindowDiffuse", "OmniLight3D", "Lights", props={
     "light_color": col((0.56, 0.64, 0.82)), "light_energy": "0.16", "light_indirect_energy": "0.6",
     "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.0", "light_size": "0.8",
     "shadow_enabled": "true", "shadow_blur": "3.0", "omni_range": "4.5", "omni_attenuation": "1.4"})
-# warm sodium street light far outside the corridor's end window (light only; nothing visible)
-sb = mat3_mul(rot_y(-90), rot_x(-14))
-node("StreetGlow", "SpotLight3D", "Lights", props={
-    "transform": T((-14.0, 3.15, 0.3), sb), "light_color": col((1.0, 0.72, 0.48)), "light_energy": "1.1",
-    "light_indirect_energy": "0.8", "light_cull_mask": "1048573", "light_volumetric_fog_energy": "0.35",
-    "light_size": "0.6", "shadow_enabled": "true", "shadow_blur": "2.0", "spot_range": "18.0",
-    "spot_attenuation": "1.1", "spot_angle": "30.0", "spot_angle_attenuation": "1.4"})
+# (Operation 012: the sodium glow outside the corridor's end window moved to the children's
+# ward's west window, src/childrens_ward/childrens_ward.tscn)
 # overcast night sky seen through the corridor's end window: a cool, low light that
-# carries down the corridor (TR: exact basis; -Z of the light points along +X)
+# carries down the corridor (TR: exact basis; -Z of the light points along +X). Operation
+# 012: kept, now the night light of the children's ward's corridor falling through its doorway
 node("CorridorSkyGlow", "SpotLight3D", "Lights", props={
     "transform": TR((-9.6, 2.1, 0.0), mat3_mul(rot_y(-90), rot_x(-5))), "light_color": col((0.56, 0.64, 0.82)),
     "light_energy": "1.9", "light_indirect_energy": "0.8", "light_cull_mask": "1048573",
@@ -397,7 +392,7 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
         "native_unit_size": "0.8", "native_volume_offset_db": "4.0"})
 outside = [("North0", (-6.0, 0.6, -10.0)), ("North1", (-1.8, 2.6, -11.0)), ("North2", (2.2, 1.0, -9.5)),
            ("North3", (6.4, 1.8, -10.5)), ("South0", (-2.5, 1.2, 8.3)), ("South1", (3.0, 2.2, 8.8)),
-           ("West0", (-11.5, 1.4, 0.4))]
+           ("West0", (-27.5, 1.4, 0.4))]
 for name, pos in outside:
     node("RainOutside" + name, "Node3D", "Soundscape", script=EMIT, props={
         "transform": T(pos), "sounds": 'PackedStringArray("rain_outside")', "looping": "true", "autoplay": "true",
@@ -445,6 +440,28 @@ WAYPOINTS = {
     "DBath": ((1.05, 1.85), ["C4", "Ba0"]), "Ba0": ((1.05, 2.4), ["DBath", "Ba1", "Ba2"]),
     "Ba1": ((1.0, 3.05), ["Ba0"]), "Ba2": ((1.95, 3.0), ["Ba0"]),
 }
+# Operation 012: the children's ward beyond the corridor's west doorway (KDoor). Room
+# waypoints avoid the letter D (D* are doorways: the Temptation leaves no objects there).
+WAYPOINTS["C0"][1].append("KDoor")
+WAYPOINTS.update({
+    "KDoor": ((-8.19, 0.0), ["C0", "K0"]), "K0": ((-9.3, 0.0), ["KDoor", "K1"]),
+    "K1": ((-10.45, -0.2), ["K0", "K2", "DCBath"]), "K2": ((-12.7, 0.15), ["K1", "K3", "DDorm"]),
+    "K3": ((-13.9, 0.1), ["K2", "K4", "DSide1"]), "K4": ((-16.8, -0.1), ["K3", "K5", "DSide2"]),
+    "K5": ((-18.8, 0.1), ["K4", "K6", "DObs"]), "K6": ((-19.7, -0.1), ["K5", "K7", "DSide3"]),
+    "K7": ((-20.75, 0.0), ["K6", "K8", "DPlay"]), "K8": ((-22.6, 0.1), ["K7", "K9", "DStore"]),
+    "K9": ((-23.4, 0.0), ["K8"]),
+    "DDorm": ((-12.7, -1.85), ["K2", "Sl0"]), "Sl0": ((-12.7, -3.95), ["DDorm", "Sl1", "Sl2"]),
+    "Sl1": ((-15.3, -3.95), ["Sl0"]), "Sl2": ((-9.6, -3.95), ["Sl0"]),
+    "DObs": ((-18.8, -1.85), ["K5", "Ob0"]), "Ob0": ((-18.2, -3.2), ["DObs"]),
+    "DPlay": ((-20.75, -1.85), ["K7", "Pl0"]), "Pl0": ((-20.6, -3.0), ["DPlay", "Pl1"]),
+    "Pl1": ((-22.2, -5.7), ["Pl0"]),
+    "DCBath": ((-10.45, 1.85), ["K1", "CB0"]), "CB0": ((-10.45, 2.6), ["DCBath", "CB1"]),
+    "CB1": ((-11.2, 3.4), ["CB0"]),
+    "DSide1": ((-13.875, 1.85), ["K3", "S1"]), "S1": ((-13.6, 2.7), ["DSide1"]),
+    "DSide2": ((-16.775, 1.85), ["K4", "S2"]), "S2": ((-16.85, 2.4), ["DSide2"]),
+    "DSide3": ((-19.675, 1.85), ["K6", "S3"]), "S3": ((-19.3, 2.4), ["DSide3"]),
+    "DStore": ((-22.575, 1.85), ["K8", "St0"]), "St0": ((-22.6, 2.5), ["DStore"]),
+})
 # name: (x, z), facing yaw in degrees (0 = +Z, 90 = +X), pose, via
 ANCHORS = {
     "CorridorWest": ((-7.5, 0.3), 95, "stand_head_down", "C0"),
@@ -460,6 +477,15 @@ ANCHORS = {
     "NurseBack": ((-1.6, 3.25), 180, "stand_head_down", "N1"),
     "BathMirror": ((0.85, 3.05), -90, "stand", "Ba1"),
     "BathCubicle": ((1.95, 3.55), 180, "stand_reach", "Ba2"),
+    # Operation 012: the children's ward
+    "DormAisle": ((-11.0, -3.6), 0, "stand_head_down", "Sl2"),
+    "DormCots": ((-14.95, -4.9), 0, "stand_head_tilt", "Sl1"),
+    "PlayCorner": ((-23.5, -6.1), 45, "stand", "Pl1"),
+    "ObsWindow": ((-17.5, -3.6), 90, "stand", "Ob0"),
+    "CWCorridorEnd": ((-23.5, 0.5), 90, "stand_head_down", "K9"),
+    "Side1Crib": ((-13.4, 3.9), -45, "stand_head_down", "S1"),
+    "StoreBack": ((-23.4, 3.9), 45, "stand", "St0"),
+    "CWBasins": ((-11.6, 2.75), -90, "stand_head_down", "CB1"),
 }
 node("MannequinNav", "Node3D", script=NAV)
 for n, ((x, z), links) in WAYPOINTS.items():
