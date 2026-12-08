@@ -978,28 +978,6 @@ steam_config = ExtResource("4")
 native_unit_size = 0.8
 native_volume_offset_db = 4.0
 
-[node name="RainOnGlassSide2" type="Node3D" parent="Soundscape"]
-script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.72, 1.65, 4.78)
-sounds = PackedStringArray("rain_glass")
-looping = true
-autoplay = true
-volume_db = 6
-steam_config = ExtResource("4")
-native_unit_size = 0.8
-native_volume_offset_db = 4.0
-
-[node name="RainOnGlassSide3" type="Node3D" parent="Soundscape"]
-script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.62, 1.65, 4.78)
-sounds = PackedStringArray("rain_glass")
-looping = true
-autoplay = true
-volume_db = 4
-steam_config = ExtResource("4")
-native_unit_size = 0.8
-native_volume_offset_db = 4.0
-
 [node name="RainOnGlassBath" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 2.025, 4.78)
@@ -1024,18 +1002,7 @@ native_volume_offset_db = 4.0
 
 [node name="RainOutsideNorth0" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.2, -10.5)
-sounds = PackedStringArray("rain_outside")
-looping = true
-autoplay = true
-volume_db = 9.0
-steam_config = ExtResource("5")
-native_unit_size = 2.0
-native_volume_offset_db = -5.6
-
-[node name="RainOutsideNorth1" type="Node3D" parent="Soundscape"]
-script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 2, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 1.6, -10.5)
 sounds = PackedStringArray("rain_outside")
 looping = true
 autoplay = true
@@ -1046,18 +1013,7 @@ native_volume_offset_db = -5.6
 
 [node name="RainOutsideSouth0" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.6, 8.6)
-sounds = PackedStringArray("rain_outside")
-looping = true
-autoplay = true
-volume_db = 9.0
-steam_config = ExtResource("5")
-native_unit_size = 2.0
-native_volume_offset_db = -5.6
-
-[node name="RainOutsideSouth1" type="Node3D" parent="Soundscape"]
-script = ExtResource("3")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 2.2, 8.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.8, 8.6)
 sounds = PackedStringArray("rain_outside")
 looping = true
 autoplay = true
@@ -1085,9 +1041,9 @@ looping = true
 autoplay = true
 volume_db = -3
 random_loop_offset = true
-steam_config = ExtResource("6")
 native_unit_size = 0.8
 native_volume_offset_db = 0.0
+steam_config = ExtResource("6")
 
 [node name="DripStore" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
@@ -1097,7 +1053,6 @@ looping = true
 autoplay = true
 volume_db = -6
 random_loop_offset = true
-steam_config = ExtResource("6")
 native_unit_size = 0.8
 native_volume_offset_db = 0.0
 
@@ -1109,7 +1064,6 @@ looping = true
 autoplay = true
 volume_db = -7
 random_loop_offset = true
-steam_config = ExtResource("6")
 native_unit_size = 0.8
 native_volume_offset_db = 0.0
 

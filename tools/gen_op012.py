@@ -386,7 +386,11 @@ node("ObsDeskLamp", "Node3D", "Electric", script=E("Script", "res://src/props/fi
 
 # ------------------------------------------------------------------ sound
 node("Soundscape", "Node3D")
+# Steam Audio has a fixed budget of simulated sources (64, shared with the ward, the pool
+# and the entities): rain on the glass only at the windows that carry the room's sound
 for name, (wall, c, width, y0, y1) in WINDOWS.items():
+    if name in ("Side2", "Side3"):
+        continue
     inward = {"north": (0, 0, 1), "south": (0, 0, -1), "west": (1, 0, 0)}[wall]
     g = GLASS[wall]
     base = (c, 0, g) if wall != "west" else (g, 0, c)
@@ -395,8 +399,7 @@ for name, (wall, c, width, y0, y1) in WINDOWS.items():
         "transform": TR(pos), "sounds": 'PackedStringArray("rain_glass")', "looping": "true", "autoplay": "true",
         "volume_db": "%g" % (4.0 if name in ("Bath", "Side3") else 6.0), "steam_config": GLASS_SRC,
         "native_unit_size": "0.8", "native_volume_offset_db": "4.0"})
-for name, pos in (("North0", (-14.0, 1.2, -10.5)), ("North1", (-21.0, 2.0, -10.0)), ("South0", (-12.0, 1.6, 8.6)),
-                  ("South1", (-19.5, 2.2, 8.4))):
+for name, pos in (("North0", (-17.0, 1.6, -10.5)), ("South0", (-16.0, 1.8, 8.6))):
     node("RainOutside" + name, "Node3D", "Soundscape", script=EMIT, props={
         "transform": TR(pos), "sounds": 'PackedStringArray("rain_outside")', "looping": "true", "autoplay": "true",
         "volume_db": "9.0", "steam_config": EXT_SRC, "native_unit_size": "2.0", "native_volume_offset_db": "-5.6"})
@@ -407,8 +410,8 @@ for name, pos, vol in (("DripBath", (-9.0, 0.02, 2.3), -3.0), ("DripStore", (-22
                        ("DripDorm", (-15.8, 0.02, -4.6), -7.0)):
     node(name, "Node3D", "Soundscape", script=EMIT, props={
         "transform": TR(pos), "sounds": 'PackedStringArray("drip")', "looping": "true", "autoplay": "true",
-        "volume_db": "%g" % vol, "random_loop_offset": "true", "steam_config": INT_SRC,
-        "native_unit_size": "0.8", "native_volume_offset_db": "0.0"})
+        "volume_db": "%g" % vol, "random_loop_offset": "true", "native_unit_size": "0.8",
+        "native_volume_offset_db": "0.0"} | ({"steam_config": INT_SRC} if name == "DripBath" else {}))
 
 # ------------------------------------------------------------------ decals
 DEC = {k: E("Texture2D", "res://assets/graphics/template_decal_%s.png" % k)
