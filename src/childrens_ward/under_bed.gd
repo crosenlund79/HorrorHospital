@@ -28,7 +28,7 @@ func _ready() -> void:
 	_glow.shadow_enabled = false
 	_glow.light_volumetric_fog_energy = 0.0
 	add_child(_glow)
-	_glow.global_position = bed_centre + Vector3(-0.15, 0.18, -0.2)
+	_glow.global_position = bed_centre + Vector3(0.15, 0.3, 0.25)
 
 
 func run() -> void:
@@ -60,7 +60,7 @@ func run() -> void:
 	var down := p.create_tween().set_parallel()
 	down.tween_property(head, "position", head_home + Vector3(0.42, -1.28, 0.0), 5.5) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	down.tween_property(_glow, "light_energy", 0.22, 5.5)
+	down.tween_property(_glow, "light_energy", 0.12, 5.5)
 	await ctx.wait(3.8)
 	ctx.look_at(face, 2.6)                       # the eyes find the face in the dark
 	await down.finished

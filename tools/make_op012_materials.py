@@ -95,8 +95,10 @@ def main():
                          "albedo_texture = ExtResource(\"1\")\nuv1_scale = Vector3(6, 6, 6)\nuv1_triplanar = true" % C(0.56, 0.54, 0.52),
         [tex])
     std("cw_nail", "albedo_color = %s\nroughness = 0.5" % C(0.28, 0.24, 0.22))
-    std("cw_eye", "albedo_color = %s\nroughness = 0.08\nmetallic_specular = 0.9\nemission_enabled = true\n"
-                  "emission = Color(0.6, 0.62, 0.6, 1)\nemission_energy_multiplier = 0.06" % C(0.62, 0.6, 0.55))
+    std("cw_eye", "albedo_color = %s\nroughness = 0.04\nmetallic_specular = 1.0\nclearcoat_enabled = true\n"
+                  "clearcoat = 1.0\nclearcoat_roughness = 0.02" % C(0.03, 0.028, 0.026))
+    std("cw_nightdress", "albedo_color = %s\nalbedo_texture = ExtResource(\"1\")\nroughness = 0.95\nuv1_scale = Vector3(3, 3, 3)\n"
+                         "uv1_triplanar = true\ntexture_filter = 5" % C(0.42, 0.4, 0.36), ["template_linen_albedo.jpg"])
     std("cw_glass_clear", "transparency = 1\nalbedo_color = %s\nroughness = 0.22\nmetallic_specular = 0.35\n"
                           "cull_mode = 2" % C(0.5, 0.55, 0.53, 0.2), [])
     std("cw_tent", "transparency = 1\nalbedo_color = %s\nroughness = 0.3\ncull_mode = 2\nalbedo_texture = ExtResource(\"1\")\n"

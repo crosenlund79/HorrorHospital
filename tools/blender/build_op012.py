@@ -46,7 +46,7 @@ import build_ward as bw  # noqa: E402
 from build_models import G, add_box, add_cyl, add_tube_path, finish, new_obj, reset  # noqa: E402
 from build_props import ellipsoid, lathe  # noqa: E402
 
-OUT = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith(".py") else "."
+OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 RNG = random.Random(1962)
 bw.RNG = random.Random(1963)      # the ward helpers' own randomness (vertex colours)
 
@@ -1275,13 +1275,23 @@ def under_bed_child():
     for s in (-1, 1):
         ellipsoid(eye, (hx + s * 0.03, hy + 0.012, hz - 0.068), (0.013, 0.011, 0.007), segs=12)
         ellipsoid(cl, (hx + s * 0.03, hy + 0.012, hz - 0.074), (0.005, 0.005, 0.002), mat=1, segs=8)
-    for k in range(70):
-        a = RNG.uniform(-0.2, math.pi + 0.6)
-        r0 = 0.08
-        p0 = (hx + math.cos(a) * r0 * 0.9, hy + math.sin(a) * r0 * 0.6 + 0.01, hz + RNG.uniform(-0.03, 0.06))
-        p1 = (p0[0] + RNG.uniform(-0.06, 0.12), 0.004, p0[2] + RNG.uniform(-0.12, 0.08))
-        mid = ((p0[0] + p1[0]) / 2, max(0.01, (p0[1] + p1[1]) / 2 + 0.02), (p0[2] + p1[2]) / 2)
-        add_tube_path(hair, [p0, mid, p1], 0.0016, segs=3)
+    # long dark hair: a mass over the back of the head, spilled flat across the boards
+    # behind it, a few strands fallen over the face (across one eye)
+    ellipsoid(hair, (hx + 0.012, hy + 0.006, hz + 0.022), (0.094, 0.079, 0.074), segs=18)
+    for k in range(240):
+        a = RNG.uniform(-0.4, math.pi + 0.4)
+        p0 = (hx + math.cos(a) * 0.085, hy + math.sin(a) * 0.05 + 0.02, hz + RNG.uniform(0.0, 0.06))
+        reach = RNG.uniform(0.12, 0.34)
+        ang = RNG.uniform(-0.9, 0.9)
+        p1 = (p0[0] + math.sin(ang) * reach * 0.8 + 0.05, 0.003, p0[2] + math.cos(ang) * reach)
+        mid = ((p0[0] + p1[0]) / 2, max(0.006, p0[1] * 0.35), (p0[2] + p1[2]) / 2)
+        add_tube_path(hair, [p0, mid, p1], RNG.uniform(0.0022, 0.0035), segs=3)
+    for k in range(26):
+        x0 = hx + RNG.uniform(-0.01, 0.07)
+        p0 = (x0, hy + 0.07, hz + RNG.uniform(-0.02, 0.03))
+        p1 = (x0 + RNG.uniform(-0.03, 0.01), hy + RNG.uniform(-0.03, 0.02), hz - 0.081)
+        p2 = (p1[0] + RNG.uniform(-0.02, 0.02), 0.004, hz - RNG.uniform(0.1, 0.16))
+        add_tube_path(hair, [p0, p1, p2], 0.0018, segs=3)
     # body in a nightdress, curled along the bed, fading back into the dark
     ellipsoid(cl, (0.22, 0.08, -0.04), (0.17, 0.075, 0.09), segs=16)
     ellipsoid(cl, (-0.06, 0.07, 0.0), (0.16, 0.065, 0.1), segs=16)
@@ -1298,7 +1308,7 @@ def under_bed_child():
     o1 = new_obj("none__UnderSkin", sk, ["cw_child_skin"])
     finish(o1, 1.0, 60)
     bm_util.subdivide_displace(o1, levels=1, strength=0.002, size=0.04)
-    return [o1, finish(new_obj("none__UnderCloth", cl, ["cw_linen", "doll_paint"]), 1.0, 60),
+    return [o1, finish(new_obj("none__UnderCloth", cl, ["cw_nightdress", "doll_paint"]), 1.0, 60),
             finish(new_obj("none__UnderHair", hair, ["doll_hair"]), 1.0),
             finish(new_obj("none__UnderEyes", eye, ["cw_eye"]), 1.0, 60)]
 
@@ -1375,10 +1385,12 @@ def potty():
 
 
 def main():
-    reset()
-    bw.export(OUT + "/cw_shell.glb", build_shell())
-    reset()
-    bw.export(OUT + "/cw_door_leaves.glb", build_door_leaves())
+    only = sys.argv[2:]            # optional: build only these props
+    if not only:
+        reset()
+        bw.export(OUT + "/cw_shell.glb", build_shell())
+        reset()
+        bw.export(OUT + "/cw_door_leaves.glb", build_door_leaves())
     for name, fn in (("cot", lambda: cot(True)), ("cot_bare", lambda: cot(False, drop=True)),
                      ("child_bed", lambda: child_bed(True)), ("child_bed_bare", lambda: child_bed(False)),
                      ("teddy", teddy), ("rocking_horse", rocking_horse), ("toy_block", toy_block),
@@ -1387,6 +1399,8 @@ def main():
                      ("small_table", small_table), ("toy_shelf", toy_shelf), ("blackboard", blackboard),
                      ("mobile", mobile), ("oxygen_tent", oxygen_tent), ("child_hand", child_hand),
                      ("under_bed_child", under_bed_child), ("pram", pram), ("toy_box", toy_box), ("potty", potty)):
+        if only and name not in only:
+            continue
         reset()
         bw.export(OUT + "/%s.glb" % name, fn())
 

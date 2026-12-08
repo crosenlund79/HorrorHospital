@@ -167,12 +167,16 @@ _subresources={
 },
 "cw_linen": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/cw_linen.tres",
 "use_external/path": "res://assets/materials/cw_linen.tres"
 },
 "cw_nail": {
 "use_external/enabled": true,
 "use_external/path": "res://assets/materials/cw_nail.tres"
+},
+"cw_nightdress": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cw_nightdress.tres",
+"use_external/path": "res://assets/materials/cw_nightdress.tres"
 },
 "cw_pram": {
 "use_external/enabled": true,
