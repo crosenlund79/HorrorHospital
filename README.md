@@ -12,8 +12,17 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 - **Main menu:** a live view across a lake at night to the writer's lit cabin, rain on the
   water, drifting mist, reeds and trees in the wind, and the hospital rising dark above the
   forest behind. New Game, Continue (disabled until saving exists), Settings, Credits, Exit.
-- **Opening:** Claire wakes blurred and dulled, breathes, mutters, shakes her head; focus and
-  sound return and control comes back as her vision steadies.
+- **Opening (Operation 013 — The Awakening):** New Game fades the menu and flies the camera
+  across the lake into the cabin's lit window; its glow gives way to Claire's own bathroom,
+  seen through her eyes. She sits, stands, looks at herself in the mirror ("I look like I
+  haven't slept in a week"), looks down, shakes her head and closes her eyes; when they open,
+  a thread of frost sits in the window panes and the mirror's corners, the lamps are a shade
+  colder and the room a little quieter. She opens the door and walks out into the hospital
+  corridor; the door swings to behind her. She looks round: "Wait... this isn't my cabin."
+  Then control is hers. Her bathroom is built over the hospital bathroom's footprint
+  (`src/cabin/cabin_bathroom.gd`) and handed back behind the closed door
+  (`src/app/opening_sequence.gd`); the new line is a subtitle until
+  `vo_claire_opening_not_cabin` is recorded (ElevenLabs key at its quota).
 - **Claire's voice:** understated lines in her recorded voice (ElevenLabs), each said at
   most once and subtitled: waking, the spider, reactions after encounters, occasional
   observations while exploring, the elevator and the basement. She never speaks during an

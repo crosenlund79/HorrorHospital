@@ -3,9 +3,13 @@ extends Node
 ## The main menu (Operation 004): the live lake view ([LakeScene]) through the found-
 ## footage pipeline, rain and the forest at night, the soft music, and the title with
 ## New Game, Continue (disabled: nothing is saved yet), Settings, Credits and Exit.
-## New Game starts the ward with the opening sequence.
+## New Game (Operation 013): the menu fades away and the camera flies across the lake into
+## the cabin's lit window; through its glow the game begins in Claire's bathroom
+## ([OpeningSequence]), loaded in the background during the flight.
 
 const GAME_SCENE := "res://src/app/main.tscn"
+## Seconds of the flight to the cabin window.
+const FLIGHT_SECONDS := 12.5
 const TITLE := "Unwritten Memories"
 const CREDITS := """Unwritten Memories
 
@@ -26,6 +30,7 @@ var _main: VBoxContainer
 var _settings: SettingsPanel
 var _credits: VBoxContainer
 var _black: ColorRect
+var _glow: ColorRect
 var _ambience: Array[AudioStreamPlayer] = []
 var _leaving := false
 
@@ -156,6 +161,12 @@ func _build_ui() -> void:
 	back.pressed.connect(_show.bind("main"))
 	_credits.add_child(back)
 	stack.add_child(_credits)
+	_glow = ColorRect.new()
+	_glow.color = OpeningSequence.GLOW
+	_glow.modulate.a = 0.0
+	_glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_glow)
 	_black = ColorRect.new()
 	_black.color = Color.BLACK
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -182,15 +193,36 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- leaving
 
-## Starts a new game: the screen and sound fade, then the ward loads with the opening.
+## Starts a new game: the menu fades away, the camera flies across the lake into the lit
+## cabin window, and through its glow the game (loaded meanwhile) takes over.
 func new_game() -> void:
 	if _leaving:
 		return
 	_leaving = true
 	GameSettings.new_game = true
 	_ui.mouse_filter = Control.MOUSE_FILTER_STOP
-	await _fade(0.0, 1.0, 1.8)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	var loading := ResourceLoader.load_threaded_request(GAME_SCENE) == OK
+	create_tween().tween_property(_ui, "modulate:a", 0.0, 1.4).set_trans(Tween.TRANS_SINE)
+	var music := MusicDirector.of(get_tree())
+	if music:
+		music.stop(FLIGHT_SECONDS * 0.8)
+	var tw := create_tween()
+	tw.tween_interval(FLIGHT_SECONDS - 3.2)
+	for p in _ambience:
+		tw.parallel().tween_property(p, "volume_db", p.volume_db - 16.0, 3.2).set_delay(FLIGHT_SECONDS - 3.2)
+	# the window's warm light fills the view over the last moments of the approach
+	var glow := create_tween()
+	glow.tween_interval(FLIGHT_SECONDS - 1.7)
+	glow.tween_property(_glow, "modulate:a", 1.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await lake.fly_into_cabin(FLIGHT_SECONDS)
+	if _glow.modulate.a < 1.0:
+		await glow.finished
+	var scene: PackedScene = ResourceLoader.load_threaded_get(GAME_SCENE) as PackedScene if loading else null
+	if scene:
+		get_tree().change_scene_to_packed(scene)
+	else:
+		get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func quit() -> void:

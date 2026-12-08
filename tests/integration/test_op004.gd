@@ -1,7 +1,7 @@
 extends GutTest
 ## Operation 004 basic functional checks: the interaction highlight, the inner monologue
 ## (once only, subtitles without recordings, waiting out encounters), the opening sequence
-## (control taken and given back), settings persistence, the pause menu and the main menu.
+## (Operation 013: control taken and given back), settings persistence, the pause menu and the main menu.
 ## Subjective quality (look, voice, timing) is for playtesting, not for these tests.
 
 var _main: Node
@@ -31,25 +31,32 @@ func after_all() -> void:
 
 
 func test_a_the_opening_takes_control_then_gives_it_back() -> void:
+	# Operation 013: the opening starts in Claire's cabin bathroom and ends in the corridor
 	var player: FirstPersonPlayer = _main.get_node("Player")
 	var opening: OpeningSequence = _main.get_node("OpeningSequence")
 	var mono: Monologue = _main.get_node("Monologue")
-	var vd: VisionDistortion = _main.get_node("VisionDistortion")
 	assert_true(opening.running, "a new game starts with the opening")
 	assert_false(GameSettings.new_game, "the flag is used up")
-	assert_false(player.movement_enabled, "no walking while she comes to")
+	assert_false(player.movement_enabled, "no walking during the opening")
 	assert_false(player.look_enabled)
-	await wait_seconds(1.5)
-	assert_gt(vd.amount, 0.5, "the view starts blurred")
+	var bath := _main.get_node_or_null("CabinBathroom") as CabinBathroom
+	assert_not_null(bath, "her bathroom stands over the hospital's")
+	assert_false((_main.get_node("Room/Mirrors/BathroomMirror") as Node3D).visible, "the hospital's bathroom is hidden")
+	assert_lt(player.head.position.y, 1.3, "she starts seated")
 	var t := 0.0
-	while opening.running and t < 40.0:
+	while opening.running and t < 150.0:
 		await wait_seconds(0.5)
 		t += 0.5
 	assert_false(opening.running, "the opening ends")
-	assert_true(mono.spoken.has("wake_01") and mono.spoken.has("wake_02"), "both opening lines were said")
+	assert_true(mono.spoken.has("obs_mirror") and mono.spoken.has("opening_not_cabin"), "both opening lines were said")
 	assert_true(player.movement_enabled and player.look_enabled, "full control is back")
-	assert_almost_eq(vd.amount, 0.0, 0.01, "vision is clear again")
 	assert_almost_eq(player.look_offset.length(), 0.0, 0.001)
+	assert_almost_eq(player.head.position.y, 1.54, 0.01, "standing")
+	var at := player.global_position
+	assert_true(absf(at.z) < 1.1 and at.x > 0.0 and at.x < 2.2, "she stands in the corridor outside the bathroom: %s" % at)
+	assert_false(is_instance_valid(bath), "her bathroom is gone")
+	assert_true((_main.get_node("Room/Mirrors/BathroomMirror") as Node3D).visible, "the hospital's bathroom is back")
+	assert_false((_main.get_node("Room/Doors/Bath") as Door).is_open(), "the door has swung to behind her")
 
 
 func test_b_the_monologue_speaks_a_line_once_with_a_subtitle() -> void:

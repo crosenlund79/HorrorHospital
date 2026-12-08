@@ -5,7 +5,10 @@ extends Node3D
 ## Behind the forest a distant, imposing hospital rises above the treetops, dark and half
 ## lost in the haze. Gentle rain on the water, mist drifting over it, reeds and trees
 ## moving in the wind. Built in code from the cabin's CC0 textures and procedural meshes;
-## nothing here is interactive.
+## nothing here is interactive. Operation 013: New Game flies the camera across the lake
+## into the cabin's lit window ([method fly_into_cabin]).
+
+signal flight_finished
 
 const SKY := preload("res://assets/graphics/template_cabin_sky.hdr")
 const WATER_SHADER := preload("res://src/menu/lake_water.gdshader")
@@ -30,6 +33,10 @@ var _mist: Array[FogVolume] = []
 var _t := 0.0
 var _cam_base := Transform3D()
 var _rng := RandomNumberGenerator.new()
+var _fly_t := -1.0
+var _fly := {}
+## Seconds of flight still to go (0 when not flying).
+var flight_left := 0.0
 
 
 func _ready() -> void:
@@ -60,9 +67,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	# the slow drift of someone standing still on the bank
-	var drift := Vector3(sin(_t * 0.11) * 0.06, sin(_t * 0.17 + 1.0) * 0.03, 0.0)
-	mount.transform = _cam_base.translated_local(drift).rotated_local(Vector3.UP, sin(_t * 0.07) * 0.012)
+	if _fly_t >= 0.0:
+		_fly_step(delta)
+	else:
+		_drift()
 	# mist banks drift across the water and wrap round
 	for i in _mist.size():
 		var m := _mist[i]
@@ -73,6 +81,60 @@ func _process(delta: float) -> void:
 	for i in cabin_lights.size():
 		var l := cabin_lights[i]
 		l.light_energy = float(l.get_meta("base")) * (1.0 + 0.04 * sin(_t * 6.7 + i * 2.0) + 0.03 * sin(_t * 11.3 + i))
+
+
+func _drift() -> void:
+	# the slow drift of someone standing still on the bank
+	var drift := Vector3(sin(_t * 0.11) * 0.06, sin(_t * 0.17 + 1.0) * 0.03, 0.0)
+	mount.transform = _cam_base.translated_local(drift).rotated_local(Vector3.UP, sin(_t * 0.07) * 0.012)
+
+
+# ---------------------------------------------------------------- the flight (Operation 013)
+
+## Centre of the cabin's right-hand window (world) and the way it faces (out to the lake).
+func cabin_window() -> Dictionary:
+	var root := get_node("Cabin") as Node3D
+	return {"centre": root.to_global(Vector3(1.75, 0.4 + (1.35 + 2.45) * 0.5, 5.4 * 0.5 - 0.12)),
+			"normal": root.global_basis.z.normalized()}
+
+
+## Flies the camera from the bank, low over the water, across the porch and up to the
+## lit window until its glass fills the view ([param seconds] long; returns on arrival).
+func fly_into_cabin(seconds: float) -> void:
+	var w := cabin_window()
+	var c: Vector3 = w["centre"]
+	var n: Vector3 = w["normal"]
+	var p0 := mount.global_position
+	var p2 := c + n * 7.5 + Vector3(0.0, 0.12, 0.0)
+	var p1 := p0.lerp(p2, 0.42)
+	p1.y = 1.3
+	_fly = {"p": [p0, p1, p2, c + n * 0.1], "seconds": seconds, "c": c, "n": n,
+			"look0": p0 - mount.global_basis.z * 60.0}
+	_fly_t = 0.0
+	flight_left = seconds
+	await flight_finished
+
+
+func _fly_step(delta: float) -> void:
+	_fly_t += delta
+	var seconds: float = _fly["seconds"]
+	var u := clampf(_fly_t / seconds, 0.0, 1.0)
+	flight_left = seconds - _fly_t
+	# a slow start from the bank, a long glide, a slow last approach
+	var s := u * u * (3.0 - 2.0 * u)
+	var p: Array = _fly["p"]
+	var a := 1.0 - s
+	var pos: Vector3 = p[0] * a * a * a + p[1] * 3.0 * a * a * s + p[2] * 3.0 * a * s * s + p[3] * s * s * s
+	var c: Vector3 = _fly["c"]
+	var n: Vector3 = _fly["n"]
+	var look := (_fly["look0"] as Vector3).lerp(c - n * 4.0, smoothstep(0.05, 0.62, s))
+	# breathing in the glide: the faintest rise and fall, none at the ends
+	pos.y += sin(_t * 0.9) * 0.05 * sin(PI * u)
+	mount.global_transform = Transform3D(Basis.looking_at(look - pos, Vector3.UP), pos)
+	if u >= 1.0:
+		_fly_t = -1.0
+		flight_left = 0.0
+		flight_finished.emit()
 
 
 # ---------------------------------------------------------------- environment

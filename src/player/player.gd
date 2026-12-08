@@ -49,6 +49,10 @@ var _stick_vel := Vector2.ZERO
 ## viewfinder narrows the view and slows the walk).
 var look_scale := 1.0
 var speed_scale := 1.0
+## Operation 013: scripted walking (cutscenes) while [member movement_enabled] is off: a
+## world-space direction on the floor, its length 0..1 the share of walking speed. She
+## walks with the usual acceleration, body animation and footsteps.
+var autopilot := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -133,6 +137,12 @@ func set_pitch(value: float) -> void:
 	_apply_view()
 
 
+## Sets the view yaw (radians, 0 = looking along -Z), e.g. for a scripted sequence.
+func set_yaw(value: float) -> void:
+	_yaw = value
+	_apply_view()
+
+
 func is_look_locked() -> bool:
 	return _lock_point != Vector3.INF
 
@@ -194,6 +204,8 @@ func _physics_process(delta: float) -> void:
 	var dir := (head.global_basis * Vector3(input.x, 0.0, input.y))
 	dir.y = 0.0
 	dir = dir.normalized() * minf(input.length(), 1.0)
+	if not movement_enabled and autopilot != Vector3.ZERO:
+		dir = Vector3(autopilot.x, 0.0, autopilot.z).limit_length(1.0)
 	var target := dir * walk_speed * speed_scale
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := acceleration if target.length() > horizontal.length() else deceleration

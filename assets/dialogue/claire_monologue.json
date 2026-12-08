@@ -20,6 +20,15 @@
    "text": "What is this place...?"
   },
   {
+   "id": "opening_not_cabin",
+   "cue": "script",
+   "sound": "vo_claire_opening_not_cabin",
+   "recording_pending": true,
+   "priority": 2,
+   "tags": "[quietly confused, struggling to understand]",
+   "text": "Wait... this isn't my cabin."
+  },
+  {
    "id": "first_mannequin",
    "cue": "first_sight:mannequins",
    "sound": "vo_claire_first_mannequin",
