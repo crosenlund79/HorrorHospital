@@ -4,6 +4,7 @@ extends RefCounted
 ## stores the music level there itself) and applied at start-up by the menu and the game.
 ## Audio: master, music, voice levels, subtitles, Steam Audio. Display and graphics
 ## (Operation 009): see [GraphicsSettings]. Picture: found footage, mouse sensitivity.
+## Keyboard-only test mode: see [KeyboardMode].
 
 const PATH := "user://settings.cfg"
 const DEFAULTS := {
@@ -14,6 +15,7 @@ const DEFAULTS := {
 		"post_processing": 1, "footage_effects": 1},
 	"game": {"subtitles": true, "found_footage": true, "mouse_sensitivity": 1.0},
 	"controller": {"look_sensitivity": 1.0, "deadzone": 0.15, "invert_y": false, "vibration": true},
+	"keyboard": {"enabled": false, "look_sensitivity": 1.0},
 }
 
 ## Set at the start of a new game from the menu: the opening sequence plays only then
@@ -41,6 +43,7 @@ static func apply(tree: SceneTree) -> void:
 	_bus_db(&"Master", float(get_value("audio", "master_db")))
 	_bus_db(&"Voice", float(get_value("audio", "voice_db")))
 	_migrate()
+	KeyboardMode.apply()
 	GraphicsSettings.apply(tree)
 
 

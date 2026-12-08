@@ -1,6 +1,7 @@
 class_name FirstPersonPlayer
 extends CharacterBody3D
-## First-person walker: WASD + mouse look, footsteps by distance travelled.
+## First-person walker: WASD + mouse look (or the arrow keys in the keyboard-only test
+## mode, [KeyboardMode]), footsteps by distance travelled.
 ## The camera sits on $Head/Mount; the perception layer may offset the Camera3D itself.
 
 ## Each of Claire's footsteps as it sounds (Operation 008: the Other Presence listens for them).
@@ -16,6 +17,10 @@ signal footstep(at: Vector3, gain_db: float)
 ## Right-stick look (D2): full deflection turns this fast (rad/s) at sensitivity 1.
 @export var stick_yaw_rate := 2.5
 @export var stick_pitch_rate := 1.7
+## Keyboard-only test mode ([KeyboardMode]): a held arrow key turns this fast (rad/s) at
+## sensitivity 1, easing in and out.
+@export var key_yaw_rate := 1.5
+@export var key_pitch_rate := 1.0
 
 @onready var head: Node3D = $Head
 @onready var mount: Node3D = $Head/Mount
@@ -45,6 +50,8 @@ var stick_sensitivity := 1.0
 var stick_deadzone := 0.15
 var invert_y := false
 var _stick_vel := Vector2.ZERO
+var key_look_sensitivity := 1.0
+var _key_vel := Vector2.ZERO
 ## Operation 006: scales of look speed and walking speed, set by held items (the camera's
 ## viewfinder narrows the view and slows the walk).
 var look_scale := 1.0
@@ -171,9 +178,29 @@ func _stick_look(delta: float) -> void:
 	_pitch = clampf(_pitch + (dy if invert_y else -dy), -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
 
 
+## Keyboard-only test mode: the arrow keys turn the view smoothly while held (not while a
+## panel such as F10's has keyboard focus).
+func _key_look(delta: float) -> void:
+	var want := Vector2.ZERO
+	if KeyboardMode.active and get_viewport().gui_get_focus_owner() == null:
+		want = Input.get_vector(&"kb_look_left", &"kb_look_right", &"kb_look_up", &"kb_look_down")
+		var it := get_node_or_null("Interactor") as Interactor
+		var slow := 0.5 if it and it.highlighted() is ElevatorButton else 1.0
+		want *= key_look_sensitivity * slow * look_scale
+	_key_vel = _key_vel.lerp(want, 1.0 - exp(-delta * 8.0))
+	if want == Vector2.ZERO and _key_vel.length() < 0.02:
+		_key_vel = Vector2.ZERO
+		return
+	_yaw -= _key_vel.x * key_yaw_rate * delta
+	_pitch = clampf(_pitch - _key_vel.y * key_pitch_rate * delta, -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
+
+
 func _process(delta: float) -> void:
 	if look_enabled and _lock_point == Vector3.INF and not get_tree().paused:
 		_stick_look(delta)
+		_key_look(delta)
+	else:
+		_key_vel = Vector2.ZERO
 	if _lock_point != Vector3.INF and _lock_strength > 0.0:
 		var eye := mount.global_position
 		var d := _lock_point - eye

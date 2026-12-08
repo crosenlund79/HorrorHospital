@@ -17,8 +17,8 @@ var _leaving := false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GameSettings.apply(get_tree())
+	Input.mouse_mode = KeyboardMode.capture_mode()
 	if SpatialEmitter.steam_audio_available():
 		print("[UnwrittenMemories] Steam Audio (Nexus Resonance) active. F2 toggles native Godot spatialisation.")
 	else:
@@ -54,6 +54,7 @@ func apply_scene_settings() -> void:
 		p.set("stick_sensitivity", float(GameSettings.get_value("controller", "look_sensitivity")))
 		p.set("stick_deadzone", float(GameSettings.get_value("controller", "deadzone")))
 		p.set("invert_y", bool(GameSettings.get_value("controller", "invert_y")))
+		p.set("key_look_sensitivity", float(GameSettings.get_value("keyboard", "look_sensitivity")))
 	Rumble.enabled = bool(GameSettings.get_value("controller", "vibration"))
 
 
@@ -91,13 +92,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		print("[UnwrittenMemories] Music level: %.0f dB" % MusicDirector.adjust_level(MusicDirector.STEP_DB))
 	elif event.is_action_pressed("music_mute"):
 		print("[UnwrittenMemories] Music ", "muted" if MusicDirector.toggle_mute() else "on")
-	elif event is InputEventMouseButton and event.pressed and not pause_menu.is_open():
+	elif event is InputEventMouseButton and event.pressed and not pause_menu.is_open() and not KeyboardMode.active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and pause_menu and not pause_menu.is_open():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = KeyboardMode.capture_mode()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and pause_menu and not _leaving:
 		pause_menu.open()
 

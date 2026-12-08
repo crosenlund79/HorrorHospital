@@ -90,16 +90,24 @@ func toggle() -> void:
 			_look_was = bool(p.get("look_enabled"))
 			p.set("look_enabled", false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# keyboard-only test mode: Tab / arrows / Enter work the panel
+		if KeyboardMode.active:
+			KeyboardMode.make_focusable(_root)
 	else:
 		if p:
 			p.set("look_enabled", _look_was)
+		_root.get_viewport().gui_release_focus()
 		if not get_tree().paused:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = KeyboardMode.capture_mode()
 
 
 func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_F10:
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif KeyboardMode.active and _root.visible and event.is_action_pressed("quit"):
+		# keyboard-only test mode: Escape closes the panel before it pauses the game
 		toggle()
 		get_viewport().set_input_as_handled()
 

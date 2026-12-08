@@ -26,8 +26,10 @@ func after_all() -> void:
 	if _settings_backup != "":
 		var f := FileAccess.open(GameSettings.PATH, FileAccess.WRITE)
 		f.store_string(_settings_backup)
+		f.close()
 	elif FileAccess.file_exists(GameSettings.PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.PATH))
+	KeyboardMode.apply()
 
 
 func test_a_the_opening_takes_control_then_gives_it_back() -> void:
@@ -158,3 +160,61 @@ func test_h_main_menu_builds_its_options() -> void:
 	assert_not_null(menu.find_child("Lake", true, false), "the live lake view is there")
 	menu.queue_free()
 	await wait_process_frames(2)
+
+
+func _has_key(action: StringName, key: Key) -> bool:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey and ((e as InputEventKey).physical_keycode == key or (e as InputEventKey).keycode == key):
+			return true
+	return false
+
+
+func _has_mouse(action: StringName) -> bool:
+	return InputMap.action_get_events(action).any(func(e): return e is InputEventMouseButton)
+
+
+func test_z_keyboard_only_mode_swaps_bindings_and_turns_the_view() -> void:
+	# the keyboard-only test mode (KeyboardMode); last, after the opening has given control back
+	_main.get_tree().paused = false
+	get_viewport().gui_release_focus()
+	# standard profile first
+	assert_false(KeyboardMode.active)
+	assert_true(_has_key(&"camera_equip", KEY_Q))
+	assert_true(_has_mouse(&"camera_view"))
+	# on (as the settings panel does it)
+	GameSettings.set_value("keyboard", "enabled", true)
+	GameSettings.apply(get_tree())
+	_main.call("apply_scene_settings")
+	assert_true(KeyboardMode.active)
+	assert_true(_has_key(&"camera_view", KEY_Q), "Q holds the viewfinder")
+	assert_true(_has_key(&"camera_equip", KEY_C), "C takes the camera out")
+	assert_false(_has_key(&"camera_equip", KEY_Q))
+	assert_false(_has_mouse(&"camera_view"), "no mouse button does anything in play")
+	assert_true(_has_key(&"interact", KEY_E) and _has_key(&"lighter", KEY_F) and _has_key(&"move_forward", KEY_W))
+	assert_eq(KeyboardMode.capture_mode(), Input.MOUSE_MODE_HIDDEN, "the mouse is never captured")
+	assert_eq(InputGlyphs.glyph("camera_view"), "Q")
+	# holding the left arrow turns the view left, smoothly
+	var player: FirstPersonPlayer = _main.get_node("Player")
+	player.look_enabled = true
+	var y0 := player.get_yaw()
+	Input.action_press(&"kb_look_left")
+	await wait_process_frames(2)
+	var y1 := player.get_yaw()
+	await wait_seconds(0.6)
+	var y2 := player.get_yaw()
+	Input.action_release(&"kb_look_left")
+	assert_gt(y2, y1, "it keeps turning while held")
+	assert_lt(y1 - y0, y2 - y1, "it eases in")
+	await wait_seconds(0.6)
+	var y3 := player.get_yaw()
+	await wait_seconds(0.3)
+	assert_almost_eq(player.get_yaw(), y3, 0.001, "it stops once let go")
+	# off again: the standard bindings are back
+	GameSettings.set_value("keyboard", "enabled", false)
+	GameSettings.apply(get_tree())
+	assert_false(KeyboardMode.active)
+	assert_true(_has_key(&"camera_equip", KEY_Q))
+	assert_false(_has_key(&"camera_equip", KEY_C))
+	assert_false(_has_key(&"camera_view", KEY_Q))
+	assert_true(_has_mouse(&"camera_view"))
+	assert_eq(KeyboardMode.capture_mode(), Input.MOUSE_MODE_CAPTURED)

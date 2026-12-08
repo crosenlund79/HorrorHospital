@@ -177,6 +177,31 @@ PlayStation symbols as soon as the pad is used, and back to keys on keyboard or 
 Settings add look sensitivity, stick deadzone, invert Y and vibration (subtle, on by default).
 Unplugging the pad mid-game pauses; reconnecting works without a restart.
 
+**Keyboard-only test mode** (development and playtesting only, for a cloud PC streamed
+through a browser where the mouse cannot be captured). Turn it on in Settings > Keyboard-only
+test mode (reach it with Tab and Enter; it is remembered). While it is on the mouse is never
+captured (only hidden in play) and no mouse movement or click does anything in play:
+
+| Key | Action |
+| --- | --- |
+| W A S D | Walk (unchanged) |
+| Arrow keys (hold) | Look: smooth, continuous turning; "Keyboard look sensitivity" in Settings |
+| E | Use what is highlighted (unchanged) |
+| F | Lighter on / off (unchanged: the game has no left-mouse action in play, so F keeps it) |
+| Q (hold) | Look through the camera's viewfinder (replaces the right mouse button; takes the camera out if it is away) |
+| C | Antique camera out / away (moved from Q) |
+| Esc | Pause; in a menu, back; closes the F10 panel first when it is open |
+| Tab / Shift+Tab | Next / previous control in menus, settings and the F10 panel |
+| Arrow keys (in menus) | Move between controls; left / right change sliders and option lists |
+| Enter (or Space) | Activate the focused button, toggle, or open / choose in a list |
+| F1-F5, F9, F10 | Unchanged |
+
+In the F10 panel, Tab reaches every tab, button, list and slider (left / right on the tab
+bar switches tabs); WASD still walks and looking is held still while it is open. A display
+change asks for confirmation with "Keep" already focused. Turning the mode off restores
+the standard bindings (Q camera, right mouse button viewfinder, mouse look) at once.
+Source: `src/app/keyboard_mode.gd`.
+
 The game starts in the main menu (fullscreen). Settings (also in the pause menu): master,
 music and voice volume, music on/off, subtitles, Steam Audio, found footage, fullscreen,
 V-Sync, render resolution, shadow quality, mouse sensitivity; kept in `user://settings.cfg`. **Use headphones**: binaural rendering is

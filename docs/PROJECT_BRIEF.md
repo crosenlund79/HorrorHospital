@@ -18,6 +18,16 @@ This file **records** decisions and approvals; it never grants them. Only the us
 
 ## Current approved development objective
 
+**Status: Delivered for review** (Keyboard-only Test Mode, branch `claude/sharp-hawking-ptrhoj`; a development and playtesting utility, not a numbered operation).
+
+- **User approval (reference / summary):** User's task message "Implement a separate Keyboard-only Test Mode for this project." in this conversation: "exclusively a development and playtesting utility, intended to overcome mouse capture limitations when running Shadow PC through a browser." "Keep the implementation lightweight." "Document the resulting keyboard layout and incorporate it into the next playable build without introducing unrelated changes."
+- **Scope:** a persistent, selectable Keyboard-only Test Mode in the settings; existing input profiles and controls preserved; arrow keys replace relative mouse look with smooth continuous turning and an adjustable keyboard look sensitivity; WASD unchanged; F and Q replace the primary and secondary mouse actions where applicable; Tab / Shift+Tab navigate UI, Enter activates, Escape goes back or pauses; all relevant interactions, menus, equipment and interfaces usable without mouse or controller; no virtual cursor; no dependency on mouse position, capture or clicks while active; conflicts resolved sensibly, existing keyboard bindings kept where possible.
+- **Out of scope:** a commercial alternative control scheme or accessibility work; unrelated changes.
+- **Done when:** the mode works as described, the keyboard layout is documented, and it is in a playable Windows build.
+- **Decisions taken (conflicts):** F keeps the lighter (the game has no left-mouse action in play); Q, held, becomes the viewfinder (the right mouse button's action) and the camera's out/away moves from Q to C in this mode only.
+
+### Previously delivered: Operation 013 — The Awakening
+
 **Status: Delivered for review** (Operation 013 — The Awakening, branch `claude/sharp-hawking-ptrhoj`). ElevenLabs: no credits spent (the environment's API key is at its quota); Claire's one new line is a subtitle awaiting its recording (`vo_claire_opening_not_cabin`).
 
 - **User approval (reference / summary):** User's task message "Operation 013 — The Awakening" in this conversation: replace the New Game introduction with a cinematic first-person opening. "Replace the previous hospital awakening sequence. Preserve the existing end-of-prologue cabin sequence and all subsequent gameplay." "Focus exclusively on the new opening sequence. Exercise creative freedom ... Keep testing, documentation and guardrails to an absolute minimum." "Proceed directly."

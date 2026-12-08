@@ -25,6 +25,7 @@ var _confirm: PanelContainer
 var _confirm_label: Label
 var _confirm_left := 0.0
 var _confirm_undo: Dictionary = {}
+var _keep: Button
 var _updating := false
 
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	scroll.custom_minimum_size = Vector2(620, 0)
 	add_child(scroll)
 	_grid = GridContainer.new()
@@ -59,6 +61,9 @@ func _ready() -> void:
 	_slider("Stick deadzone", "controller", "deadzone", 0.05, 0.4, false)
 	_check("Invert vertical look", "controller", "invert_y")
 	_check("Vibration", "controller", "vibration")
+	_section("Keyboard-only test mode")
+	_check("Keyboard-only test mode (arrow keys look, Q viewfinder, C camera)", "keyboard", "enabled")
+	_slider("Keyboard look sensitivity", "keyboard", "look_sensitivity", 0.3, 2.5, false)
 
 	var back := MenuStyle.option("Back", 24)
 	back.pressed.connect(func(): closed.emit())
@@ -203,6 +208,8 @@ func _display_change(key: String, value: Variant) -> void:
 	_confirm_left = CONFIRM_SECONDS
 	_confirm.visible = true
 	_update_confirm()
+	if KeyboardMode.active:
+		_keep.grab_focus()
 
 
 func _build_confirm() -> void:
@@ -223,9 +230,12 @@ func _build_confirm() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 30)
 	var keep := MenuStyle.option("Keep", 22)
+	_keep = keep
 	keep.pressed.connect(func():
 		_confirm_undo = {}
-		_confirm.visible = false)
+		_confirm.visible = false
+		if KeyboardMode.active:
+			focus_first())
 	var revert := MenuStyle.option("Revert", 22)
 	revert.pressed.connect(_revert_display)
 	h.add_child(keep)
@@ -244,6 +254,8 @@ func _revert_display() -> void:
 		GameSettings.set_value("display", k, _confirm_undo[k])
 	_confirm_undo = {}
 	_confirm.visible = false
+	if KeyboardMode.active:
+		focus_first()
 	_updating = true
 	_window_mode.select(int(GameSettings.get_value("display", "window_mode")))
 	var cur := "%dx%d" % [GraphicsSettings.resolution().x, GraphicsSettings.resolution().y]

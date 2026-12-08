@@ -57,7 +57,7 @@ func is_open() -> bool:
 func open() -> void:
 	if is_open():
 		return
-	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_was_captured = KeyboardMode.in_play_mode()
 	_root.visible = true
 	_show_main()
 	get_tree().paused = true
@@ -69,7 +69,7 @@ func close() -> void:
 		return
 	_root.visible = false
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = KeyboardMode.capture_mode()
 
 
 func _unhandled_input(event: InputEvent) -> void:

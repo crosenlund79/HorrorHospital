@@ -22,6 +22,8 @@ static var _instances: Array[InputGlyphs] = []
 const KEYS := {
 	"interact": "E", "lighter": "F", "camera_equip": "Q", "camera_view": "RMB", "quit": "Esc",
 }
+## Keyboard labels that differ in the keyboard-only test mode ([KeyboardMode]).
+const KEYBOARD_ONLY := {"camera_equip": "C", "camera_view": "Q"}
 ## Controller buttons of the game's actions (see [ButtonGlyph]).
 const PAD := {
 	"interact": "cross", "lighter": "square", "camera_equip": "triangle", "camera_view": "l2",
@@ -65,4 +67,8 @@ static func note(event: InputEvent) -> void:
 ## The glyph for [param action] on the current device: a keyboard label ("E") or a
 ## controller button name ("cross").
 static func glyph(action: String) -> String:
-	return String(PAD.get(action, "cross")) if pad else String(KEYS.get(action, "E"))
+	if pad:
+		return String(PAD.get(action, "cross"))
+	if KeyboardMode.active and KEYBOARD_ONLY.has(action):
+		return String(KEYBOARD_ONLY[action])
+	return String(KEYS.get(action, "E"))
