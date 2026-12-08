@@ -92,7 +92,7 @@ def main():
     std("cw_rubber", "albedo_color = %s\nroughness = 0.62\nalbedo_texture = ExtResource(\"1\")\nuv1_scale = Vector3(4, 4, 4)\n"
                      "uv1_triplanar = true" % C(0.5, 0.1, 0.08), [tex])
     std("cw_child_skin", "albedo_color = %s\nroughness = 0.62\nsubsurf_scatter_enabled = true\nsubsurf_scatter_strength = 0.25\n"
-                         "albedo_texture = ExtResource(\"1\")\nuv1_scale = Vector3(6, 6, 6)\nuv1_triplanar = true" % C(0.56, 0.54, 0.52),
+                         "albedo_texture = ExtResource(\"1\")\nuv1_scale = Vector3(6, 6, 6)\nuv1_triplanar = true" % C(0.4, 0.4, 0.38),
         [tex])
     std("cw_nail", "albedo_color = %s\nroughness = 0.5" % C(0.28, 0.24, 0.22))
     std("cw_eye", "albedo_color = %s\nroughness = 0.04\nmetallic_specular = 1.0\nclearcoat_enabled = true\n"

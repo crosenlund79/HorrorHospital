@@ -1271,7 +1271,7 @@ def under_bed_child():
     # head lying on its side, cheek to the floor, face towards -Z
     hx, hy, hz = 0.45, 0.075, -0.12
     ellipsoid(sk, (hx, hy, hz), (0.085, 0.072, 0.078), segs=20)
-    ellipsoid(sk, (hx, hy - 0.012, hz - 0.06), (0.04, 0.028, 0.03), segs=12)
+    ellipsoid(sk, (hx, hy - 0.01, hz - 0.072), (0.016, 0.012, 0.012), segs=10)
     for s in (-1, 1):
         ellipsoid(eye, (hx + s * 0.03, hy + 0.012, hz - 0.068), (0.013, 0.011, 0.007), segs=12)
         ellipsoid(cl, (hx + s * 0.03, hy + 0.012, hz - 0.074), (0.005, 0.005, 0.002), mat=1, segs=8)
@@ -1286,12 +1286,14 @@ def under_bed_child():
         p1 = (p0[0] + math.sin(ang) * reach * 0.8 + 0.05, 0.003, p0[2] + math.cos(ang) * reach)
         mid = ((p0[0] + p1[0]) / 2, max(0.006, p0[1] * 0.35), (p0[2] + p1[2]) / 2)
         add_tube_path(hair, [p0, mid, p1], RNG.uniform(0.0022, 0.0035), segs=3)
-    for k in range(26):
-        x0 = hx + RNG.uniform(-0.01, 0.07)
+    for k in range(110):
+        x0 = hx + RNG.uniform(-0.075, 0.075)
+        if -0.045 < x0 - hx < -0.018 and RNG.random() < 0.7:
+            continue   # a gap: one eye looks out between the strands
         p0 = (x0, hy + 0.07, hz + RNG.uniform(-0.02, 0.03))
         p1 = (x0 + RNG.uniform(-0.03, 0.01), hy + RNG.uniform(-0.03, 0.02), hz - 0.081)
         p2 = (p1[0] + RNG.uniform(-0.02, 0.02), 0.004, hz - RNG.uniform(0.1, 0.16))
-        add_tube_path(hair, [p0, p1, p2], 0.0018, segs=3)
+        add_tube_path(hair, [p0, p1, p2], RNG.uniform(0.0016, 0.0026), segs=3)
     # body in a nightdress, curled along the bed, fading back into the dark
     ellipsoid(cl, (0.22, 0.08, -0.04), (0.17, 0.075, 0.09), segs=16)
     ellipsoid(cl, (-0.06, 0.07, 0.0), (0.16, 0.065, 0.1), segs=16)

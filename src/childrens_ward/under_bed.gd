@@ -23,12 +23,13 @@ func _ready() -> void:
 	_glow.name = "UnderGlow"
 	_glow.light_color = Color(0.55, 0.62, 0.8)
 	_glow.light_energy = 0.0
-	_glow.omni_range = 1.6
+	_glow.omni_range = 1.1
 	_glow.omni_attenuation = 1.5
 	_glow.shadow_enabled = false
 	_glow.light_volumetric_fog_energy = 0.0
 	add_child(_glow)
-	_glow.global_position = bed_centre + Vector3(-0.3, 0.1, -0.5)
+	# low and beyond the head: a rim on the hair and the shoulder, the face left in shadow
+	_glow.global_position = bed_centre + Vector3(0.3, 0.16, -0.75)
 
 
 func run() -> void:
@@ -60,7 +61,7 @@ func run() -> void:
 	var down := p.create_tween().set_parallel()
 	down.tween_property(head, "position", head_home + Vector3(0.42, -1.28, 0.0), 5.5) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	down.tween_property(_glow, "light_energy", 0.09, 5.5)
+	down.tween_property(_glow, "light_energy", 0.05, 5.5)
 	await ctx.wait(3.8)
 	ctx.look_at(face, 2.6)                       # the eyes find the face in the dark
 	await down.finished
