@@ -85,8 +85,12 @@ func test_a_forced_line_is_spoken_from_where_it_is() -> void:
 	var spoken := []
 	var cb := func(l, _t): spoken.append(l)
 	_op.spoke.connect(cb)
-	_op.say("where_are_you", OtherPresence.Tier.FRIGHTENED)
 	var t0 := Time.get_ticks_msec()
+	# a line of its own still being rendered drops a forced one: let it finish first
+	while _op._job >= 0 and Time.get_ticks_msec() - t0 < 8000:
+		await wait_process_frames(1)
+	_op.say("where_are_you", OtherPresence.Tier.FRIGHTENED)
+	t0 = Time.get_ticks_msec()
 	# (it may also speak a line of its own first, e.g. frightened by the previous test)
 	while not spoken.has("where_are_you") and Time.get_ticks_msec() - t0 < 8000:
 		await wait_process_frames(1)

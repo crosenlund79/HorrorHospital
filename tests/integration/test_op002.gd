@@ -53,7 +53,7 @@ func test_fuse_cuts_every_bulb_and_switches_keep_their_state() -> void:
 	var grid := PowerGrid.of(get_tree())
 	var a: HangingBulb = _main.get_node("Room/Electric/BulbCorridor0")
 	var b: HangingBulb = _main.get_node("Room/Electric/BulbCorridor1")
-	assert_eq(get_tree().get_nodes_in_group(HangingBulb.GROUP).size(), 11)   # + the staff quarters (Op006)
+	assert_eq(get_tree().get_nodes_in_group(HangingBulb.GROUP).size(), 22)   # + the staff quarters (Op006), the children's ward (Op012)
 	a.interact(null)
 	assert_true(a.is_lit())
 	assert_false(b.is_lit())

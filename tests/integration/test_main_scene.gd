@@ -26,7 +26,7 @@ func test_steam_audio_runtime_listener_and_geometry() -> void:
 	assert_true(listener.get_parent() is Camera3D, "listener follows the camera")
 	var room: HospitalRoom = _main.get_node("Room")
 	assert_gt(room.acoustic_meshes.size(), 10, "room surfaces registered as Steam Audio geometry")
-	assert_eq(room.panes.size(), 38, "every window pane of the ward")
+	assert_eq(room.panes.size(), 32, "every window pane of the ward (the corridor end opens into the children's ward, Op012)")
 	var server := Engine.get_singleton("ResonanceServer")
 	assert_true(server.call("is_initialized"))
 	assert_gt(int(server.call("get_global_triangle_count")), 1000)
@@ -43,10 +43,11 @@ func test_soundscape_emitters_use_steam_audio() -> void:
 	var emitters := get_tree().get_nodes_in_group(SpatialEmitter.GROUP)
 	# 7 rain-on-glass, 7 outside rain, 3 wind, 2 drips, 4 scratch, thunder, footsteps, 4 per mannequin
 	# (x3 roaming + the staff quarters' crumpled fixture, Operation 006), the Other Presence's
-	# voice and footsteps (Operation 008);
+	# voice and footsteps (Operation 008); the children's ward: 6 rain-on-glass, 2 outside rain, wind,
+	# 3 drips and the fourth mannequin (Operation 012);
 	# AudioDirector loops and one-shots (bulb and fuse-board hum, ambience) come and go
 	var fixed := emitters.filter(func(e): return not (String(e.name).begins_with("Loop_") or String(e.name).begins_with("OneShot")))
-	assert_eq(fixed.size(), 43)
+	assert_eq(fixed.size(), 58)
 	for e in emitters:
 		assert_eq((e as SpatialEmitter).get_effective_backend(), SpatialEmitter.Backend.STEAM_AUDIO, e.name)
 

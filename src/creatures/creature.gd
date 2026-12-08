@@ -126,8 +126,12 @@ func _step_on(delta: float, v: float) -> void:
 		if _leaving <= 0.0:
 			hide_away()   # over an edge: gone round it
 		return
+	if (g["normal"] as Vector3).dot(normal) < -0.5:
+		if _leaving <= 0.0:
+			hide_away()   # the underside of something (Op012 hide spots under cots): not a floor
+		return
 	global_position = (g["position"] as Vector3) + (g["normal"] as Vector3) * 0.0015
-	normal = normal.slerp(g["normal"], 0.5).normalized()
+	normal = normal.slerp((g["normal"] as Vector3).normalized(), 0.5).normalized()
 	dir = (dir - normal * dir.dot(normal)).normalized()
 	_advance_gait(d, delta)
 	_orient()

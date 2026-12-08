@@ -25,5 +25,5 @@ max_transmission_surfaces = 1
 simulation_cpu_cores_percent = 0.25
 direct_sim_interval = 0.0
 reflections_sim_interval = 0.08
-max_simulation_sources = 64
+max_simulation_sources = 96
 scene_type = 1

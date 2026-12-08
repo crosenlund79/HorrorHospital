@@ -1149,15 +1149,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.19, 0, 0)
 metadata/links = PackedStringArray("C0", "K0")
 
 [node name="K0" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, 0.1)
 metadata/links = PackedStringArray("KDoor", "K1")
 
 [node name="K1" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0, 0.3)
 metadata/links = PackedStringArray("K0", "K2", "DCBath")
 
 [node name="K2" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 0, 0.2)
 metadata/links = PackedStringArray("K1", "K3", "DDorm")
 
 [node name="K3" type="Marker3D" parent="MannequinNav"]
@@ -1265,7 +1265,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.575, 0, 1.85)
 metadata/links = PackedStringArray("K8", "St0")
 
 [node name="St0" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.7, 0, 2.5)
 metadata/links = PackedStringArray("DStore")
 
 [node name="CorridorWest" type="Marker3D" parent="MannequinNav"]
@@ -1364,7 +1364,7 @@ metadata/pose = "stand_head_down"
 metadata/via = "S1"
 
 [node name="StoreBack" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -23.4, 0, 3.9)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -22.95, 0, 3.75)
 metadata/pose = "stand"
 metadata/via = "St0"
 

@@ -444,8 +444,8 @@ WAYPOINTS = {
 # waypoints avoid the letter D (D* are doorways: the Temptation leaves no objects there).
 WAYPOINTS["C0"][1].append("KDoor")
 WAYPOINTS.update({
-    "KDoor": ((-8.19, 0.0), ["C0", "K0"]), "K0": ((-9.3, 0.0), ["KDoor", "K1"]),
-    "K1": ((-10.45, -0.2), ["K0", "K2", "DCBath"]), "K2": ((-12.7, 0.15), ["K1", "K3", "DDorm"]),
+    "KDoor": ((-8.19, 0.0), ["C0", "K0"]), "K0": ((-9.3, 0.1), ["KDoor", "K1"]),
+    "K1": ((-10.45, 0.3), ["K0", "K2", "DCBath"]), "K2": ((-12.7, 0.2), ["K1", "K3", "DDorm"]),
     "K3": ((-13.9, 0.1), ["K2", "K4", "DSide1"]), "K4": ((-16.8, -0.1), ["K3", "K5", "DSide2"]),
     "K5": ((-18.8, 0.1), ["K4", "K6", "DObs"]), "K6": ((-19.7, -0.1), ["K5", "K7", "DSide3"]),
     "K7": ((-20.75, 0.0), ["K6", "K8", "DPlay"]), "K8": ((-22.6, 0.1), ["K7", "K9", "DStore"]),
@@ -460,7 +460,7 @@ WAYPOINTS.update({
     "DSide1": ((-13.875, 1.85), ["K3", "S1"]), "S1": ((-13.6, 2.7), ["DSide1"]),
     "DSide2": ((-16.775, 1.85), ["K4", "S2"]), "S2": ((-16.85, 2.4), ["DSide2"]),
     "DSide3": ((-19.675, 1.85), ["K6", "S3"]), "S3": ((-19.3, 2.4), ["DSide3"]),
-    "DStore": ((-22.575, 1.85), ["K8", "St0"]), "St0": ((-22.6, 2.5), ["DStore"]),
+    "DStore": ((-22.575, 1.85), ["K8", "St0"]), "St0": ((-22.7, 2.5), ["DStore"]),
 })
 # name: (x, z), facing yaw in degrees (0 = +Z, 90 = +X), pose, via
 ANCHORS = {
@@ -484,7 +484,7 @@ ANCHORS = {
     "ObsWindow": ((-17.5, -3.6), 90, "stand", "Ob0"),
     "CWCorridorEnd": ((-23.5, 0.5), 90, "stand_head_down", "K9"),
     "Side1Crib": ((-13.4, 3.9), -45, "stand_head_down", "S1"),
-    "StoreBack": ((-23.4, 3.9), 45, "stand", "St0"),
+    "StoreBack": ((-22.95, 3.75), 135, "stand", "St0"),
     "CWBasins": ((-11.6, 2.75), -90, "stand_head_down", "CB1"),
 }
 node("MannequinNav", "Node3D", script=NAV)

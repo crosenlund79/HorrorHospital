@@ -133,7 +133,7 @@ for i, (x, kind) in enumerate(((-16.0, COT), (-13.9, COT_BARE), (-11.8, COT), (-
     P("DormCotN%d" % i, kind, (x, 0, -5.85), -90 + (3 if i == 1 else 0), "metal", True)
 for i, (x, kind) in enumerate(((-16.0, COT_BARE), (-10.7, COT), (-9.3, COT))):
     P("DormCotS%d" % i, kind, (x, 0, -2.05), 90 + (-4 if i == 0 else 0), "metal", True)
-P("DormCotAskew", COT_BARE, (-14.75, 0, -3.25), 58, "metal", True)
+P("DormCotAskew", COT_BARE, (-14.7, 0, -2.95), 58, "metal", True)
 P("DormLocker0", NS, (-15.05, 0, -6.3), 0, "wood", True, k=0.82)
 P("DormLocker1", NS, (-10.75, 0, -6.3), 0, "wood", True, k=0.82)
 P("DormLocker2", NS, (-9.95, 0, -1.55), 180, "wood", True, k=0.82)
@@ -150,7 +150,7 @@ node_mobiles = [("DormMobile", (-11.8, 3.0, -5.85)), ("Side1Mobile", (-14.79, 3.
 P("RockingHorse", None, (-23.0, 0, -4.6), 20)        # built below (pivot)
 P("PlayTable", GLB("small_table"), (-21.6, 0, -3.4), 0, "wood", True)
 P("PlayChair0", GLB("small_chair"), (-22.2, 0, -3.42), 92, "wood")
-P("PlayChair1", GLB("small_chair_red"), (-21.0, 0, -3.36), -95, "wood")
+P("PlayChair1", GLB("small_chair_red"), (-21.0, 0, -2.95), -95, "wood")
 P("PlayChair2", GLB("small_chair"), (-21.62, 0, -3.98), 4, "wood")
 P("PlayChairFallen", GLB("small_chair_red"), (-21.55, 0.15, -2.62),
   basis=mat3_mul(rot_y(160), rot_x(-88)), acoustic="wood")
@@ -201,7 +201,7 @@ P("StoreRack1", RACK, (-23.65, 0, 3.8), 90, "metal", True)
 P("StoreBox0", BOX, (-21.5, 0, 4.3), 12, "wood", True)
 P("StoreBox1", BOX, (-21.55, 0.335, 4.28), -8, "wood")
 P("StoreBox2", BOX, (-22.2, 0, 4.35), 40, "wood", True)
-P("StorePram", GLB("pram"), (-22.4, 0, 2.75), 70, "wood", True)
+P("StorePram", GLB("pram"), (-21.95, 0, 2.5), 70, "wood", True)
 P("StoreToyBox", GLB("toy_box"), (-21.75, 0, 3.4), -90, "wood", True)
 P("StoreSuitcase0", GLB("suitcase"), (-23.6, 0.42, 2.3), 90, k=0.8)
 P("StoreSuitcase1", GLB("suitcase"), (-23.5, 0, 4.3), 70, k=0.7)
@@ -347,16 +347,16 @@ LEAVES = GLB("cw_door_leaves")
 # name: leaf, hinge (x, z), yaw, opening sign, open angle, initial angle, route waypoint
 DOORS = {
     "CWEntryL": ("CWEntryL", (-8.19, -0.745), -90, -1, 95, 88, "KDoor"),
-    "CWEntryR": ("CWEntryR", (-8.19, 0.745), -90, 1, 95, 24, "KDoor"),
+    "CWEntryR": ("CWEntryR", (-8.19, 0.745), -90, 1, 95, 55, "KDoor"),
     "CWDormL": ("CWDormL", (-13.385, -1.28), 0, 1, 92, 70, "DDorm"),
     "CWDormR": ("CWDormR", (-12.015, -1.28), 0, -1, 92, 85, "DDorm"),
     "CWObs": ("CWVision", (-19.235, -1.28), 0, 1, 95, 90, "DObs"),
-    "CWPlay": ("CWSingle", (-21.185, -1.28), 0, 1, 95, 40, "DPlay"),
+    "CWPlay": ("CWSingle", (-21.185, -1.28), 0, 1, 95, 75, "DPlay"),
     "CWBath": ("CWSingle", (-10.885, 1.28), 0, -1, 100, 95, "DCBath"),
     "CWSide1": ("CWVision", (-14.285, 1.28), 0, -1, 95, 80, "DSide1"),
-    "CWSide2": ("CWVision", (-17.185, 1.28), 0, -1, 95, 15, "DSide2"),
+    "CWSide2": ("CWVision", (-17.185, 1.28), 0, -1, 95, 72, "DSide2"),
     "CWSide3": ("CWVision", (-20.085, 1.28), 0, -1, 95, 62, "DSide3"),
-    "CWStore": ("CWSingle", (-22.985, 1.28), 0, -1, 95, 0, "DStore"),
+    "CWStore": ("CWSingle", (-22.985, 1.28), 0, -1, 95, 76, "DStore"),
 }
 node("Doors", "Node3D")
 for n, (leaf, (x, z), yaw, sign, ang, init, wp) in DOORS.items():
@@ -411,7 +411,7 @@ for name, pos, vol in (("DripBath", (-9.0, 0.02, 2.3), -3.0), ("DripStore", (-22
     node(name, "Node3D", "Soundscape", script=EMIT, props={
         "transform": TR(pos), "sounds": 'PackedStringArray("drip")', "looping": "true", "autoplay": "true",
         "volume_db": "%g" % vol, "random_loop_offset": "true", "native_unit_size": "0.8",
-        "native_volume_offset_db": "0.0"} | ({"steam_config": INT_SRC} if name == "DripBath" else {}))
+        "native_volume_offset_db": "0.0", "steam_config": INT_SRC})
 
 # ------------------------------------------------------------------ decals
 DEC = {k: E("Texture2D", "res://assets/graphics/template_decal_%s.png" % k)

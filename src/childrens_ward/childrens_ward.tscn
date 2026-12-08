@@ -147,7 +147,7 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -10.7, 0
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -9.3, 0, -2.05)
 
 [node name="DormCotAskew" parent="Props" instance=ExtResource("8")]
-transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -14.75, 0, -3.25)
+transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -14.7, 0, -2.95)
 
 [node name="DormLocker0" parent="Props" instance=ExtResource("11")]
 transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, -0, 0, 0.82, -15.05, 0, -6.3)
@@ -183,7 +183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.6, 0, -3.4)
 transform = Transform3D(-0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, -0.0348995, -22.2, 0, -3.42)
 
 [node name="PlayChair1" parent="Props" instance=ExtResource("19")]
-transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, -21, 0, -3.36)
+transform = Transform3D(-0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, -0.0871557, -21, 0, -2.95)
 
 [node name="PlayChair2" parent="Props" instance=ExtResource("18")]
 transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -21.62, 0, -3.98)
@@ -297,7 +297,7 @@ transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 
 transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -22.2, 0, 4.35)
 
 [node name="StorePram" parent="Props" instance=ExtResource("35")]
-transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -22.4, 0, 2.75)
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -21.95, 0, 2.5)
 
 [node name="StoreToyBox" parent="Props" instance=ExtResource("24")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -21.75, 0, 3.4)
@@ -777,7 +777,7 @@ leaf_name = "CWEntryR"
 leaves_scene = ExtResource("46")
 open_sign = 1
 open_angle_deg = 95
-initial_angle_deg = 24
+initial_angle_deg = 55
 nav_waypoint = "KDoor"
 
 [node name="CWDormL" type="Node3D" parent="Doors"]
@@ -817,7 +817,7 @@ leaf_name = "CWSingle"
 leaves_scene = ExtResource("46")
 open_sign = 1
 open_angle_deg = 95
-initial_angle_deg = 40
+initial_angle_deg = 75
 nav_waypoint = "DPlay"
 
 [node name="CWBath" type="Node3D" parent="Doors"]
@@ -847,7 +847,7 @@ leaf_name = "CWVision"
 leaves_scene = ExtResource("46")
 open_sign = -1
 open_angle_deg = 95
-initial_angle_deg = 15
+initial_angle_deg = 72
 nav_waypoint = "DSide2"
 
 [node name="CWSide3" type="Node3D" parent="Doors"]
@@ -867,7 +867,7 @@ leaf_name = "CWSingle"
 leaves_scene = ExtResource("46")
 open_sign = -1
 open_angle_deg = 95
-initial_angle_deg = 0
+initial_angle_deg = 76
 nav_waypoint = "DStore"
 
 [node name="Electric" type="Node3D" parent="."]
@@ -1055,6 +1055,7 @@ volume_db = -6
 random_loop_offset = true
 native_unit_size = 0.8
 native_volume_offset_db = 0.0
+steam_config = ExtResource("6")
 
 [node name="DripDorm" type="Node3D" parent="Soundscape"]
 script = ExtResource("3")
@@ -1066,6 +1067,7 @@ volume_db = -7
 random_loop_offset = true
 native_unit_size = 0.8
 native_volume_offset_db = 0.0
+steam_config = ExtResource("6")
 
 [node name="Decals" type="Node3D" parent="."]
 

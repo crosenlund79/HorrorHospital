@@ -51,7 +51,7 @@ func test_institutional_bulbs_have_enamel_shades() -> void:
 		if (b as HangingBulb).shade:
 			shaded += 1
 			assert_not_null(b.find_child("Shade", true, false), b.name)
-	assert_eq(shaded, 8)
+	assert_eq(shaded, 14)   # + the children's ward (Op012)
 
 
 func test_desk_lamp_follows_the_fuse_box() -> void:

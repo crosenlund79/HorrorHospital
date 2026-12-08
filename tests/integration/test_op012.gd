@@ -28,7 +28,7 @@ func test_new_sounds_resolve() -> void:
 
 func test_wing_is_walkable_from_the_ward() -> void:
 	# floor under the doorway, the wing corridor and every room
-	var space := (_main as Node3D).get_world_3d().direct_space_state
+	var space := (_wing as Node3D).get_world_3d().direct_space_state
 	for at in [Vector3(-8.19, 0, 0), Vector3(-14.0, 0, 0), Vector3(-23.0, 0, 0), Vector3(-12.7, 0, -4.0),
 			Vector3(-21.5, 0, -4.5), Vector3(-18.2, 0, -3.0), Vector3(-10.4, 0, 3.0), Vector3(-13.8, 0, 3.0),
 			Vector3(-16.8, 0, 2.5), Vector3(-19.7, 0, 2.4), Vector3(-22.6, 0, 2.6)]:
