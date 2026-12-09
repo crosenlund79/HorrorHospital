@@ -260,7 +260,7 @@ func _build_abyss() -> void:
 	_sky_env.fog_light_color = Color(0.62, 0.62, 0.66)
 	_sky_env.fog_density = 1.0
 	_sky_env.fog_depth_begin = 80.0
-	_sky_env.fog_depth_end = 5200.0
+	_sky_env.fog_depth_end = 9000.0
 	_sky_env.fog_depth_curve = 1.15
 	_sky_env.fog_sky_affect = 0.0
 	_sun = DirectionalLight3D.new()
@@ -314,10 +314,10 @@ func _build_abyss() -> void:
 	trees.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(trees)
 	# mist layers (parallax as she moves, and as she falls through them)
-	for layer in [[-180.0, 0.3, 0.012], [-430.0, 0.38, 0.008], [-700.0, 0.45, 0.005]]:
+	for layer in [[-180.0, 0.22, 0.012], [-430.0, 0.3, 0.008], [-700.0, 0.4, 0.005]]:
 		var mist := MeshInstance3D.new()
 		var mp := PlaneMesh.new()
-		mp.size = Vector2(9000, 9000)
+		mp.size = Vector2(60000, 60000)
 		mist.mesh = mp
 		mist.position = Vector3(0, layer[0], 0)
 		var ms := ShaderMaterial.new()
@@ -783,8 +783,11 @@ varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = wpos.xz * 0.0045 + vec2(TIME * drift, TIME * drift * 0.4);
-	float m = smoothstep(0.52, 0.9, fbm(p));
-	float edge = 1.0 - smoothstep(2600.0, 4400.0, length(wpos.xz));
+	float m = smoothstep(0.56, 0.92, fbm(p));
+	// thin straight down (the forest shows through), a sea of cloud towards the horizon
+	float far = smoothstep(300.0, 6000.0, length(wpos.xz - CAMERA_POSITION_WORLD.xz));
+	m = mix(m, max(m, 0.55), far);
+	float edge = 1.0;
 	ALBEDO = vec3(0.74, 0.73, 0.76);
 	ALPHA = m * density * edge;
 }
