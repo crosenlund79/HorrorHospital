@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 4716
+internal_name = "The Balancing Act"
+room_type = 0
+elevation = 1
+description = "A rope between two platforms just above a floor. A third of the way over, the floor opens onto a fall of hundreds of metres to a forest. Cross to the far platform and take the pen (pass). Losing balance is a fall: cut to black before the impact, failed, stress. Never a death."
+potential_rewards = "Item 'fountain_pen' (opens The Spider Room)"
+scene_path = "res://src/memories/balancing_act/balancing_act.tscn"
+origin = 1
+reveal_medium = "photograph"
+reveal_title = "A photograph, creased down the middle"
+reveal_text = "Someone on a fallen tree over a river, arms out like wings. A thumb over the corner of the lens. On the back, in pencil: don't look down."
+settings = {
+"balance": 1.0,
+"fall_stress": 6.0,
+"items": ["fountain_pen"],
+"recovered": ["the_drop"],
+"reveal_at": 0.33,
+"scripted_fall_at": -1.0
+}

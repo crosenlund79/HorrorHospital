@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 6017
+internal_name = "The Sound Room"
+room_type = 0
+elevation = 3
+description = "A pitch-black maze. Nothing is seen; everything is heard: whispers, children, bare feet that follow and stop, breathing round corners, a cheerful voice that knows her name. Follow the bell, the music box and the chime to their dead ends and silence all three; the far door opens (pass). The lighter will not stay lit."
+potential_rewards = "Information 'the_sound_room'"
+scene_path = "res://src/memories/sound_room/sound_room.tscn"
+requires_grant = true
+origin = 2
+reveal_medium = "recording"
+reveal_title = "Reel-to-reel, 'radio play - draft read-through'"
+reveal_text = "NARRATOR: And in the dark she counted the sounds, because counting was something to hold.
+CLOWN: (too cheerful) Beep beep!
+- No - stop there. Too much. He shouldn't be funny.
+[the reel runs out]"
+settings = {
+"pace": 1.0,
+"recovered": ["the_sound_room"],
+"seed": 61017
+}

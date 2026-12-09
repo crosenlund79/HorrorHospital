@@ -6,7 +6,7 @@
 script = ExtResource("1")
 index = 3
 title = "The Upper Floor"
-door_memories = PackedInt32Array(6001, 6004, 6009)
+door_memories = PackedInt32Array(6001, 6004, 6009, 6012, 6017)
 ascent = "rope"
 light_color = Color(0.78, 0.92, 0.86, 1)
 light_energy = 0.85

@@ -11,6 +11,10 @@ elevation = 1
 description = "A parlour with a stopped clock (IV) and three desk bells. Ring the bell of the clock's hour to pass; a wrong bell fails the memory."
 potential_rewards = "Item 'brass_key'"
 scene_path = "res://src/memories/stopped_clock/stopped_clock.tscn"
+origin = 2
+reveal_medium = "manuscript"
+reveal_title = "Manuscript page, a coffee ring on it"
+reveal_text = "The parlour smelled of polish and oranges. The clock had stopped at four and nobody wound it, because at four o'clock everyone had still been happy."
 settings = {
 "bells": [2, 4, 7],
 "hour": 4,

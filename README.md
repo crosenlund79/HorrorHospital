@@ -214,6 +214,66 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   map line ("Claire? Who's Claire?") are unchanged. All eight Hall lines are subtitles until
   recorded (see `docs/BACKLOG.md`).
 
+### R002 — The First Memories
+
+Claire is a writer who can no longer tell her memories from her fiction. Six designed memories
+now stand behind doors across the three elevations, each an independent module (see
+`docs/MEMORY_MODULES.md`, with the memory register). Completing one asks, if its definition
+says so, **"Does this memory belong to me?"** (Yes / No / I don't know), then shows the object
+that settles it - a typed manuscript page, a photograph of what she is looking at, a tape
+recording's transcript, or a plain line - and its origin: **PERSONAL** ("This happened to
+me.") or **FICTIONAL** ("I wrote this."). The answer and the origin are kept apart from the
+pass; the door's blank sign then shows the origin. Origins are provisional and configurable,
+and say nothing definite about Claire's life.
+
+- **M001 The Balancing Act (#4716, elevation 1).** A rope between two platforms a few
+  centimetres above a floor. A third of the way over, the floor drops away, the walls and
+  ceiling go, and she is on a rope hundreds of metres above a forest in open air: wind all
+  round, gusts, an instinctive glance down. Balance is forgiving (A / D or the stick sideways
+  against the lean). A fall cuts to black before the ground: a failure with stress, never a
+  death; a configurable scripted fall puts her back and is not a failure. The pen on the far
+  platform passes it.
+- **M002 The Spider Room (#4718, elevation 1, needs the pen).** A small flat, the spiders and
+  the sink encounter's assets reused: a few at first, then up the drains and across the walls,
+  then out from under the furniture as she searches for the key to the padlocked cupboard.
+  Inside, the nest; she reaches in for a red tin while they pour over the sill. Nothing harms
+  her; they stay clearly visible.
+- **M003 The Fitting Room (#5213, elevation 2).** A tailor's back room of beige adult and child
+  mannequins. The order book says how three of them should stand; turn each one to match. They
+  move only when she is not looking (the mirror shows it): small shifts, a head turning, steps,
+  relocations, one facing her, one closer, a head that comes off. A correct turn always holds.
+  Solved, every figure turns its back and the exit lights.
+- **M004 The Burn Room (#5224, elevation 2, opened by M003).** A corridor, a day room with a
+  typewriter, an office with a fire report, and a closed room where a covered figure lies
+  under a fire blanket. Muffled screams, the crackle of flame. Put things back as the report
+  has them (light the heater, lay the typed pages on it, close the door) and the room burns as
+  it did - flames, smoke, the roar - then goes out to ash. A wrong order is refused and set
+  back. The figure stays covered; whether Claire had a part in it is left open.
+- **M005 The Pump Room (#6012, elevation 3).** The steel door slams behind her and water
+  starts to rise (220 s by default). The wrench is in the tool locker; four bolts hold the
+  floor grate; under it, a flooded culvert, a passage barely wider than her shoulders, and a
+  ramp up into air. Above and below water sound different (muffled, the drone, bubbles, her
+  heartbeat), and visibility closes in under it. Out of breath (45 s by default), the screen
+  goes dark: a failure with stress, never a death.
+- **M006 The Sound Room (#6017, elevation 3, opened by M005).** A near pitch-black maze; the
+  lighter will not stay lit. Everything is heard and nothing seen: whispers at either ear,
+  children crying, laughing and running behind the walls, bare footsteps that follow her and
+  stop when she stops, breathing round the next corner, voices through a wall, a laugh cut
+  off - positional Steam Audio sources occluded by the maze's walls, moving through it, with
+  long near-silences. "Beep beep, Claire!": far off, nearer, round a corner, at last right
+  behind her (used four times at most; never seen). A high bell, a music box and a low chime
+  repeat from three dead ends; silencing all three opens the far door onto warm light.
+- **Developer tools** (F10) are available **only with Cheat Mode on** (Settings → Developer &
+  Cheats): enter any memory, restart it, return to the hallway, trigger its major phases,
+  force pass or fail, override an origin, test a personal or fictional reveal in each medium,
+  set stress.
+- **Fixes:** the freeze after "A trolley's wheel squeaking. Someone counting under their
+  breath." in #4711 (a looping tween that outlived its light in release builds), and #4711 no
+  longer brings in the old hospital's antique camera.
+- **Audio:** the ElevenLabs key is still at its own quota, so every new line of Claire's (and
+  the clown's) is a subtitle; new sounds are reused recordings or procedural stand-ins
+  (`tools/audio/synth_r002.py`). See `docs/BACKLOG.md` for the list of missing recordings.
+
 ## Controls
 
 | Key | Action |

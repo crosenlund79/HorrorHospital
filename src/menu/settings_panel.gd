@@ -66,7 +66,7 @@ func _ready() -> void:
 	_slider("Keyboard look sensitivity", "keyboard", "look_sensitivity", 0.3, 2.5, false)
 	# R001: information disclosure only; the developer actions are on F10 in the Hall of Memories
 	_section("Developer & Cheats")
-	_check("Enable Cheat Mode (reveals memory information)", "dev", "cheat_mode", false, func(on): CheatMode.set_enabled(on))
+	_check("Enable Cheat Mode (memory information; F10 developer tools)", "dev", "cheat_mode", false, func(on): CheatMode.set_enabled(on))
 	_label("Developer actions: F10 in the Hall of Memories")
 	_grid.add_child(Control.new())
 

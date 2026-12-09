@@ -442,7 +442,62 @@ const LAYER_ENDING := 106
 
 
 # ---------------------------------------------------------------- developer actions
-# (F10, [MemoryDevPanel]; independent of Cheat Mode, which only discloses information)
+# (F10, [MemoryDevPanel]; R002: available only while Cheat Mode is on)
+
+## Leaves the current memory at once (nothing recorded but an abandoned visit, no stress).
+func dev_return() -> void:
+	if module and not module.is_finished():
+		module.finish(MemoryResult.Outcome.ABANDONED, {"stress_delta": 0.0})
+
+
+## Starts the current memory again from its entry.
+func dev_restart() -> void:
+	if module and not module.is_finished():
+		_pending_enter = module.context.memory_id
+		module.finish(MemoryResult.Outcome.ABANDONED, {"stress_delta": 0.0})
+
+
+func dev_phases() -> PackedStringArray:
+	return module.dev_phases() if module and not module.is_finished() else PackedStringArray()
+
+
+func dev_phase(phase: String) -> void:
+	if module and not module.is_finished():
+		module.dev_trigger(phase)
+
+
+## Overrides the origin a memory reveals ("" = its definition's).
+func dev_set_origin(id: int, origin: String) -> void:
+	if origin == "":
+		state.origin_override.erase(id)
+	else:
+		state.origin_override[id] = origin
+	state.changed.emit()
+
+
+## Shows the origin reveal as a test, wherever Claire is; nothing is recorded.
+func dev_test_reveal(origin: String, medium: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	_freeze(true)
+	var samples := {
+		"manuscript": ["Chapter Eleven", "She counted the steps to the door and got a different number every time. Nobody else seemed to notice the hallway growing."],
+		"photograph": ["Somewhere, once", "Written on the back, in pencil: don't lose this one."],
+		"recording": ["Tape 3 - side B", "Is it running? ... Okay.\nI want to say it out loud, so I remember it right.\n(a long pause; the tape hisses)"],
+		"text": ["", "The memory settles. It was never anyone else's."],
+	}
+	var smp: Array = samples.get(medium, samples["text"])
+	var d := {"origin": origin, "ask": true, "medium": medium, "title": smp[0], "text": smp[1]}
+	if medium == "photograph":
+		var img := get_viewport().get_texture().get_image()
+		if img and not img.is_empty():
+			d["snapshot"] = ImageTexture.create_from_image(img)
+	var answer := await OriginReveal.present(self, d)
+	notes.note("Test reveal: %s, answered '%s' (nothing recorded)." % [origin, answer], 4.0)
+	_freeze(false)
+	_busy = false
+
 
 func dev_unlock(id: int) -> void:
 	state.grant(id)

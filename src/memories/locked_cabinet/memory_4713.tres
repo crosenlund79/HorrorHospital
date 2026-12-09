@@ -12,3 +12,7 @@ description = "A cloakroom and an office. The brass key opens the office cabinet
 potential_rewards = "Clue: reveals the Wrong Turn room; recovered 'cabinet_page'"
 scene_path = "res://src/memories/locked_cabinet/locked_cabinet.tscn"
 requires_items = PackedStringArray("brass_key")
+origin = 1
+reveal_medium = "photograph"
+reveal_title = "A photograph, the corner burnt"
+reveal_text = "A cabinet with its door ajar, and on the glass, a reflection of whoever is holding the camera. The face is just out of focus."

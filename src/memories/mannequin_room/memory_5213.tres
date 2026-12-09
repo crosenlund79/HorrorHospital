@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5213
+internal_name = "The Fitting Room"
+room_type = 0
+elevation = 2
+description = "A tailor's back room full of beige mannequins, adults and a child. The order book says how three of them should stand; turn each to match. They move whenever she is not looking (the mirror shows it). Correct turns always hold. Solved: all of them turn away and the exit lights (pass, opens The Burn Room)."
+potential_rewards = "Access to #5224 (The Burn Room)"
+scene_path = "res://src/memories/mannequin_room/mannequin_room.tscn"
+origin = 2
+reveal_medium = "manuscript"
+reveal_title = "Manuscript page, chapter unnumbered"
+reveal_text = "The dummies stood in their rows like a congregation waiting for a hymn. When she turned her back they did not move. That was the worst of it: she never once caught them moving. She only ever found them nearer."
+settings = {
+"grant": [5224],
+"pace": 1.0,
+"recovered": ["fitting_room"]
+}

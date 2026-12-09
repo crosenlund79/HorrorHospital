@@ -500,6 +500,13 @@ func _memory_door(parent: Node3D, s: Dictionary, id: int) -> void:
 	MemoryKit.box(signs, Vector3(0, 2.37, 0), Vector3(0.62, 0.17, 0.02), "enamel_white", false)
 	var lbl := MemoryKit.label(signs, "#%d" % id, Vector3(0, 2.62, 0.0115), 0.0, 0.0032, Color(0.09, 0.09, 0.1), 64)
 	_signs[id] = lbl
+	# R002: once a memory's origin has been revealed, it is written on the blank sign
+	var origin := state.revealed_origin(id)
+	if origin != "":
+		var o := MemoryKit.label(signs, origin.to_upper(), Vector3(0, 2.37, 0.0115), 0.0, 0.0026,
+			Color(0.32, 0.08, 0.06) if origin == "fictional" else Color(0.1, 0.16, 0.3), 64)
+		o.font = MenuStyle.title_font()
+		o.name = "Origin"
 
 
 func _map() -> void:
@@ -537,6 +544,8 @@ func _map_data() -> Dictionary:
 			entry["type_color"] = _type_color(def)
 			entry["cheat"] = PackedStringArray([def.internal_name, def.type_name().to_upper(),
 				"access: " + state.access_status(id), "done: " + state.completion_status(id)])
+			if state.origin_of(id) != "":
+				entry["cheat"].append("origin: " + state.origin_of(id))
 		list.append(entry)
 	return {"x_west": x_west, "x_east": X_EAST, "doors": list, "entry": ENTRY, "here": MAP_X,
 		"cheat": cheat, "elevation_label": _roman(state.elevation)}
@@ -567,6 +576,9 @@ func cheat_prompt(id: int) -> String:
 	])
 	if def.potential_rewards != "":
 		lines.append("Rewards: " + def.potential_rewards)
+	if state.origin_of(id) != "":
+		lines.append("Origin: %s (provisional)%s" % [state.origin_of(id),
+			"" if state.revealed_origin(id) == "" else " — revealed, answered '%s'" % state.origins[id]["answer"]])
 	return "\n".join(lines)
 
 

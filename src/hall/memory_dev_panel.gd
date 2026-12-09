@@ -1,7 +1,7 @@
 class_name MemoryDevPanel
 extends CanvasLayer
-## F10 in the Hall of Memories (R001): developer actions, kept apart from Cheat Mode
-## (which only discloses information). Unlock a memory, enter any registered memory
+## F10 in the Hall of Memories (R001): developer actions. R002: available only while Cheat
+## Mode is on (Settings > Developer & Cheats); in normal play F10 does nothing here. Unlock a memory, enter any registered memory
 ## directly, choose the elevation, ascend or descend, force a pass or fail, adjust or
 ## reset stress, grant items, choose the floor reshuffling policy, and inspect the results
 ## and progression. Opening it frees the mouse; closing it gives control back.
@@ -20,6 +20,9 @@ var _inspect: RichTextLabel
 var _place: Label
 var _ids: Array[int] = []
 var _was_mode := Input.MOUSE_MODE_CAPTURED
+var _phase: OptionButton
+var _origin: OptionButton
+var _medium: OptionButton
 
 
 func _ready() -> void:
@@ -62,6 +65,39 @@ func _ready() -> void:
 	v.add_child(_row([["Unlock", func(): game.dev_unlock(_sel())], ["Enter directly", func(): _close_then(game.enter_memory.bind(_sel()))],
 		["Force pass", func(): game.dev_force(_sel(), MemoryResult.Outcome.PASS)],
 		["Force fail", func(): game.dev_force(_sel(), MemoryResult.Outcome.FAIL)]]))
+
+	v.add_child(_title("Current memory"))
+	v.add_child(_row([["Restart memory", func(): _close_then(game.dev_restart)],
+		["Return to hallway", func(): _close_then(game.dev_return)]]))
+	var ph := HBoxContainer.new()
+	_phase = OptionButton.new()
+	_phase.custom_minimum_size = Vector2(300, 0)
+	ph.add_child(_phase)
+	var trig := Button.new()
+	trig.text = "Trigger phase"
+	trig.pressed.connect(func():
+		if _phase.selected >= 0 and _phase.item_count > 0 and not _phase.is_item_disabled(_phase.selected):
+			_close_then(game.dev_phase.bind(_phase.get_item_text(_phase.selected))))
+	ph.add_child(trig)
+	v.add_child(ph)
+
+	v.add_child(_title("Origin (selected memory) and reveal tests"))
+	var oh := HBoxContainer.new()
+	_origin = OptionButton.new()
+	for o in ["Origin: as defined", "Origin: personal", "Origin: fictional"]:
+		_origin.add_item(o)
+	oh.add_child(_origin)
+	var apply := Button.new()
+	apply.text = "Set origin"
+	apply.pressed.connect(func(): game.dev_set_origin(_sel(), ["", "personal", "fictional"][_origin.selected]))
+	oh.add_child(apply)
+	v.add_child(oh)
+	_medium = OptionButton.new()
+	for m in ["manuscript", "photograph", "recording", "text"]:
+		_medium.add_item(m)
+	v.add_child(_medium)
+	v.add_child(_row([["Test personal reveal", func(): _close_then(game.dev_test_reveal.bind("personal", _medium.get_item_text(_medium.selected)))],
+		["Test fictional reveal", func(): _close_then(game.dev_test_reveal.bind("fictional", _medium.get_item_text(_medium.selected)))]]))
 
 	v.add_child(_title("Elevation"))
 	_elev = OptionButton.new()
@@ -158,6 +194,13 @@ func toggle() -> void:
 		_policy.select(game.state.reshuffle)
 		var i := game.state.elevations.map(func(e): return e.index).find(game.state.elevation)
 		_elev.select(maxi(i, 0))
+		_phase.clear()
+		var phases := game.dev_phases()
+		for ph in phases:
+			_phase.add_item(ph)
+		if phases.is_empty():
+			_phase.add_item("(no phases here)")
+			_phase.set_item_disabled(0, true)
 		_memory.grab_focus()
 	else:
 		Input.mouse_mode = KeyboardMode.capture_mode()
@@ -170,12 +213,17 @@ func toggle() -> void:
 func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_F10:
+		if not CheatMode.enabled() and not is_open():
+			return
 		toggle()
 		get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
 	if not _root.visible:
+		return
+	if not CheatMode.enabled():
+		toggle()
 		return
 	_place.text = game.current_place() + ("   (Cheat Mode on)" if CheatMode.enabled() else "")
 	_stress_label.text = "  %.0f%%" % (game.state.stress * 100.0)

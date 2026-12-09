@@ -45,6 +45,8 @@ var external_footsteps := false
 ## Scripted offset of the view (yaw, pitch in radians) on top of the look, e.g. a shake
 ## of the head; it does not change where the player is looking.
 var look_offset := Vector2.ZERO
+## Extra camera roll in radians (R002: balancing on the rope), added to any sway.
+var roll_offset := 0.0
 ## Controller look settings (from [GameSettings], applied by the game scene).
 var stick_sensitivity := 1.0
 var stick_deadzone := 0.15
@@ -223,7 +225,7 @@ func _apply_view() -> void:
 		sp = _sway_noise.get_noise_2d(_sway_t * 10.0, 41.0) * deg_to_rad(3.0) * sway_amount
 		sr = (_sway_noise.get_noise_2d(_sway_t * 7.0, 97.0) * 7.0 + sin(_sway_t * 1.7) * 2.0) * deg_to_rad(1.0) * sway_amount
 	head.rotation.y = _yaw + sy + look_offset.x
-	mount.rotation = Vector3(_pitch + sp + look_offset.y, 0.0, sr)
+	mount.rotation = Vector3(_pitch + sp + look_offset.y, 0.0, sr + roll_offset)
 
 
 func _physics_process(delta: float) -> void:

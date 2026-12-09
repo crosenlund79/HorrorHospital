@@ -23,6 +23,9 @@ var previous_outcome := ""
 var cheat_mode := false
 ## The definition's free-form settings.
 var settings: Dictionary = {}
+## The origin revealed when the memory is passed: "personal", "fictional" or "" (none).
+## Normally the definition's; the developer tools may override it.
+var origin := ""
 ## Visit token (identifies this visit; stamped on the result).
 var visit := -1
 

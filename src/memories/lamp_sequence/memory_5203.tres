@@ -11,6 +11,10 @@ elevation = 2
 description = "A dark sitting room: three lamps (red, green, blue) and a painting of three lights. Pull the cords in the painting's order (green, red, blue); two wrong attempts fail."
 potential_rewards = "Grants access to #5211 (the way up)"
 scene_path = "res://src/memories/lamp_sequence/lamp_sequence.tscn"
+origin = 1
+reveal_medium = "text"
+reveal_title = ""
+reveal_text = "The lamps going on one by one along a street, and counting them, and being told to stop counting."
 settings = {
 "grant": [5211],
 "order": ["green", "red", "blue"]

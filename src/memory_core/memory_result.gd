@@ -22,6 +22,12 @@ var clues: PackedStringArray = PackedStringArray()
 var stress_delta := NAN
 ## Elevation change: +1 ascend (Goal room), -1 fall back (Wrong Turn room), 0 stay.
 var elevation_change := 0
+## Claire's answer to "Does this memory belong to me?": "yes", "no", "unsure", or ""
+## when she was not asked. Separate from [member outcome]: passing a memory says nothing
+## about recognising it.
+var recognition := ""
+## The memory's actual origin as revealed on completion: "personal", "fictional" or "".
+var origin := ""
 ## Visit token from the [MemoryContext] (set by [MemoryModule.finish]).
 var visit := -1
 
@@ -44,4 +50,6 @@ func describe() -> String:
 		s += ", stress %+.0f%%" % (stress_delta * 100.0)
 	if elevation_change != 0:
 		s += ", elevation %+d" % elevation_change
+	if origin != "":
+		s += ", origin %s (answered %s)" % [origin, recognition if recognition != "" else "-"]
 	return s

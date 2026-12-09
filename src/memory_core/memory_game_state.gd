@@ -35,6 +35,11 @@ var clues: PackedStringArray = PackedStringArray()
 var stress := 0.0
 var reshuffle: Reshuffle = Reshuffle.UNCHANGED
 var lost := false
+## R002: memory id -> {"origin": "personal"/"fictional", "answer": "yes"/"no"/"unsure"/""},
+## recorded when a passed memory's origin was revealed. Separate from [member outcomes].
+var origins: Dictionary = {}
+## Developer override of a memory's origin (id -> "personal"/"fictional").
+var origin_override: Dictionary = {}
 ## Processed visit tokens: a result is applied at most once.
 var _processed: Dictionary = {}
 var _next_visit := 1
@@ -154,6 +159,7 @@ func make_context(id: int, cheat := false) -> MemoryContext:
 	c.previous_outcome = String(outcomes.get(id, ""))
 	c.cheat_mode = cheat
 	c.settings = def.settings.duplicate(true) if def else {}
+	c.origin = origin_of(id)
 	c.visit = _next_visit
 	_next_visit += 1
 	return c
@@ -196,6 +202,8 @@ func apply_result(r: MemoryResult) -> PackedStringArray:
 	outcomes[r.memory_id] = o
 	if r.outcome == MemoryResult.Outcome.PASS:
 		passed[r.memory_id] = true
+		if r.origin != "":
+			origins[r.memory_id] = {"origin": r.origin, "answer": r.recognition}
 	for it in r.items:
 		if not items.has(it):
 			items.append(it)
@@ -264,6 +272,29 @@ func shuffle_doors(index: int, policy: Reshuffle) -> void:
 	assignments[index] = ids
 
 
+## The origin a visit to [param id] reveals ("" for none): the developer override, else
+## the definition's.
+func origin_of(id: int) -> String:
+	if origin_override.has(id):
+		return String(origin_override[id])
+	var def := registry.get_definition(id)
+	return def.origin_name() if def else ""
+
+
+## The origin revealed to Claire so far ("" while unknown).
+func revealed_origin(id: int) -> String:
+	return String(origins.get(id, {}).get("origin", ""))
+
+
+## Whether Claire's answer matched the revealed origin (null when unanswered or unknown).
+func recognised(id: int) -> Variant:
+	var o: Dictionary = origins.get(id, {})
+	var a := String(o.get("answer", ""))
+	if a == "" or a == "unsure":
+		return null
+	return (a == "yes") == (String(o.get("origin", "")) == "personal")
+
+
 static func item_label(item: String) -> String:
 	return item.replace("_", " ").capitalize()
 
@@ -286,6 +317,12 @@ func dump() -> String:
 	lines.append("Items: " + (", ".join(items) if not items.is_empty() else "-"))
 	lines.append("Recovered: " + (", ".join(recovered) if not recovered.is_empty() else "-"))
 	lines.append("Clues: " + (", ".join(clues) if not clues.is_empty() else "-"))
+	var ors: PackedStringArray = []
+	for id in origins:
+		ors.append("#%d %s (answered %s)" % [id, origins[id]["origin"], origins[id]["answer"] if origins[id]["answer"] != "" else "-"])
+	lines.append("Origins revealed: " + (", ".join(ors) if not ors.is_empty() else "-"))
+	if not origin_override.is_empty():
+		lines.append("Origin overrides: " + ", ".join(origin_override.keys().map(func(i): return "#%d %s" % [i, origin_override[i]])))
 	lines.append("Results:")
 	for h in history.slice(maxi(0, history.size() - 8)):
 		lines.append("  " + h)

@@ -145,6 +145,7 @@ func skip_intro() -> void:
 
 func _run() -> void:
 	print("R001 functional checks")
+	OriginReveal.auto_answer = "yes"   # (R002: passes are followed by the origin reveal)
 	await skip_intro()
 	GameSettings.new_game = false
 	CheatMode.set_enabled(false)
@@ -154,7 +155,7 @@ func _run() -> void:
 	current_scene = game
 	await until(in_hallway, 10.0)
 	ok(in_hallway(), "hub starts in the elevation 1 hallway")
-	ok(game.registry.size() == 12, "12 memories registered (got %d)" % game.registry.size())
+	ok(game.registry.size() == 18, "18 memories registered (R002: +6) (got %d)" % game.registry.size())
 	ok(game.state.elevations.size() == 3, "3 elevations")
 	ok(game.world.get_child_count() == 1, "one environment under World")
 	await until(func(): return game.acoustics.registered(game.hallway) > 0 and not game.acoustics.suspended, 10.0)
@@ -269,7 +270,7 @@ func _run() -> void:
 	await until(func(): return game.state.elevation == 2 and in_hallway(), 15.0)
 	Input.action_release("move_forward")
 	ok(game.state.elevation == 2, "ascended to elevation 2 by the staircase")
-	ok(game.hallway.doors.size() == 4, "elevation 2 hallway built (4 doors)")
+	ok(game.hallway.doors.size() == 6, "elevation 2 hallway built (6 doors)")
 	acoustics_ok("after the ascent")
 	passages_clear()
 	ok(game.state.items.has("brass_key") and game.state.clues.size() == 1, "items and clues persist across elevations")

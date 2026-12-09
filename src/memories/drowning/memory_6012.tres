@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 6012
+internal_name = "The Pump Room"
+room_type = 0
+elevation = 3
+description = "A pump room at the end of a service passage. The door slams shut and the water rises. The wrench is in the locker; undo the four bolts of the floor grate, go under, through a flooded culvert and a narrow side passage, and up into air (pass, opens The Sound Room). Running out of breath fails (stress), never a death."
+potential_rewards = "Access to #6017 (The Sound Room)"
+scene_path = "res://src/memories/drowning/drowning.tscn"
+origin = 1
+reveal_medium = "text"
+reveal_title = ""
+reveal_text = "Cold that stops the breath in the chest. Someone's hand, very late, closing on a collar."
+settings = {
+"breath_seconds": 45.0,
+"grant": [6017],
+"recovered": ["the_pump_room"],
+"rise_seconds": 220.0
+}

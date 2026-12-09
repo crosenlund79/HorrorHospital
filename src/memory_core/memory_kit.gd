@@ -277,3 +277,71 @@ static func portal(parent: Node3D, xform: Transform3D, size := Vector2(0.9, 2.1)
 	var back := box(p, Vector3(0, size.y * 0.5, -0.12), Vector3(size.x + 0.1, size.y + 0.05, 0.04), flat(Color(0.005, 0.006, 0.01), 1.0), true, false)
 	back.name = "Void"
 	return p
+
+
+## R002: Steam Audio geometry (occlusion, reflections) for [param mi] with the acoustic
+## material [param acoustic] (assets/acoustics/<name>.tres). Registered through the central
+## [SteamAudioLifecycle], so a memory may call it while building itself in its
+## [method MemoryModule._on_begin] (never later: geometry is not added mid-visit).
+static func acoustic(mi: MeshInstance3D, acoustic := "concrete") -> void:
+	if mi == null or not ClassDB.class_exists("ResonanceGeometry"):
+		return
+	var path := "res://assets/acoustics/%s.tres" % acoustic
+	if not ResourceLoader.exists(path):
+		return
+	var geo: Node3D = ClassDB.instantiate("ResonanceGeometry")
+	geo.name = "Acoustic"
+	geo.set("material", load(path))
+	SteamAudioLifecycle.attach(mi, geo)
+
+
+## R002: [method acoustic] for every box mesh under [param root] (e.g. a [method room]).
+static func acoustic_all(root: Node, acoustic_name := "concrete") -> void:
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh is ArrayMesh and mi.get_node_or_null("Acoustic") == null:
+			acoustic(mi, acoustic_name)
+
+
+## R002: an imported model (glb / gltf scene) standing on [param pos] (its base), turned
+## [param yaw]; [param height] > 0 scales it to that height. [param collide] adds a box
+## collider round it. Returns the instance (null if the file is missing).
+static func prop(parent: Node3D, path: String, pos: Vector3, yaw := 0.0, height := -1.0, collide := false) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return null
+	var n := scene.instantiate() as Node3D
+	parent.add_child(n)
+	var box := _bounds(n, Transform3D.IDENTITY)
+	var s := 1.0
+	if height > 0.0 and box.size.y > 0.001:
+		s = height / box.size.y
+	n.scale = Vector3.ONE * s
+	n.rotation.y = yaw
+	var centre := box.get_center() * s
+	n.position = pos - Basis(Vector3.UP, yaw) * Vector3(centre.x, 0.0, centre.z) - Vector3(0, box.position.y * s, 0)
+	if collide:
+		var size := box.size * s
+		var c := Vector3(0, size.y * 0.5, 0)
+		var body := collider(parent, pos + c, Vector3(size.x, size.y, size.z) if absf(sin(yaw)) < 0.7 else Vector3(size.z, size.y, size.x))
+		body.name = "PropCollider"
+	return n
+
+
+static func _bounds(n: Node, xf: Transform3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for c in n.get_children():
+		if c is Node3D:
+			var cx := xf * (c as Node3D).transform
+			if c is MeshInstance3D and (c as MeshInstance3D).mesh:
+				var b := cx * (c as MeshInstance3D).mesh.get_aabb()
+				out = b if first else out.merge(b)
+				first = false
+			var sub := _bounds(c, cx)
+			if sub.size != Vector3.ZERO:
+				out = sub if first else out.merge(sub)
+				first = false
+	return out

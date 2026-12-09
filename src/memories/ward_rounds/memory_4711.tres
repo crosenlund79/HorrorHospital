@@ -11,6 +11,10 @@ elevation = 1
 description = "A whole hospital floor behind one door (corridor, ward, patient rooms, bathroom, nurses' station). Find the three fragments of light, then leave by the way out."
 potential_rewards = "Recovered 'ward_rounds'; grants access to #4715 (the way up)"
 scene_path = "res://src/memories/ward_rounds/ward_rounds.tscn"
+origin = 2
+reveal_medium = "manuscript"
+reveal_title = "Notebook, pencil, a page torn out"
+reveal_text = "The night sister counted under her breath on her rounds. Twelve beds, eleven names. She never said the twelfth, and nobody on the ward ever asked her to."
 settings = {
 "grants": [4715]
 }

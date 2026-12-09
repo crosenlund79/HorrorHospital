@@ -6,7 +6,7 @@
 script = ExtResource("1")
 index = 1
 title = "The Ground Floor"
-door_memories = PackedInt32Array(4711, 4712, 4713, 4714, 4715)
+door_memories = PackedInt32Array(4711, 4712, 4713, 4714, 4715, 4716, 4718)
 ascent = "staircase"
 light_color = Color(0.86, 0.9, 1, 1)
 light_energy = 1.0

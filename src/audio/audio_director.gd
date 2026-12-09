@@ -40,6 +40,13 @@ const LEVELS := {
 	"mem_portal_hum": [-40.0, 0.0, 0.0], "mem_lock_click": [-24.0, 1.0, 0.04], "mem_chime": [-28.0, 1.0, 0.03],
 	"mem_whoosh": [-30.0, 1.0, 0.05], "mem_floor_crack": [-14.0, 1.0, 0.03], "mem_fall_land": [-16.0, 1.0, 0.03],
 	"mem_bell": [-24.0, 0.5, 0.01], "mem_wrong": [-22.0, 1.0, 0.02], "mem_rope_creak": [-26.0, 2.0, 0.05],
+	# R002: the first memories
+	"m1_wind_open": [-24.0, 0.0, 0.0], "m1_gust": [-25.0, 2.0, 0.06], "m1_fall_rush": [-17.0, 0.0, 0.0],
+	"m1_rope_strain": [-27.0, 2.0, 0.08], "m2_skitter_mass": [-29.0, 0.0, 0.0],
+	"m5_water_pour": [-22.0, 0.0, 0.0], "m5_water_lap": [-28.0, 0.0, 0.0], "m5_underwater": [-23.0, 0.0, 0.0],
+	"m5_bubbles": [-27.0, 2.0, 0.1], "m5_heartbeat": [-21.0, 0.0, 0.0], "m5_valve": [-23.0, 1.0, 0.05],
+	"m6_bell_high": [-27.0, 1.0, 0.0], "m6_chime_low": [-26.0, 1.0, 0.0], "m6_bare_step": [-31.0, 2.0, 0.06],
+	"mem_tape_hiss": [-32.0, 0.0, 0.0], "mem_origin_personal": [-31.0, 0.0, 0.0], "mem_origin_fictional": [-31.0, 0.0, 0.0],
 	# doors, switches, electricity
 	"door_open": [-21.0, 1.5, 0.04], "door_close": [-20.0, 1.5, 0.04], "door_locked": [-21.0, 1.5, 0.05],
 	"door_creak_slow": [-25.0, 1.0, 0.03], "door_slam": [-12.0, 1.0, 0.03], "door_pound": [-13.0, 1.5, 0.04],
@@ -140,6 +147,22 @@ const ALIASES := {
 	"mem_portal_hum": ["power_hum"],
 	"mem_chime": ["elev_bell"],
 	"mem_whoosh": ["enc_woozy"],
+	# R002 - the first memories (procedural stand-ins in assets/audio; these name fallbacks)
+	"m1_wind_open": ["wind", "amb_air_whistle"],
+	"m1_gust": ["wind", "amb_air_whistle"],
+	"m1_fall_rush": ["wind"],
+	"m1_rope_strain": ["mem_rope_creak", "amb_cabin_wood_creak"],
+	"m2_skitter_mass": ["enc_spiders_porcelain", "spider_skitter"],
+	"m5_water_pour": ["bsm_drip_puddle", "drip"],
+	"m5_water_lap": ["bsm_drip_puddle", "drip"],
+	"m5_underwater": ["amb_drone_low"],
+	"m5_bubbles": ["enc_drain_gurgle"],
+	"m5_heartbeat": ["enc_cane_impact_sub"],
+	"m5_valve": ["elev_door_strain", "mannequin_friction"],
+	"m6_bell_high": ["mem_bell", "elev_bell"],
+	"m6_chime_low": ["mem_chime", "elev_bell"],
+	"m6_bare_step": ["amb_phantom_steps", "footstep"],
+	"mem_tape_hiss": ["amb_room_tone"],
 }
 
 var _pool: Array[SpatialEmitter] = []

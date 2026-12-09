@@ -11,6 +11,13 @@ elevation = 3
 description = "The parlour again, the clock stopped at IX; bells VI, IX, XI. Ring the clock's hour to pass; a wrong bell fails."
 potential_rewards = "Recovered 'clock_nine' (the way up needs this memory passed)"
 scene_path = "res://src/memories/stopped_clock/stopped_clock.tscn"
+origin = 1
+reveal_medium = "recording"
+reveal_title = "Cassette, no label"
+reveal_text = "[a clock ticking, close to the microphone]
+- Can you hear it? Listen.
+- I can hear it.
+[the ticking stops; the tape goes on]"
 settings = {
 "bells": [11, 6, 9],
 "hour": 9,

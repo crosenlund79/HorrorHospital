@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5224
+internal_name = "The Burn Room"
+room_type = 0
+elevation = 2
+description = "A corridor, a day room with a typewriter, an office with a report, and a closed room where a figure lies under a fire blanket. Put the three things back as the report has them (the heater, the pages, the door) and the room burns as it did, then goes out (pass). A wrong order is refused: everything goes back. The figure stays covered."
+potential_rewards = "Information 'the_fire_report'"
+scene_path = "res://src/memories/burn_room/burn_room.tscn"
+requires_grant = true
+origin = 2
+reveal_medium = "manuscript"
+reveal_title = "Typescript, third draft, heavily corrected"
+reveal_text = "Nobody saw how it started. The night nurse said the heater; the inquest said the curtains; the woman who had been reading in the day room said nothing at all, and went on saying it for years, as if it were a sentence she had been given."
+settings = {
+"recovered": ["the_fire_report"]
+}

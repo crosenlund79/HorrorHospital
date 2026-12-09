@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 4718
+internal_name = "The Spider Room"
+room_type = 0
+elevation = 1
+description = "A small flat, a few spiders at first, more each minute: drains, walls, under the furniture. Search for the key to the locked cupboard, open it onto the nest and reach in for the red tin (pass). Leaving without it abandons. The spiders never harm her."
+potential_rewards = "Item 'red_tin'"
+scene_path = "res://src/memories/spider_room/spider_room.tscn"
+requires_items = PackedStringArray("fountain_pen")
+origin = 1
+reveal_medium = "recording"
+reveal_title = "Cassette, labelled in biro: 'kitchen, late'"
+reveal_text = "[a kettle starting to whistle]
+- ...no, leave it. Leave it, it's only a little one.
+- It was in the cup. It was IN the cup.
+[laughter, two people, then the tape cuts]"
+settings = {
+"density": 1.0,
+"items": ["red_tin"],
+"recovered": ["the_red_tin"]
+}

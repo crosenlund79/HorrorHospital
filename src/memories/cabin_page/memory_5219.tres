@@ -11,3 +11,7 @@ elevation = 2
 description = "The woodland cabin at night (the prologue's cabin room reused). Read the page in the typewriter: a clue to this floor's Wrong Turn room."
 potential_rewards = "Clue: reveals the Wrong Turn room"
 scene_path = "res://src/memories/cabin_page/cabin_page.tscn"
+origin = 2
+reveal_medium = "manuscript"
+reveal_title = "First page, typed, unsigned"
+reveal_text = "She had come to the cabin to finish a book, and on the first morning found that someone had already begun it for her."
