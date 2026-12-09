@@ -70,6 +70,10 @@ const ZONES := {
 	"CWStore": AABB(Vector3(-24.0, -0.5, 1.25), Vector3(2.85, 3.5, 3.35)),
 }
 
+## R001: false in the Hall of Memories, where only scripted lines are said (the ward's
+## sight, zone and interaction cues belong to the old hospital's world coordinates).
+@export var auto_cues := true
+
 var lines: Dictionary = {}
 var min_gap := 25.0
 var spoken: Dictionary = {}
@@ -182,8 +186,9 @@ func cue(name: String) -> void:
 
 
 func _process(delta: float) -> void:
-	_watch_sight(delta)
-	_watch_zones(delta)
+	if auto_cues:
+		_watch_sight(delta)
+		_watch_zones(delta)
 	if speaking != "" or _queue.is_empty():
 		return
 	var now := _now()
@@ -250,6 +255,8 @@ func _now() -> float:
 # ---------------------------------------------------------------- cues
 
 func _wire() -> void:
+	if not auto_cues:
+		return
 	var tree := get_tree()
 	for id in lines:
 		var cue := String(lines[id].get("cue", "script"))

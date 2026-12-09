@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5207
+internal_name = "The Rug Room"
+room_type = 2
+elevation = 2
+description = "Wrong Turn room: an inviting study with a fragment of light over the rug. The floor under the rug is false; stepping on it drops Claire to the elevation below."
+potential_rewards = "None: fall to the previous elevation (+15% stress)"
+scene_path = "res://src/memories/wrong_turn/wrong_turn.tscn"

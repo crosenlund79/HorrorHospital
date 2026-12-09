@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 6001
+internal_name = "The Stopped Clock (Nine)"
+room_type = 0
+elevation = 3
+description = "The parlour again, the clock stopped at IX; bells VI, IX, XI. Ring the clock's hour to pass; a wrong bell fails."
+potential_rewards = "Recovered 'clock_nine' (the way up needs this memory passed)"
+scene_path = "res://src/memories/stopped_clock/stopped_clock.tscn"
+settings = {
+"bells": [11, 6, 9],
+"hour": 9,
+"recovered": ["clock_nine"]
+}

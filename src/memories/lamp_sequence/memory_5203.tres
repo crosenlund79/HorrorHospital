@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5203
+internal_name = "Three Lamps"
+room_type = 0
+elevation = 2
+description = "A dark sitting room: three lamps (red, green, blue) and a painting of three lights. Pull the cords in the painting's order (green, red, blue); two wrong attempts fail."
+potential_rewards = "Grants access to #5211 (the way up)"
+scene_path = "res://src/memories/lamp_sequence/lamp_sequence.tscn"
+settings = {
+"grant": [5211],
+"order": ["green", "red", "blue"]
+}

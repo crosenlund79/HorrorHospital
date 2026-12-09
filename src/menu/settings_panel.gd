@@ -64,6 +64,11 @@ func _ready() -> void:
 	_section("Keyboard-only test mode")
 	_check("Keyboard-only test mode (arrow keys look, Q viewfinder, C camera)", "keyboard", "enabled")
 	_slider("Keyboard look sensitivity", "keyboard", "look_sensitivity", 0.3, 2.5, false)
+	# R001: information disclosure only; the developer actions are on F10 in the Hall of Memories
+	_section("Developer & Cheats")
+	_check("Enable Cheat Mode (reveals memory information)", "dev", "cheat_mode", false, func(on): CheatMode.set_enabled(on))
+	_label("Developer actions: F10 in the Hall of Memories")
+	_grid.add_child(Control.new())
 
 	var back := MenuStyle.option("Back", 24)
 	back.pressed.connect(func(): closed.emit())

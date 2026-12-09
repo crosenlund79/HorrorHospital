@@ -1,5 +1,11 @@
 # Unwritten Memories
 
+> **R001 — The Hall of Memories (redesign, branch `claude/youthful-cray-umlxcu`).** New Game now
+> leads from the opening into the Hall of Memories: a hub-and-instance game of numbered memory
+> doors across three elevations. See [The Hall of Memories (R001)](#the-hall-of-memories-r001),
+> `docs/MEMORY_MODULES.md` (the memory interface) and `docs/ROADMAP.md`. The hospital prologue
+> below is kept as reusable content (`src/app/main.tscn`) and is no longer reached from the menu.
+
 *(Operation 005 — The Descent, with the Carnival Window refinement, the Operation 006 playtest refinements (the antique camera, the staff quarters' projector, controller support) and Operation 007 — Visual Fidelity.)* A first-person horror prologue. Claire, a writer, comes to in a small
 1950s–60s hospital ward, abandoned for decades, at night in the rain. Three jointed shop
 mannequins (a man, a woman and a child) move only when nobody is looking at them, and seven
@@ -143,6 +149,39 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   occlusion, frequency-dependent transmission, realtime 2nd-order ambisonic convolution
   reverb from ray-traced reflections (Embree).
 - **Target:** Windows x86-64 (64-bit). A Linux build of the extension is included for development.
+
+## The Hall of Memories (R001)
+
+- **Opening:** the lake flight, Claire's bathroom and the frost are kept; in the mirror she
+  says "Claire... you've been stressed for far too long. You look like a zombie." She walks
+  out into the Hall of Memories, a hospital corridor that is a manifestation of her memories.
+- **The map** beside the bathroom door is headed CLAIRE and shows the corridor, every memory
+  door and its number. Examining it the first time: "Claire? Who's Claire?" (both lines are
+  subtitles until recorded: the ElevenLabs key is at its quota).
+- **Doors:** every door starts locked; above it, an enamel sign with its memory ID (`#4711`)
+  and a blank one. **E knocks.** If the memory will let her in, something answers and the lock
+  clicks (accessible, never safe); she opens the door onto a shimmering portal and walks
+  through. Loading starts on the knock; the memory is built only on entering the portal; the
+  hallway is then unloaded, and rebuilt from the saved state on the way back. A brain with a
+  travelling impulse and a progress line appears only while loading actually takes time.
+- **Elevations:** three. Each has ordinary memories, one Goal room (the way up: a staircase,
+  a ladder or a rope) and one Wrong Turn room (a false floor: Claire falls to the elevation
+  below, or back into the same hallway on the lowest). Neither is marked on the map or signs;
+  some memories return a clue that names the Wrong Turn door. Failed memories raise stress;
+  at its maximum the (provisional) losing state ends the run. Memories never kill Claire.
+- **Prototype memories:** #4711 Ward Rounds (the old ward as a multi-room memory; three
+  fragments unlock the stairwell), #4712 / #6001 the stopped clock (ring the right bell: a
+  brass key, or a recovered memory that opens the rope), #4713 the locked cabinet (needs the
+  key; its page reveals the Wrong Turn), #5203 three lamps (pull in the right order; opens the
+  ladder), #5219 the typed page (a clue), the Wrong Turn rooms #4714, #5207, #6004 and the Goal
+  rooms #4715, #5211, #6009. Reaching the top of the rope ends the prototype.
+- **Cheat Mode:** Settings → Developer & Cheats → Enable Cheat Mode (off by default; from the
+  main menu or the pause menu). It shows each door's name, room type, access and completion on
+  the map and in door prompts, Goal and Wrong Turn in their own colours, read from the memory
+  definitions only (no scene is loaded); it changes nothing. **F10** in the hall opens the
+  developer actions: unlock, enter any memory, force pass or fail, choose or change the
+  elevation (ascend, fall), the reshuffle policy, stress, items, and an inspection of the
+  state and results.
 
 ## Controls
 
@@ -381,6 +420,9 @@ encounter starts (restart the game after a change).
 
 | Path | Purpose |
 | --- | --- |
+| `src/memory_core/` | R001: memory definitions, results, context, `MemoryModule` base, registry, game state, Cheat Mode, `MemoryKit` building helpers, portal |
+| `src/hall/` | R001: the hub (`hall_game.tscn`, `MemoryGame`), the hallway, memory doors, map, brain loader, F10 memory panel, elevation definitions |
+| `src/memories/` | R001: the memory modules (one folder each; `_template/` is the starting point) |
 | `src/app/` | Game scene, settings, global toggles (F1-F5), pause, opening sequence, end of the prologue |
 | `src/menu/` | Main menu: the live lake scene, menu style, settings panel, pause menu, credits |
 | `src/presence/` | The Other Presence (Operation 008): hearing, route-graph navigation, fear, voice lines, quiet footsteps; `PresenceVoiceFX`, the decaying-signal voice processing (three profiles) |

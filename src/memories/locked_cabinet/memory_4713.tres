@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 4713
+internal_name = "The Locked Cabinet"
+room_type = 0
+elevation = 1
+description = "A cloakroom and an office. The brass key opens the office cabinet; the page inside is a clue to this floor's Wrong Turn room."
+potential_rewards = "Clue: reveals the Wrong Turn room; recovered 'cabinet_page'"
+scene_path = "res://src/memories/locked_cabinet/locked_cabinet.tscn"
+requires_items = PackedStringArray("brass_key")

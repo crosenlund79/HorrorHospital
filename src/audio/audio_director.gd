@@ -36,6 +36,10 @@ const WORLD_BUS := &"World"
 ## names use [constant DEFAULT_TARGET].
 const DEFAULT_TARGET := -24.0
 const LEVELS := {
+	# R001: the Hall of Memories
+	"mem_portal_hum": [-40.0, 0.0, 0.0], "mem_lock_click": [-24.0, 1.0, 0.04], "mem_chime": [-28.0, 1.0, 0.03],
+	"mem_whoosh": [-30.0, 1.0, 0.05], "mem_floor_crack": [-14.0, 1.0, 0.03], "mem_fall_land": [-16.0, 1.0, 0.03],
+	"mem_bell": [-24.0, 0.5, 0.01], "mem_wrong": [-22.0, 1.0, 0.02], "mem_rope_creak": [-26.0, 2.0, 0.05],
 	# doors, switches, electricity
 	"door_open": [-21.0, 1.5, 0.04], "door_close": [-20.0, 1.5, 0.04], "door_locked": [-21.0, 1.5, 0.05],
 	"door_creak_slow": [-25.0, 1.0, 0.03], "door_slam": [-12.0, 1.0, 0.03], "door_pound": [-13.0, 1.5, 0.04],
@@ -126,6 +130,16 @@ const ALIASES := {
 	"cw_ball_tap": ["player_hand_contact"],
 	"cw_rock_creak": ["amb_cabin_wood_creak", "mannequin_subtle_joint_creak"],
 	"cw_toy_scrape": ["amb_distance_scrape"],
+	# R001 - the Hall of Memories (until dedicated recordings exist)
+	"mem_floor_crack": ["mq_collapse_heavy", "amb_building_creak"],
+	"mem_fall_land": ["mq_collapse_heavy", "enc_cane_impact_sub"],
+	"mem_bell": ["elev_bell"],
+	"mem_wrong": ["fuse_off", "door_locked"],
+	"mem_rope_creak": ["amb_cabin_wood_creak", "mannequin_subtle_joint_creak"],
+	"mem_lock_click": ["pullcord_click"],
+	"mem_portal_hum": ["power_hum"],
+	"mem_chime": ["elev_bell"],
+	"mem_whoosh": ["enc_woozy"],
 }
 
 var _pool: Array[SpatialEmitter] = []

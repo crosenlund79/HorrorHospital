@@ -50,7 +50,7 @@ func test_a_the_opening_takes_control_then_gives_it_back() -> void:
 		await wait_seconds(0.5)
 		t += 0.5
 	assert_false(opening.running, "the opening ends")
-	assert_true(mono.spoken.has("obs_mirror") and mono.spoken.has("opening_not_cabin"), "both opening lines were said")
+	assert_true(mono.spoken.has("opening_bathroom") and mono.spoken.has("opening_not_cabin"), "both opening lines were said")
 	assert_true(player.movement_enabled and player.look_enabled, "full control is back")
 	assert_almost_eq(player.look_offset.length(), 0.0, 0.001)
 	assert_almost_eq(player.head.position.y, 1.54, 0.01, "standing")

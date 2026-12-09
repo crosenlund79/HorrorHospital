@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5211
+internal_name = "The Ladder Shaft"
+room_type = 1
+elevation = 2
+description = "Goal room: the way up to the next elevation (this elevation's ascent: ladder). Reaching the top passes it."
+potential_rewards = "Ascend to the next elevation (-5% stress)"
+scene_path = "res://src/memories/goal_room/goal_room.tscn"
+requires_grant = true

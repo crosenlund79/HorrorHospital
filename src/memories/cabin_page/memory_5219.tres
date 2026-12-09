@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 5219
+internal_name = "The Typed Page"
+room_type = 0
+elevation = 2
+description = "The woodland cabin at night (the prologue's cabin room reused). Read the page in the typewriter: a clue to this floor's Wrong Turn room."
+potential_rewards = "Clue: reveals the Wrong Turn room"
+scene_path = "res://src/memories/cabin_page/cabin_page.tscn"

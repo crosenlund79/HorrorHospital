@@ -16,6 +16,8 @@ const DEFAULTS := {
 	"game": {"subtitles": true, "found_footage": true, "mouse_sensitivity": 1.0},
 	"controller": {"look_sensitivity": 1.0, "deadzone": 0.15, "invert_y": false, "vibration": true},
 	"keyboard": {"enabled": false, "look_sensitivity": 1.0},
+	# R001: Developer & Cheats (Cheat Mode only discloses information, see [CheatMode])
+	"dev": {"cheat_mode": false},
 }
 
 ## Set at the start of a new game from the menu: the opening sequence plays only then

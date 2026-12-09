@@ -7,7 +7,7 @@ extends Node
 ## the cabin's lit window; through its glow the game begins in Claire's bathroom
 ## ([OpeningSequence]), loaded in the background during the flight.
 
-const GAME_SCENE := "res://src/app/main.tscn"
+const GAME_SCENE := "res://src/hall/hall_game.tscn"   # R001: the Hall of Memories (the hospital prologue stays in src/app/main.tscn)
 ## Seconds of the flight to the cabin window.
 const FLIGHT_SECONDS := 7.0     # Operation 014: was 12.5
 const TITLE := "Unwritten Memories"

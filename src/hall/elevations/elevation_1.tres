@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ElevationDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/elevation_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+index = 1
+title = "The Ground Floor"
+door_memories = PackedInt32Array(4711, 4712, 4713, 4714, 4715)
+ascent = "staircase"
+light_color = Color(0.86, 0.9, 1, 1)
+light_energy = 1.0

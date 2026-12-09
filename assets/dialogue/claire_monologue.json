@@ -20,6 +20,24 @@
    "text": "What is this place...?"
   },
   {
+   "id": "opening_bathroom",
+   "cue": "script",
+   "sound": "vo_claire_opening_bathroom",
+   "recording_pending": true,
+   "priority": 2,
+   "tags": "[exhausted, quietly talking to herself]",
+   "text": "Claire... you've been stressed for far too long. You look like a zombie."
+  },
+  {
+   "id": "map_who_is_claire",
+   "cue": "script",
+   "sound": "vo_claire_map_who_is_claire",
+   "recording_pending": true,
+   "priority": 2,
+   "tags": "[casually puzzled]",
+   "text": "Claire? Who's Claire?"
+  },
+  {
    "id": "opening_not_cabin",
    "cue": "script",
    "sound": "vo_claire_opening_not_cabin",

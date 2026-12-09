@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MemoryDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/memory_core/memory_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = 4712
+internal_name = "The Stopped Clock"
+room_type = 0
+elevation = 1
+description = "A parlour with a stopped clock (IV) and three desk bells. Ring the bell of the clock's hour to pass; a wrong bell fails the memory."
+potential_rewards = "Item 'brass_key'"
+scene_path = "res://src/memories/stopped_clock/stopped_clock.tscn"
+settings = {
+"bells": [2, 4, 7],
+"hour": 4,
+"items": ["brass_key"]
+}

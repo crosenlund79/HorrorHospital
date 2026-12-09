@@ -89,7 +89,9 @@ func _setup() -> void:
 	bathroom = CabinBathroom.new()
 	bathroom.name = "CabinBathroom"
 	main.add_child(bathroom)
-	bathroom.conceal(main.get_node_or_null("Room") as Node3D)
+	# (R001: the Hall of Memories hub names its own hallway as the room behind the door)
+	var room: Node3D = main.call("opening_room") if main.has_method("opening_room") else main.get_node_or_null("Room")
+	bathroom.conceal(room)
 	var tree := get_tree()
 	# the hospital's own sound waits: no drones, no music, no occurrences, no dripping tap
 	var amb := AmbienceDirector.of(tree)
@@ -140,7 +142,8 @@ func _run() -> void:
 	await _look(deg_to_rad(90.0), deg_to_rad(-3.0), 0.7)
 	await _wait(0.3)
 	if mono:
-		await mono.say_and_wait("obs_mirror")
+		# R001: her words to herself in the mirror
+		await mono.say_and_wait("opening_bathroom")
 	await _wait(0.2)
 	# she looks down at the basin, gently shakes her head, closes her eyes
 	await _look(deg_to_rad(91.0), deg_to_rad(-48.0), 0.9)
