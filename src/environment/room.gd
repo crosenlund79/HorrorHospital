@@ -29,6 +29,9 @@ const GLASS_SHADER := preload("res://src/environment/rain_glass.gdshader")
 @export var extra_acoustics: Dictionary = {}
 ## Root nodes of imported props that get a box collider from their mesh bounds.
 @export var collide_props: Array[NodePath] = []
+## Operation 014: low props lying on the floor that she walks over (a mattress): no
+## collision at all (a 20 cm step stops a walking capsule dead).
+@export var walk_over: Array[NodePath] = []
 
 var acoustic_meshes: Array[MeshInstance3D] = []
 var panes: Array[MeshInstance3D] = []
@@ -91,9 +94,16 @@ func _setup_acoustics() -> void:
 
 ## Static collision: exact (trimesh) for the building, boxes for imported props.
 func _setup_collision() -> void:
+	var flat: Array[Node] = []
+	for path in walk_over:
+		var n := get_node_or_null(path)
+		if n:
+			flat.append(n)
 	for mi in _find_meshes(self):
 		var parts := String(mi.name).split("__")
 		if parts.size() != 2 or parts[0] == "glass" or _skipped(parts[1], COLLISION_SKIP):
+			continue
+		if flat.any(func(n: Node): return n == mi or n.is_ancestor_of(mi)):
 			continue
 		var body := StaticBody3D.new()
 		body.name = "Collision"

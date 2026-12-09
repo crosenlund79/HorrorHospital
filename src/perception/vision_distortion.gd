@@ -9,6 +9,10 @@ const GROUP := &"vision_distortion"
 var amount := 0.0:
 	set = set_amount
 
+## Operation 014: how far the centre of the view stays clear (see the shader's focus).
+var focus := 0.0:
+	set = set_focus
+
 var _rect: ColorRect
 var _mat := ShaderMaterial.new()
 var _tween: Tween
@@ -44,6 +48,16 @@ func set_amount(v: float) -> void:
 	var ad := AudioDirector.of(get_tree()) if is_inside_tree() else null
 	if ad:
 		ad.set_perception_filter(amount)
+
+
+func set_focus(v: float) -> void:
+	focus = clampf(v, 0.0, 1.0)
+	_mat.set_shader_parameter("focus", focus)
+
+
+## Eases the centre's clarity to [param target] over [param seconds].
+func focus_to(target: float, seconds: float) -> void:
+	create_tween().tween_method(set_focus, focus, target, maxf(seconds, 0.01)).set_trans(Tween.TRANS_SINE)
 
 
 ## Eases to [param target] over [param seconds]. Returns the tween (await its finished).

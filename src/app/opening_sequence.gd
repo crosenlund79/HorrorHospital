@@ -29,7 +29,7 @@ const LEAN_EYE := Vector3(0.0, 1.0, 0.2)
 const CORRIDOR_STOP := Vector3(1.06, 0.0, 0.14)
 const BEFORE_DOOR := Vector3(1.06, 0.0, 2.45)
 ## Walking pace (share of her normal walking speed): unhurried, at home.
-const PACE := 0.62
+const PACE := 0.88
 
 var running := false
 var bathroom: CabinBathroom
@@ -118,76 +118,70 @@ func _run() -> void:
 	var tree := get_tree()
 	var mono := Monologue.of(tree)
 	var breathing := _breathing()
-	await _wait(0.3)
+	# Operation 014: about half the length it was; the same moments, fewer and shorter pauses
+	await _wait(0.2)
 	# 1. the window's glow gives way to her bathroom, as her eyes take in the lamplight
-	_fade(_veil, 0.0, 2.8)
-	await _wait(3.4)
+	_fade(_veil, 0.0, 1.6)
+	await _wait(1.5)
 	_creak(Vector3(CabinBathroom.X1, 2.2, 1.7), -4.0)
 	# 2. sitting a moment longer: a glance down, back up at the door
-	await _look(deg_to_rad(10.0), deg_to_rad(-17.0), 1.9)
-	await _wait(1.0)
-	await _look(deg_to_rad(4.0), deg_to_rad(-6.0), 1.7)
-	await _wait(0.9)
+	await _look(deg_to_rad(10.0), deg_to_rad(-17.0), 1.0)
+	await _wait(0.2)
 	# she stands: leans forward, rises
 	if breathing:
 		breathing.excite(0.35)
-	await _head(LEAN_EYE, deg_to_rad(-24.0), 0.85, Tween.EASE_IN_OUT)
-	await _head(_head_rest, deg_to_rad(-9.0), 1.35, Tween.EASE_OUT)
+	await _head(LEAN_EYE, deg_to_rad(-24.0), 0.6, Tween.EASE_IN_OUT)
+	await _head(_head_rest, deg_to_rad(-9.0), 0.85, Tween.EASE_OUT)
 	if _body:
-		_body.visible = true
-	await _wait(0.6)
+		_body.visible = true      # (for the mirror: the first-person view never draws it)
+	await _wait(0.15)
 	# to the washstand, and her reflection
 	await _walk_to(CabinBathroom.STAND_AT_SINK, deg_to_rad(90.0))
-	await _look(deg_to_rad(90.0), deg_to_rad(-3.0), 1.0)
-	await _wait(1.7)
+	await _look(deg_to_rad(90.0), deg_to_rad(-3.0), 0.7)
+	await _wait(0.3)
 	if mono:
 		await mono.say_and_wait("obs_mirror")
-	await _wait(0.9)
+	await _wait(0.2)
 	# she looks down at the basin, gently shakes her head, closes her eyes
-	await _look(deg_to_rad(91.0), deg_to_rad(-48.0), 1.7)
-	await _wait(0.7)
+	await _look(deg_to_rad(91.0), deg_to_rad(-48.0), 0.9)
+	await _wait(0.2)
 	await _shake_head()
-	await _wait(0.35)
-	await _lids_to(1.0, 0.45)
+	await _wait(0.15)
+	await _lids_to(1.0, 0.35)
 	# 3. while her eyes are closed: frost, a colder light, a quieter room (no transition)
 	if bathroom:
 		bathroom.set_frost(true)
 		bathroom.set_cold(1.0)
 	_diminish()
-	await _wait(1.5)
-	await _lids_to(0.0, 0.75)
-	await _wait(1.1)
-	await _look(deg_to_rad(90.0), deg_to_rad(-4.0), 1.7)
-	await _wait(1.4)
+	await _wait(0.7)
+	await _lids_to(0.0, 0.55)
+	await _wait(0.3)
+	await _look(deg_to_rad(90.0), deg_to_rad(-4.0), 0.8)
+	await _wait(0.2)
 	# 4. she turns round and goes to the door, opens it and walks out
 	await _walk_to(BEFORE_DOOR, deg_to_rad(2.0))
 	var door := bathroom.door() if bathroom else null
 	if door:
-		door.open(-1.0, 1.4, "door_open")
-	await _wait(1.1)
+		door.open(-1.0, 1.0, "door_open")
+	await _wait(0.3)
 	await _walk_to(CORRIDOR_STOP, INF, _through_the_door.bind(door))
-	# she stops; behind her the door swings to and the room is the hospital's again
-	await _wait_door_closed(door)
-	if bathroom:
-		bathroom.restore()
-		bathroom = null
-	await _wait(0.4)
+	# she stops; behind her the door swings to and the room is the hospital's again (while
+	# she is already looking round, away from it)
+	_restore_when_closed(door)
 	if breathing:
 		breathing.excite(0.5)
 	# she looks left, right, back over her shoulder, round
-	await _look(deg_to_rad(76.0), deg_to_rad(-2.0), 1.8)
-	await _wait(1.3)
-	await _look(deg_to_rad(-84.0), deg_to_rad(1.0), 2.6)
-	await _wait(1.4)
-	await _look(deg_to_rad(-163.0), deg_to_rad(-3.0), 1.9)
-	await _wait(1.5)
+	await _look(deg_to_rad(76.0), deg_to_rad(-2.0), 1.1)
+	await _wait(0.3)
+	await _look(deg_to_rad(-84.0), deg_to_rad(1.0), 1.5)
+	await _wait(0.3)
 	_player.sway_amount = 0.12
-	await _look(deg_to_rad(24.0), deg_to_rad(5.0), 3.2)
-	await _wait(1.6)
+	await _look(deg_to_rad(-170.0), deg_to_rad(-3.0), 1.2)
+	await _look(deg_to_rad(24.0), deg_to_rad(5.0), 1.6)
 	if mono:
 		await mono.say_and_wait("opening_not_cabin")
 	# a silence, then she is the player's
-	await _wait(2.6)
+	await _wait(0.8)
 	_finish()
 
 
@@ -198,7 +192,7 @@ func _through_the_door(at: Vector3, door: Door) -> void:
 		_crossed = true
 		_into_the_hospital()
 	if door and door.is_open() and at.z < 0.62 and door.angle_deg > door.open_angle_deg - 1.0:
-		door.close(1.9, "door_close")
+		door.close(1.3, "door_close")
 
 
 func _finish() -> void:
@@ -231,7 +225,7 @@ func _walk_to(to: Vector3, final_yaw: float, each := Callable()) -> void:
 	var heading := atan2(-(to.x - from.x), -(to.z - from.z))
 	var turn := absf(wrapf(heading - _player.get_yaw(), -PI, PI))
 	if turn > deg_to_rad(55.0):
-		await _look(heading, deg_to_rad(-8.0), 0.5 + turn * 0.45)
+		await _look(heading, deg_to_rad(-8.0), 0.35 + turn * 0.32)
 	var limit := 2.0 + Vector2(to.x - _player.global_position.x, to.z - _player.global_position.z).length() * 4.0
 	var t := 0.0
 	while t < limit:
@@ -258,7 +252,7 @@ func _walk_to(to: Vector3, final_yaw: float, each := Callable()) -> void:
 	_player.autopilot = Vector3.ZERO
 	# let her come to rest
 	var w := 0.0
-	while _player.ground_speed() > 0.05 and w < 1.0:
+	while _player.ground_speed() > 0.05 and w < 0.4:
 		await tree.physics_frame
 		w += 1.0 / Engine.physics_ticks_per_second
 		if each.is_valid():
@@ -295,7 +289,7 @@ func _shake_head() -> void:
 		return
 	var tw := create_tween()
 	for k in [Vector2(0.075, 0.0), Vector2(-0.085, 0.006), Vector2(0.05, 0.0), Vector2(-0.02, 0.0), Vector2.ZERO]:
-		tw.tween_property(_player, "look_offset", k, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(_player, "look_offset", k, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 
 
@@ -312,6 +306,13 @@ func _fade(r: ColorRect, to: float, seconds: float) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+
+func _restore_when_closed(door: Door) -> void:
+	await _wait_door_closed(door)
+	if bathroom:
+		bathroom.restore()
+		bathroom = null
 
 
 func _wait_door_closed(door: Door) -> void:

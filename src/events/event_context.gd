@@ -200,6 +200,13 @@ func distort_to(amount: float, seconds: float) -> void:
 		v.fade_to(amount, seconds)
 
 
+## Operation 014: eases how clear the centre of a distorted view stays (0 .. 1).
+func focus_to(amount: float, seconds: float) -> void:
+	var v := VisionDistortion.of(tree())
+	if v:
+		v.focus_to(amount, seconds)
+
+
 # ---------------------------------------------------------------- entities
 
 ## The mannequin of [param variant] ("male", "female", "child"), or null.

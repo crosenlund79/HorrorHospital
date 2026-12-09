@@ -5,6 +5,7 @@ extends Encounter
 ## held there while 20-30 spiders pour out, scatter over the porcelain, crawl over the rim
 ## and vanish underneath. Vision and control then come back gradually. Under the sink
 ## there is nothing. The distortion is its own layer, independent of found footage.
+## (Operation 014: while the spiders come, the centre of the view is clear.)
 
 @export var drain := Vector3(0.275, 0.705, -3.75)
 ## Basin: centre of the rim (x, z), rim height, half-sizes (x out from the wall, z along it).
@@ -22,6 +23,10 @@ func run() -> void:
 	await ctx.wait(2.2)
 	ctx.freeze_player(true)
 	ctx.look_at(drain, 1.4)
+	# Operation 014: the eyes fix on the drain: the middle of the view clears (the spiders
+	# must be seen for what they are) while the edges stay woozy and the sway goes on
+	ctx.distort_to(0.4, 2.4)
+	ctx.focus_to(1.0, 2.4)
 	await ctx.wait(1.6)
 	ctx.sound("enc_drain_gurgle", drain)
 	await ctx.wait(1.3)
@@ -43,6 +48,7 @@ func run() -> void:
 	await ctx.wait(2.5)
 	ctx.freeze_player(false)
 	await ctx.wait(2.5)
+	ctx.focus_to(0.0, 0.1)
 
 
 func _release_spider(director: CreatureDirector, rng: RandomNumberGenerator, i: int) -> void:

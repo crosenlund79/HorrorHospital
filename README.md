@@ -23,6 +23,10 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   (`src/cabin/cabin_bathroom.gd`) and handed back behind the closed door
   (`src/app/opening_sequence.gd`); the new line is a subtitle until
   `vo_claire_opening_not_cabin` is recorded (ElevenLabs key at its quota).
+- **First person (Operation 014):** Claire's body is never drawn for her own eyes; mirrors
+  and shadows still show it. Where hands are seen (holding the camera, at the typewriter)
+  they are fixed, posed hand models (`assets/models/fixed_hands.glb`). The lift is called
+  from its landing doors as well as its button ("Call the lift"), whose amber lamp marks it.
 - **Claire's voice:** understated lines in her recorded voice (ElevenLabs), each said at
   most once and subtitled: waking, the spider, reactions after encounters, occasional
   observations while exploring, the elevator and the basement. She never speaks during an

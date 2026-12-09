@@ -734,9 +734,10 @@ def build_bathroom():
         add_tube_path(iron, [(x, 1.35, 4.5), (x, 0.42, 4.5), (x, 0.36, 4.42)], 0.014, segs=10)
     for x in (-9.42, -10.28):
         bbox(wood, (x - 0.02, 0.1, 3.7), (x + 0.02, 1.4, S), bevel=0.006)
-    # coat hooks with small towels along the north wall
+    # coat hooks with small towels along the north wall, west of the doorway (Operation 014:
+    # they ran on across the door opening, x -10.89 .. -10.02)
     for i in range(6):
-        x = -11.9 + i * 0.3
+        x = -12.15 + i * 0.2
         add_tube_path(metal, [(x, 1.32, 1.25), (x, 1.32, 1.3), (x, 1.36, 1.31)], 0.006, segs=6)
     objs = [finish(new_obj("tile__CWBathFireclay", fire, ["ceramic_aged"]), 1.0, 50),
             finish(new_obj("metal__CWBathChrome", metal, ["chrome_tarnished"]), 1.0, 60),
@@ -744,7 +745,7 @@ def build_bathroom():
             finish(new_obj("wood__CWBathPartitions", wood, ["door_paint"]), 1.0, 30)]
     tw = bmesh.new()
     for i in (0, 1, 3, 5):
-        x = -11.9 + i * 0.3
+        x = -12.15 + i * 0.2
         bbox(tw, (x - 0.1, 0.92 + RNG.uniform(0, 0.08), 1.27), (x + 0.1, 1.33, 1.31), bevel=0.01)
     ob = new_obj("fabric__CWTowels", tw, ["cw_linen"])
     finish(ob, 2.0, 40)

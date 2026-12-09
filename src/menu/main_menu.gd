@@ -9,7 +9,7 @@ extends Node
 
 const GAME_SCENE := "res://src/app/main.tscn"
 ## Seconds of the flight to the cabin window.
-const FLIGHT_SECONDS := 12.5
+const FLIGHT_SECONDS := 7.0     # Operation 014: was 12.5
 const TITLE := "Unwritten Memories"
 const CREDITS := """Unwritten Memories
 

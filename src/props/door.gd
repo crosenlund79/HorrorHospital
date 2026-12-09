@@ -74,7 +74,13 @@ func is_open() -> bool:
 
 
 func interaction_prompt() -> String:
-	return "Close door" if is_open() else "Open door"
+	return "Close door" if _fully_open() else "Open door"
+
+
+## Operation 014: a door standing ajar opens all the way when used (it used to close,
+## since anything past 20 degrees counted as open); only a fully open door closes.
+func _fully_open() -> bool:
+	return angle_deg >= open_angle_deg - 12.0
 
 
 ## Highlight (A1): the handle catches the light; the leaf gets only a hairline outline.
@@ -105,7 +111,7 @@ func interact(_by: Node) -> void:
 	if locked:
 		_sound("door_locked", 0.6)
 		return
-	if is_open():
+	if _fully_open():
 		close()
 	else:
 		open()

@@ -186,6 +186,7 @@ extra_acoustics = {
 "CorridorBox": "wood"
 }
 collide_props = Array[NodePath]([NodePath("Props/WardBed0"), NodePath("Props/WardBed1"), NodePath("Props/WardBed2"), NodePath("Props/WardBed3"), NodePath("Props/WardBed4"), NodePath("Props/RoomABed"), NodePath("Props/RoomBBed"), NodePath("Props/LeaningMattress"), NodePath("Props/WardNightstand0"), NodePath("Props/WardNightstand1"), NodePath("Props/WardNightstand3"), NodePath("Props/RoomANightstand"), NodePath("Props/RoomBNightstand"), NodePath("Props/RoomBCabinet"), NodePath("Props/RoomAWheelchair"), NodePath("Props/RoomAStool"), NodePath("Props/RoomBBox0"), NodePath("Props/RoomBTrash"), NodePath("Props/NurseDesk"), NodePath("Props/NurseStool"), NodePath("Props/NurseCart"), NodePath("Props/NurseRack"), NodePath("Props/NurseTelevision"), NodePath("Props/StaffBed"), NodePath("Props/StaffProjectorTable"), NodePath("Props/StaffStool"), NodePath("Props/StaffBox"), NodePath("Props/CorridorWheelchair"), NodePath("Props/CorridorTrash"), NodePath("Props/CorridorBox"), NodePath("Props/StaffFilingCabinet")])
+walk_over = Array[NodePath]([NodePath("Props/WardFloorMattress")])
 
 [node name="Shell" parent="." instance=ExtResource("2")]
 
@@ -312,7 +313,7 @@ transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 
 transform = Transform3D(-0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, -0.906308, -6.2, 0, 0.55)
 
 [node name="CorridorTrash" parent="Props" instance=ExtResource("17")]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 3.4, 0, 0.82)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 3.4, 0, 0.88)
 
 [node name="CorridorBox" parent="Props" instance=ExtResource("16")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -7.55, 0, -0.75)
@@ -1279,7 +1280,7 @@ metadata/pose = "stand_head_tilt"
 metadata/via = "C5"
 
 [node name="CorridorEast" type="Marker3D" parent="MannequinNav"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.35, 0, 0.35)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 7.35, 0, -0.6)
 metadata/pose = "stand"
 metadata/via = "C7"
 

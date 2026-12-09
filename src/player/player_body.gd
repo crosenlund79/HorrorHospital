@@ -6,8 +6,9 @@ extends Node3D
 ##   each footfall sounds where that foot lands;
 ## - the torso, neck and head follow the view (twist and bend), arms hang and swing;
 ## - fingers rest relaxed (curl axes from [LimbIK]).
-## The head, hair and eyes render on [constant HEAD_LAYER]: the first-person camera skips
-## that layer (no clipping through the face) while mirrors and shadows still show it.
+## Operation 014: the first-person camera draws none of it (neither [constant HEAD_LAYER]
+## nor [constant BODY_LAYER]): the body exists for mirrors and shadows only. Hands seen in
+## first person are fixed partial hands ([constant FIXED_HANDS]: the lighter, the camera).
 ## All poses are computed from the rest skeleton every frame; nothing is baked.
 
 signal foot_planted(left: bool, at: Vector3)
@@ -18,6 +19,9 @@ const HEAD_LAYER := 1 << 10
 ## Operation 006: the body has its own visual layer, so the lighter's flame light (a few
 ## centimetres from the sleeve) can skip it and a softer fill of its own lights it instead.
 const BODY_LAYER := 1 << 12
+## Operation 014: fixed, posed partial hands (no arm, no IK) for first-person views:
+## HandGrip_L, HandRest_L, HandRest_R (+ Cuff_<name>); built by tools/blender/build_fixed_hands.py.
+const FIXED_HANDS := preload("res://assets/models/fixed_hands.glb")
 const HEAD_MESHES := ["Head", "long01", "ponytail01", "high-poly", "eyebrow010", "eyelashes02"]
 ## Model forward is +Z; the eyes are this far in front of the skeleton's root axis.
 const EYE_FORWARD := 0.126
@@ -102,7 +106,7 @@ func _ready() -> void:
 		# (the player's @onready camera is not set yet: children are ready first)
 		var cam := player.get_node_or_null("Head/Mount/Camera3D") as Camera3D
 		if cam:
-			cam.cull_mask &= ~HEAD_LAYER
+			cam.cull_mask &= ~(HEAD_LAYER | BODY_LAYER)
 		global_position = player.global_position
 	_last_pos = global_position
 	for f in _feet:
@@ -110,6 +114,27 @@ func _ready() -> void:
 		f.yaw = body_yaw
 	# pose after the player has moved this frame
 	process_priority = 10
+
+
+## A fixed partial hand ([param which]: "HandGrip_L", "HandRest_L", "HandRest_R") with
+## its cuff, as a new node (wrist at the origin, fingers -Z, palm -Y), on [param layer].
+static func fixed_hand(which: String, layer: int) -> Node3D:
+	var src := FIXED_HANDS.instantiate()
+	var out := Node3D.new()
+	out.name = which
+	for part in [which, "Cuff_" + which]:
+		var mi := src.find_child(part, true, false) as MeshInstance3D
+		if mi == null:
+			continue
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		mi.transform = Transform3D.IDENTITY
+		mi.layers = layer
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.extra_cull_margin = 1.0
+		out.add_child(mi)
+	src.free()
+	return out
 
 
 ## Skin shader, hair, eyes and cloth materials of the MPFB model; head meshes on

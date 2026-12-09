@@ -23,8 +23,15 @@ extends Node
 ##   arrive:basement, dark_idle, lighter_first_lit, pipe_knock).
 ##
 ## Restraint: a line never starts while an encounter runs (it waits, and is dropped if it
-## has waited too long), lines keep [member min_gap] seconds apart (priority 2 ignores
-## the gap: the opening), and the music dips a little under a voice. The voice has its
+## has waited too long), observations (priority 0) keep [member min_gap] seconds apart,
+## reactions (priority 1) only [constant REACTION_GAP], the opening's lines (priority 2)
+## none, and the music dips a little under a voice.
+##
+## Operation 014 - lines belong to their moment: a queued line that has not started within
+## [constant STALE] seconds of its time is dropped (scripted lines: [constant EXPIRE]); a
+## sight or room line is only queued when it could start at once, is dropped if she has
+## left the place (or turned from the thing) by its time, and stays armed for later when
+## it could not be said. The voice has its
 ## own bus (Voice), untouched by the perception filter on the World bus.
 
 signal line_started(id: String)
@@ -37,6 +44,10 @@ const BUS := &"Voice"
 const VOICE_LUFS := -21.0
 ## Queued lines older than this are dropped (the moment has passed).
 const EXPIRE := 40.0
+## Operation 014: a reaction or observation that cannot start within this many seconds of
+## its time is dropped; reactions need only this much quiet after the previous line.
+const STALE := 7.0
+const REACTION_GAP := 4.0
 ## Mannequin first-sight distance (m).
 const SIGHT_RANGE := 5.5
 ## Observation zones (world AABBs) for the enter:<zone> cues.
@@ -114,13 +125,33 @@ func _load() -> void:
 
 ## Queues line [param id]. Returns false when it is unknown or was already spoken.
 ## [param opts]: delay (s, overrides the line's own).
+## [param opts]: delay (s, overrides the line's own); valid (Callable -> bool, checked
+## when the line is due: false drops it, the moment has passed).
 func say(id: String, opts := {}) -> bool:
 	if not lines.has(id) or spoken.has(id) or _queue.any(func(q): return q["id"] == id):
 		return false
 	var l: Dictionary = lines[id]
 	var now := _now()
-	_queue.append({"id": id, "at": now + float(opts.get("delay", l.get("delay", 0.0))), "queued": now})
+	var entry := {"id": id, "at": now + float(opts.get("delay", l.get("delay", 0.0))), "queued": now}
+	if opts.has("valid"):
+		entry["valid"] = opts["valid"]
+	_queue.append(entry)
 	return true
+
+
+## Operation 014: true when a line of [param priority] could start now (nothing spoken or
+## waiting, no encounter running, the gap kept).
+func can_start(priority: int) -> bool:
+	if speaking != "" or not _queue.is_empty():
+		return false
+	var ad := AudioDirector.of(get_tree())
+	if ad != null and ad.is_encounter_active():
+		return false
+	return _now() - _last_end_s >= _gap(priority)
+
+
+func _gap(priority: int) -> float:
+	return 0.0 if priority >= 2 else (REACTION_GAP if priority == 1 else min_gap)
 
 
 ## Says [param id] and waits until it has finished (or was dropped).
@@ -162,12 +193,16 @@ func _process(delta: float) -> void:
 		var q: Dictionary = _queue[i]
 		var l: Dictionary = lines[q["id"]]
 		var pri := int(l.get("priority", 0))
-		if now - float(q["queued"]) > EXPIRE + float(l.get("delay", 0.0)):
+		var limit := EXPIRE if pri >= 2 else STALE
+		if now - float(q["at"]) > limit:
 			_queue.remove_at(i)
 			return
 		if now < float(q["at"]):
 			continue
-		if pri < 2 and (busy or now - _last_end_s < min_gap):
+		if q.has("valid") and not (q["valid"] as Callable).call():
+			_queue.remove_at(i)
+			return
+		if pri < 2 and (busy or now - _last_end_s < _gap(pri)):
 			continue
 		_queue.remove_at(i)
 		_speak(q["id"])
@@ -274,10 +309,21 @@ func _watch_zones(delta: float) -> void:
 		if (ZONES[zone] as AABB).has_point(at):
 			_zone_time[zone] = float(_zone_time.get(zone, 0.0)) + delta
 			for id in _zone_cues[zone]:
-				if float(_zone_time[zone]) >= float(lines[id].get("dwell", 0.0)):
-					say(id)
+				if float(_zone_time[zone]) >= float(lines[id].get("dwell", 0.0)) and can_start(int(lines[id].get("priority", 0))):
+					say(id, {"valid": _in_zone.bind(zone)})
 		else:
 			_zone_time[zone] = 0.0
+
+
+func _in_zone(zone: String) -> bool:
+	var pl := _ctx.player()
+	return pl != null and (ZONES[zone] as AABB).grow(0.5).has_point(pl.global_position + Vector3(0, 0.5, 0))
+
+
+## Still near (within [param reach] m of) [param point], and facing it more or less.
+func _near(point: Vector3, reach: float) -> bool:
+	var eye := _ctx.eye()
+	return eye.distance_to(point) <= reach and _ctx.is_seen(PackedVector3Array([point]), 15.0)
 
 
 ## Things other than mannequins: the elevator's landing doors, a mirror's glass.
@@ -287,7 +333,9 @@ func _watch_things() -> void:
 	var eye := _ctx.eye()
 	for thing in _thing_cues.keys():
 		var points := PackedVector3Array()
-		var reach := 6.0
+		# Operation 014: close by (the lift was remarked on from far down the corridor and
+		# the line came out in the nurses' station)
+		var reach := 3.6
 		if thing == "elevator":
 			var e := Elevator.of(get_tree())
 			if e and e.floor == 3 and not e.moving:
@@ -297,10 +345,13 @@ func _watch_things() -> void:
 			for m in get_tree().get_nodes_in_group(PlanarMirror.GROUP):
 				if (m as PlanarMirror).is_rendering():
 					points.append((m as Node3D).global_position + (m as Node3D).global_basis.z.normalized() * 0.06)
+		var ids: Array = _thing_cues[thing]
+		if ids.is_empty() or not can_start(int(lines[ids[0]].get("priority", 0))):
+			continue
 		for p in points:
 			if p.distance_to(eye) <= reach and _ctx.is_seen(PackedVector3Array([p]), -10.0):
-				for id in _thing_cues[thing]:
-					say(id)
+				for id in ids:
+					say(id, {"valid": _near.bind(p, reach + 1.5)})
 				_thing_cues.erase(thing)
 				break
 
@@ -319,6 +370,8 @@ func _watch_sight(delta: float) -> void:
 	if _sight_cues.is_empty():
 		return
 	var eye := _ctx.eye()
+	if not can_start(int(lines[_sight_cues[0]].get("priority", 0))):
+		return
 	for m in _ctx.mannequins():
 		var n := m as Node3D
 		if n == null or n.global_position.distance_to(eye) > SIGHT_RANGE:
@@ -326,6 +379,6 @@ func _watch_sight(delta: float) -> void:
 		var head := n.global_position + Vector3(0, 1.35, 0)
 		if _ctx.is_seen(PackedVector3Array([head, n.global_position + Vector3(0, 0.9, 0)]), -10.0):
 			for id in _sight_cues:
-				say(id)
+				say(id, {"valid": _near.bind(head, SIGHT_RANGE + 1.5)})
 			_sight_cues.clear()
 			return

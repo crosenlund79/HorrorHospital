@@ -18,6 +18,15 @@ This file **records** decisions and approvals; it never grants them. Only the us
 
 ## Current approved development objective
 
+**Status: Delivered for review** (Operation 014 — Refinement, branch `claude/sharp-hawking-ptrhoj`). ElevenLabs: no credits spent.
+
+- **User approval (reference / summary):** User's task message "Operation 014 — Refinement" in this conversation (playtest findings): "Prioritise resolving the underlying causes of recurring issues rather than applying superficial workarounds. Preserve all existing content, encounters, audio, graphics settings and gameplay systems." "Perform only essential functional checks, particularly actual elevator entry and traversal." "Proceed directly."
+- **Scope:** (1) first person: Claire's full body invisible to the first-person camera everywhere (hospital, opening bathroom, cabin typewriter), kept for mirrors and shadows; fixed partial hand models where hands are needed; no reaching animations or camera distortion. (2) the opening about 50% shorter, lake flight, bathroom routine, frost and reaction kept. (3) dialogue: no elevator line in the nurses' station; contextual, timely triggers; stale queued lines dropped (sink spiders, mirror). (4) the elevator physically enterable, operable, its encounters, the basement and the exit (actual traversal verified). (5) environment: doorways unobstructed, the trash can out of the wall, the Ward 3 mattress walkable, ajar doors open fully on the first press, toys out of the shelves. (6) visual: sink spiders distinguishable through the blur; a clearer 8mm projection with its aged look.
+- **Out of scope:** new content, extensive testing, benchmarks, unrelated improvements.
+- **Done when:** essential functional checks (elevator traversal), a playable Windows build, a summary of resolved and outstanding issues and an estimated delivery time are delivered.
+
+### Previously delivered: Keyboard-only Test Mode
+
 **Status: Delivered for review** (Keyboard-only Test Mode, branch `claude/sharp-hawking-ptrhoj`; a development and playtesting utility, not a numbered operation).
 
 - **User approval (reference / summary):** User's task message "Implement a separate Keyboard-only Test Mode for this project." in this conversation: "exclusively a development and playtesting utility, intended to overcome mouse capture limitations when running Shadow PC through a browser." "Keep the implementation lightweight." "Document the resulting keyboard layout and incorporate it into the next playable build without introducing unrelated changes."

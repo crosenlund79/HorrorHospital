@@ -101,7 +101,7 @@ func conceal(room: Node3D) -> void:
 		var stains := n is Decal and HOSPITAL_BATH.intersects(a)
 		if named or stains or HOSPITAL_BATH.encloses(a):
 			_hide(n as Node3D)
-	for path in ["Mirrors/BathroomMirror", "Electric/BulbBathroom", "Props/CorridorTrash",
+	for path in ["Mirrors/BathroomMirror", "Electric/BulbBathroom",
 			"Lights/SkyGlowBath", "Lights/BathWindowDiffuse"]:
 		var n := room.get_node_or_null(path) as Node3D
 		if n and n.visible:

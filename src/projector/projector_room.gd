@@ -39,7 +39,7 @@ const LENS := Vector3(0, 0.125, -0.21)
 @export var crumpled_position := Vector3(-1.85, 0.0, 1.5)
 @export var crumpled_yaw_deg := 0.0
 @export_group("Film")
-@export var film_resolution := Vector2i(480, 360)
+@export var film_resolution := Vector2i(640, 480)     # Operation 014: was 480 x 360
 @export var film_fps := 18.0
 @export var screen_centre := Vector3(-7.985, 1.32, 2.9)
 @export var screen_size := Vector2(1.6, 1.2)
@@ -390,7 +390,7 @@ func _build_film() -> void:
 	env.background_color = Color.BLACK
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.85, 0.85, 0.85)
-	env.ambient_light_energy = 0.09
+	env.ambient_light_energy = 0.2      # Operation 014: the room reads on the film (was 0.09)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_film_cam.environment = env
 	var attrs := CameraAttributesPractical.new()
@@ -403,7 +403,7 @@ func _build_film() -> void:
 	var key := OmniLight3D.new()
 	key.light_cull_mask = REPLAY_LAYER
 	key.omni_range = 9.0
-	key.light_energy = 1.8
+	key.light_energy = 2.6              # Operation 014: was 1.8
 	key.light_color = Color(1.0, 0.95, 0.88)
 	_film_cam.add_child(key)
 	_claire = ReplayClaire.new()

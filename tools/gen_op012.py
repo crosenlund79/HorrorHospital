@@ -155,13 +155,13 @@ P("PlayChair2", GLB("small_chair"), (-21.62, 0, -3.98), 4, "wood")
 P("PlayChairFallen", GLB("small_chair_red"), (-21.55, 0.15, -2.62),
   basis=mat3_mul(rot_y(160), rot_x(-88)), acoustic="wood")
 P("PlayShelf", GLB("toy_shelf"), (-23.05, 0, -1.42), 180, "wood", True)
-P("PlayShelfDoll", GLB("doll"), (-23.35, 0.37, -1.5), 180)
-P("PlayShelfBlocks", GLB("toy_block"), (-22.75, 0.37, -1.45), 30)
-P("PlayShelfBlocks2", GLB("toy_block"), (-22.68, 0.37, -1.52), 10)
-P("PlayShelfTrain", GLB("toy_train"), (-22.9, 0.68, -1.45), 180)
+P("PlayShelfDoll", GLB("doll"), (-23.3, 0.99, -1.44), 180)
+P("PlayShelfBlocks", GLB("toy_block"), (-22.75, 0.38, -1.45), 30)
+P("PlayShelfBlocks2", GLB("toy_block"), (-22.68, 0.38, -1.52), 10)
+P("PlayShelfTrain", GLB("toy_train"), (-22.9, 0.69, -1.45), 180)
 P("Blackboard", GLB("blackboard"), (-20.35, 0, -5.75), -25, "wood", True)
 P("ToyBox", GLB("toy_box"), (-23.55, 0, -2.6), 90, "wood", True)
-P("PlayBlocks", GLB("toy_blocks_pile"), (-20.6, 0, -2.4), 0)
+P("PlayBlocks", GLB("toy_blocks_pile"), (-20.6, 0, -2.62), 0)
 P("PlayTrain", GLB("toy_train"), (-21.2, 0, -4.9), 40)
 P("PlayBlockLoose0", GLB("toy_block"), (-21.75, 0.51, -3.3), 15)
 P("PlayBlockLoose1", GLB("toy_block"), (-21.45, 0.51, -3.48), 62)
@@ -201,7 +201,7 @@ P("StoreRack1", RACK, (-23.65, 0, 3.8), 90, "metal", True)
 P("StoreBox0", BOX, (-21.5, 0, 4.3), 12, "wood", True)
 P("StoreBox1", BOX, (-21.55, 0.335, 4.28), -8, "wood")
 P("StoreBox2", BOX, (-22.2, 0, 4.35), 40, "wood", True)
-P("StorePram", GLB("pram"), (-21.95, 0, 2.5), 70, "wood", True)
+P("StorePram", GLB("pram"), (-22.06, 0, 2.2), 70, "wood", True)
 P("StoreToyBox", GLB("toy_box"), (-21.75, 0, 3.4), -90, "wood", True)
 P("StoreSuitcase0", GLB("suitcase"), (-23.6, 0.42, 2.3), 90, k=0.8)
 P("StoreSuitcase1", GLB("suitcase"), (-23.5, 0, 4.3), 70, k=0.7)
@@ -211,8 +211,8 @@ P("StoreDoll", GLB("doll"), (-23.62, 0.74, 3.95), 90)
 for i, (x, y, z, yaw) in enumerate(((-23.7, 0.74, 2.6, 90), (-23.62, 1.3, 3.6, 75), (-21.95, 0.4, 3.32, 180),
                                     (-22.1, 0.0, 4.05, 30), (-23.68, 0.18, 3.95, 110))):
     P("StoreTeddy%d" % i, GLB("teddy"), (x, y, z), yaw, k=0.9 + 0.08 * (i % 3))
-P("StoreMattresses", GLB("mattress"), (-21.75, 0.0, 2.05), basis=scale(rot_y(90), 0.8))
-P("StoreMattresses2", GLB("mattress"), (-21.73, 0.12, 2.07), basis=scale(rot_y(93), 0.8))
+P("StoreMattresses", GLB("mattress"), (-21.17, 0.34, 2.23), basis=scale(mat3_mul(rot_y(0), rot_z(90)), 0.8))
+P("StoreMattresses2", GLB("mattress"), (-21.36, 0.34, 2.27), basis=scale(mat3_mul(rot_y(2), rot_z(84)), 0.8))
 P("StoreCot", COT_BARE, (-22.95, 0.71, 4.45), basis=mat3_mul(rot_y(0), rot_z(90)), acoustic="metal")
 
 # -- the bathroom
@@ -488,7 +488,7 @@ node("Teddy", "Node3D", "Haunting", script=CW("wandering_teddy"), props={
 node("Model", parent="Haunting/Teddy", inst=GLB("teddy"))
 TEDDY_SPOTS = [  # name, position, yaw (the bear faces +Z)
     ("DormCot", (-11.85, 0.51, -5.75), -150), ("DormFloor", (-13.0, 0.0, -2.6), 160),
-    ("PlayChair", (-21.6, 0.31, -3.98), 4), ("PlayShelf", (-23.4, 0.68, -1.5), 180),
+    ("PlayChair", (-21.6, 0.31, -3.98), 4), ("PlayShelf", (-22.78, 1.0, -1.42), 180),
     ("ObsDesk", (-17.85, 0.788, -6.05), 200), ("CorridorFloor", (-14.9, 0.0, 0.75), 90),
     ("CorridorEnd", (-23.6, 0.0, 0.0), 90), ("Side1Crib", (-14.75, 0.52, 2.9), 90),
     ("Side2Bed", (-15.9, 0.65, 4.2), 90), ("Side3Bed", (-20.4, 0.65, 3.7), 0),

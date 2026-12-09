@@ -158,7 +158,7 @@ P("StaffProjectorTable", NS, (-5.25, 0, 2.85), 90, "wood")
 P("StaffStool", M("metal_stool_02"), (-6.05, 0, 1.85), 17, "metal")
 P("StaffBox", M("cardboard_box_01"), (-7.55, 0, 1.62), -24, "wood")
 P("CorridorWheelchair", M("wheelchair_01"), (-6.2, 0, 0.55), 205, "metal")
-P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.82), 90, "metal")
+P("CorridorTrash", M("metal_trash_can"), (3.4, 0, 0.88), 0, "metal")   # Op014: along the wall, not in it
 P("CorridorBox", M("cardboard_box_01"), (-7.55, 0, -0.75), 30, "wood")
 P("BathJug", M("metal_jug"), (2.95, 0, 4.25), 0, None, False)
 
@@ -237,6 +237,7 @@ def window_origin(wall, c):
 node("Ward", "Node3D", None, script=ROOM, props={
     "extra_acoustics": "{\n" + ",\n".join('"%s": "%s"' % (n, a) for (n, _, _, _, a, _) in props if a) + "\n}",
     "collide_props": "Array[NodePath]([%s])" % ", ".join('NodePath("Props/%s")' % n for (n, _, _, _, a, c) in props if c),
+    "walk_over": 'Array[NodePath]([NodePath("Props/WardFloorMattress")])',   # Op014
 })
 node("Shell", parent=".", inst=SHELL)
 node("Props", "Node3D")
@@ -466,7 +467,7 @@ WAYPOINTS.update({
 ANCHORS = {
     "CorridorWest": ((-7.5, 0.3), 95, "stand_head_down", "C0"),
     "CorridorMid": ((2.2, 0.75), 180, "stand_head_tilt", "C5"),
-    "CorridorEast": ((7.35, 0.35), -90, "stand", "C7"),
+    "CorridorEast": ((7.35, -0.6), -90, "stand", "C7"),   # Op014: clear of the lift's call button
     "WardAisle": ((-5.2, -3.75), 90, "stand_arms_out", "W0"),
     "WardBedSit": ((-3.72, -5.4), 90, "sit", "WB"),
     "WardWindow": ((-2.2, -6.2), 180, "stand_head_down", "W2"),

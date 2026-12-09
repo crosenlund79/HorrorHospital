@@ -29,12 +29,21 @@ void fragment() {
 	uv += weave;
 	vec3 c = texture(frame, uv).rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	// a contrasty, slightly crushed print
-	l = smoothstep(0.04, 0.95, l);
-	l = pow(l, 1.45);
+	// Operation 014: a readable print. A light unsharp mask gives the figures their edges,
+	// the exposure is lifted (the recording is a dark room) and the curve only gently
+	// contrasty; it used to crush the shadows, where everything on the film happens.
+	vec2 px = 1.0 / vec2(textureSize(frame, 0));
+	float nb = 0.0;
+	nb += dot(texture(frame, uv + vec2(px.x, 0.0)).rgb, vec3(0.299, 0.587, 0.114));
+	nb += dot(texture(frame, uv - vec2(px.x, 0.0)).rgb, vec3(0.299, 0.587, 0.114));
+	nb += dot(texture(frame, uv + vec2(0.0, px.y)).rgb, vec3(0.299, 0.587, 0.114));
+	nb += dot(texture(frame, uv - vec2(0.0, px.y)).rgb, vec3(0.299, 0.587, 0.114));
+	l = max(l + (l - nb * 0.25) * 0.8, 0.0);
+	l = pow(clamp(l * 1.7, 0.0, 1.0), 0.8);
+	l = mix(l, smoothstep(0.0, 1.0, l), 0.6);
 	// grain, per frame
 	float g = hash(floor(UV * vec2(320.0, 240.0)) + ft * 1.37) - 0.5;
-	l += g * 0.16;
+	l += g * 0.08;
 	// dust: a few dark specks and bright pinholes, different every frame
 	for (int k = 0; k < 4; k++) {
 		vec2 p = vec2(hash(vec2(ft, float(k))), hash(vec2(float(k), ft + 0.5)));
@@ -58,7 +67,7 @@ void fragment() {
 	// lamp flicker and the projector's hot centre, falling off to soft dark edges
 	float flick = 0.9 + 0.1 * noise(vec2(TIME * 23.0, seed));
 	vec2 q = UV - 0.5;
-	float hot = 1.0 - dot(q, q) * 1.6;
+	float hot = 1.0 - dot(q, q) * 1.0;
 	float edge = smoothstep(0.0, 0.04, UV.x) * smoothstep(0.0, 0.04, 1.0 - UV.x) *
 			smoothstep(0.0, 0.05, UV.y) * smoothstep(0.0, 0.05, 1.0 - UV.y);
 	l = clamp(l, 0.0, 1.2);

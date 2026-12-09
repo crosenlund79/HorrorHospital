@@ -27,6 +27,10 @@ const OVERLAY_LAYER := 95
 ## Where the left hand holds it (model space: the body's left end).
 const GRIP := Vector3(-0.09, -0.005, 0.02)
 
+## The fixed left hand on the camera's left end: palm against it (+X), fingers forward.
+const HAND_BASIS := Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1))
+const HAND_OFFSET := Vector3(-0.035, -0.01, 0.075)
+
 @export var raise_seconds := 0.45
 @export var view_seconds := 0.38
 
@@ -60,6 +64,10 @@ func _ready() -> void:
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(m as MeshInstance3D).extra_cull_margin = 1.0
 		(m as MeshInstance3D).layers = Lighter.HAND_LAYER
+	# Operation 014: a fixed partial left hand holds it (the body is not drawn in first person)
+	var hand := PlayerBody.fixed_hand("HandGrip_L", Lighter.HAND_LAYER)
+	model.add_child(hand)
+	hand.transform = Transform3D(HAND_BASIS, GRIP + HAND_OFFSET)
 	_overlay = CanvasLayer.new()
 	_overlay.name = "Viewfinder"
 	_overlay.layer = OVERLAY_LAYER

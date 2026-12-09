@@ -112,7 +112,10 @@ func _ready() -> void:
 			_needle_sign.append(1.0)
 		var call := landing.find_child("none__CallButton", true, false) as Node3D
 		if call:
-			_add_button(ElevatorButton.wrap(call, "call", Vector3(0, 0, 1), f))
+			var cb := ElevatorButton.wrap(call, "call", Vector3(0, 0, 1), f)
+			_add_button(cb)
+			_light_call_button(cb)
+			_landing_proxy(landing, leaves, cb)
 	var cn := car.find_child("none__CarNeedle", true, false) as Node3D
 	if cn:
 		_needles.append(cn)
@@ -152,6 +155,84 @@ func _size_button_zones() -> void:
 		var h := clampf(gap - 0.003, 0.03, 0.11)
 		# the panel faces -X: the box is shallow in X, tall in Y, wide along the plate (Z)
 		b.set_zone_size(Vector3(0.05, h, 0.15))
+
+
+## Operation 014: E on the shut landing doors calls the lift, as the call button does: a
+## player who walks up to the lift tries its doors first (the small call button on the
+## frame was easily missed in the dark, which left the lift unusable).
+func _landing_proxy(landing: Node3D, leaves: Array[Node3D], call: ElevatorButton) -> void:
+	var box := AABB()
+	for d in leaves:
+		if d == null:
+			continue
+		for mi in d.find_children("*", "MeshInstance3D", true, false) + ([d] if d is MeshInstance3D else []):
+			var b: AABB = (landing.global_transform.affine_inverse() * (mi as MeshInstance3D).global_transform) * (mi as MeshInstance3D).get_aabb()
+			box = b if box.size == Vector3.ZERO else box.merge(b)
+	if box.size == Vector3.ZERO:
+		return
+	var proxy := LandingDoors.new()
+	proxy.name = "LandingDoors"
+	proxy.call_button = call
+	proxy.elevator = self
+	proxy.leaves = leaves
+	landing.add_child(proxy)
+	# just in front of the leaves (on the corridor's side), the height of a hand to a chest
+	var zone := Interactor.make_zone(proxy, Vector3(box.size.x, box.size.y * 0.9, 0.06),
+			Vector3(box.get_center().x, box.position.y + box.size.y * 0.47, box.position.z - 0.04))
+	proxy.zone = zone
+
+
+## Operation 014: the call button's lamp: a faint amber glow in the dark at each landing,
+## so the lift can be found at all (its doors are dark steel in an unlit alcove).
+func _light_call_button(b: ElevatorButton) -> void:
+	for mi in b.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var base := m.get_active_material(0)
+		var mat := (base.duplicate() if base is StandardMaterial3D else StandardMaterial3D.new()) as StandardMaterial3D
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.55, 0.22)
+		mat.emission_energy_multiplier = 1.6
+		m.material_override = mat
+	var glow := OmniLight3D.new()
+	glow.name = "CallLamp"
+	glow.position = Vector3(0, 0, 0.05)
+	glow.light_color = Color(1.0, 0.6, 0.3)
+	glow.light_energy = 0.18
+	glow.omni_range = 1.6
+	glow.omni_attenuation = 1.6
+	glow.light_specular = 0.2
+	glow.shadow_enabled = false
+	b.add_child(glow)
+
+
+## The shut landing doors as a stand-in for the call button (see [method _landing_proxy]).
+class LandingDoors extends Node3D:
+	var call_button: ElevatorButton
+	var elevator: Elevator
+	var leaves: Array[Node3D] = []
+	var zone: StaticBody3D
+
+	func _physics_process(_delta: float) -> void:
+		# out of the way (for aiming into the car) while the doors stand open here
+		if zone and elevator:
+			var here := elevator.floor == call_button.landing_floor and not elevator.moving
+			zone.collision_layer = 0 if (here and elevator._door_open > 0.1) else Interactor.INTERACT_LAYER
+
+	func interaction_prompt() -> String:
+		return call_button.interaction_prompt()
+
+	func highlight_parts() -> Dictionary:
+		var parts := call_button.highlight_parts()
+		var outline: Array = []
+		for d in leaves:
+			if d:
+				outline.append_array(d.find_children("*", "MeshInstance3D", true, false))
+				if d is MeshInstance3D:
+					outline.append(d)
+		return {"glow": parts.get("glow", []), "outline": outline}
+
+	func interact(by: Node) -> void:
+		call_button.interact(by)
 
 
 func _add_button(b: ElevatorButton) -> void:

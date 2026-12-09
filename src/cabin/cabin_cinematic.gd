@@ -26,6 +26,7 @@ var _t := 0.0
 var _breath_amp := 1.0
 var _rain: Array[SpatialEmitter] = []
 var _hands: Array[Vector3] = []
+var _fixed: Array[Node3D] = []
 
 # camera poses: slumped (head on the desk, on its side) and sitting up over the page
 var _slump := Transform3D()
@@ -36,7 +37,14 @@ var _read := Transform3D()
 func _ready() -> void:
 	room = get_node_or_null(room_path) as CabinRoom
 	body = get_node_or_null(body_path) as CabinBody
-	camera.cull_mask &= ~PlayerBody.HEAD_LAYER
+	# Operation 014: the seated body is for its shadow only; her hands on the desk are
+	# fixed partial hands, moved rigidly (no arms in view, nothing bends out of shape)
+	camera.cull_mask &= ~(PlayerBody.HEAD_LAYER | PlayerBody.BODY_LAYER)
+	for side in ["L", "R"]:
+		var h := PlayerBody.fixed_hand("HandRest_" + side, 1)
+		add_child(h)
+		h.visible = false
+		_fixed.append(h)
 	camera.current = true
 	var layer := CanvasLayer.new()
 	layer.layer = 110
@@ -98,7 +106,23 @@ func _process(delta: float) -> void:
 			var k := smoothstep(0.0, 1.0, _lift)
 			body.hand_l = _hands[0].lerp(_hands[2], k)
 			body.hand_r = _hands[1].lerp(_hands[3], k)
+			_place_hands(k)
 	_apply_focus()
+
+
+## The fixed hands lie palm down where the body's hands rest, fingers away from her
+## (-X, towards the window), turned a little inwards; the wrists a little nearer to her
+## than the body's own, so the cut cuffs stay below the frame.
+func _place_hands(k: float) -> void:
+	if _fixed.size() != 2:
+		return
+	for i in 2:
+		var at: Vector3 = _hands[i].lerp(_hands[i + 2], k)
+		var inward := deg_to_rad(14.0) * (1.0 if i == 0 else -1.0)
+		# hand frame: fingers -Z -> world -X, palm -Y -> down
+		var b := Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0))
+		_fixed[i].global_transform = Transform3D(Basis(Vector3.UP, inward) * b, at + Vector3(0.08, 0.022, 0.03 if i == 0 else -0.01))
+		_fixed[i].visible = true
 
 
 func _apply_focus() -> void:
