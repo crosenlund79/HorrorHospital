@@ -186,4 +186,4 @@ func _add_acoustics(mi: MeshInstance3D) -> void:
 	var geo: Node3D = ClassDB.instantiate(GEOMETRY_CLASS)
 	geo.name = "Acoustic"
 	geo.set("material", load(ACOUSTIC))
-	mi.add_child(geo)
+	SteamAudioLifecycle.attach(mi, geo)

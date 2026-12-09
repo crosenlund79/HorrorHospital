@@ -15,6 +15,10 @@ extends Node
 ## Plays only for a new game started from the menu ([member GameSettings.new_game]) or with
 ## [member force]; a missing recording just leaves its subtitle. The Other Presence waits
 ## for [signal finished] (it checks [member running]).
+##
+## R001.1: holding Space ([SkipPrompt]) skips it: every outstanding step and line is
+## cancelled, her bathroom is handed back, and she stands where the opening leaves her, in
+## control ([method skip]).
 
 signal finished
 
@@ -45,6 +49,9 @@ var _cabin_tone_db := 0.0
 var _emitters := {}          # SpatialEmitter -> volume before the opening
 var _triggers: Array[EventTrigger] = []
 var _crossed := false
+var _skipped := false
+var _tweens: Array[Tween] = []
+var _prompt: SkipPrompt
 
 
 func _ready() -> void:
@@ -52,6 +59,10 @@ func _ready() -> void:
 		return
 	GameSettings.new_game = false
 	running = true
+	_prompt = SkipPrompt.new()
+	_prompt.name = "SkipPrompt"
+	add_child(_prompt)
+	_prompt.skipped.connect(skip)
 	_layer = CanvasLayer.new()
 	_layer.layer = 105
 	add_child(_layer)
@@ -122,52 +133,102 @@ func _run() -> void:
 	var breathing := _breathing()
 	# Operation 014: about half the length it was; the same moments, fewer and shorter pauses
 	await _wait(0.2)
+	if _skipped:
+		return
 	# 1. the window's glow gives way to her bathroom, as her eyes take in the lamplight
 	_fade(_veil, 0.0, 1.6)
 	await _wait(1.5)
+	if _skipped:
+		return
 	_creak(Vector3(CabinBathroom.X1, 2.2, 1.7), -4.0)
 	# 2. sitting a moment longer: a glance down, back up at the door
 	await _look(deg_to_rad(10.0), deg_to_rad(-17.0), 1.0)
+	if _skipped:
+		return
 	await _wait(0.2)
+	if _skipped:
+		return
 	# she stands: leans forward, rises
 	if breathing:
 		breathing.excite(0.35)
 	await _head(LEAN_EYE, deg_to_rad(-24.0), 0.6, Tween.EASE_IN_OUT)
+	if _skipped:
+		return
 	await _head(_head_rest, deg_to_rad(-9.0), 0.85, Tween.EASE_OUT)
+	if _skipped:
+		return
 	if _body:
 		_body.visible = true      # (for the mirror: the first-person view never draws it)
 	await _wait(0.15)
+	if _skipped:
+		return
 	# to the washstand, and her reflection
 	await _walk_to(CabinBathroom.STAND_AT_SINK, deg_to_rad(90.0))
+	if _skipped:
+		return
 	await _look(deg_to_rad(90.0), deg_to_rad(-3.0), 0.7)
+	if _skipped:
+		return
 	await _wait(0.3)
+	if _skipped:
+		return
 	if mono:
 		# R001: her words to herself in the mirror
 		await mono.say_and_wait("opening_bathroom")
+		if _skipped:
+			return
 	await _wait(0.2)
+	if _skipped:
+		return
 	# she looks down at the basin, gently shakes her head, closes her eyes
 	await _look(deg_to_rad(91.0), deg_to_rad(-48.0), 0.9)
+	if _skipped:
+		return
 	await _wait(0.2)
+	if _skipped:
+		return
 	await _shake_head()
+	if _skipped:
+		return
 	await _wait(0.15)
+	if _skipped:
+		return
 	await _lids_to(1.0, 0.35)
+	if _skipped:
+		return
 	# 3. while her eyes are closed: frost, a colder light, a quieter room (no transition)
 	if bathroom:
 		bathroom.set_frost(true)
 		bathroom.set_cold(1.0)
 	_diminish()
 	await _wait(0.7)
+	if _skipped:
+		return
 	await _lids_to(0.0, 0.55)
+	if _skipped:
+		return
 	await _wait(0.3)
+	if _skipped:
+		return
 	await _look(deg_to_rad(90.0), deg_to_rad(-4.0), 0.8)
+	if _skipped:
+		return
 	await _wait(0.2)
+	if _skipped:
+		return
 	# 4. she turns round and goes to the door, opens it and walks out
 	await _walk_to(BEFORE_DOOR, deg_to_rad(2.0))
+	if _skipped:
+		return
 	var door := bathroom.door() if bathroom else null
 	if door:
 		door.open(-1.0, 1.0, "door_open")
 	await _wait(0.3)
+	if _skipped:
+		return
 	await _walk_to(CORRIDOR_STOP, INF, _through_the_door.bind(door))
+	if _skipped:
+		return
 	# she stops; behind her the door swings to and the room is the hospital's again (while
 	# she is already looking round, away from it)
 	_restore_when_closed(door)
@@ -175,16 +236,32 @@ func _run() -> void:
 		breathing.excite(0.5)
 	# she looks left, right, back over her shoulder, round
 	await _look(deg_to_rad(76.0), deg_to_rad(-2.0), 1.1)
+	if _skipped:
+		return
 	await _wait(0.3)
+	if _skipped:
+		return
 	await _look(deg_to_rad(-84.0), deg_to_rad(1.0), 1.5)
+	if _skipped:
+		return
 	await _wait(0.3)
+	if _skipped:
+		return
 	_player.sway_amount = 0.12
 	await _look(deg_to_rad(-170.0), deg_to_rad(-3.0), 1.2)
+	if _skipped:
+		return
 	await _look(deg_to_rad(24.0), deg_to_rad(5.0), 1.6)
+	if _skipped:
+		return
 	if mono:
 		await mono.say_and_wait("opening_not_cabin")
+		if _skipped:
+			return
 	# a silence, then she is the player's
 	await _wait(0.8)
+	if _skipped:
+		return
 	_finish()
 
 
@@ -212,7 +289,71 @@ func _finish() -> void:
 	if music:
 		music.duck(0.0, 14.0)
 	running = false
+	if _prompt and is_instance_valid(_prompt):
+		_prompt.queue_free()
+	_prompt = null
 	finished.emit()
+
+
+## Skips the rest of the opening (held Space): cancels what is still to come, hands her
+## bathroom back and leaves her at the opening's end, in control, after a short cut.
+func skip() -> void:
+	if not running or _skipped:
+		return
+	_skipped = true
+	for tw in _tweens:
+		if tw.is_valid():
+			tw.kill()
+	_tweens.clear()
+	var tree := get_tree()
+	var mono := Monologue.of(tree)
+	if mono:
+		mono.silence()
+	if _lids:
+		_lids.modulate.a = 1.0
+	if _veil:
+		_veil.modulate.a = 0.0
+	var door := bathroom.door() if bathroom else null
+	if bathroom:
+		bathroom.restore()
+		bathroom = null
+	if door and is_instance_valid(door):
+		door.close(0.05, "")
+	if _cabin_tone and is_instance_valid(_cabin_tone):
+		_cabin_tone.queue_free()
+	_cabin_tone = null
+	for e in _emitters:
+		if is_instance_valid(e):
+			(e as SpatialEmitter).set_volume(float(_emitters[e]))
+	var amb := AmbienceDirector.of(tree)
+	if amb:
+		amb.duck(0.0, 1.5)
+		amb.set_encounter_active(false)
+	if _player:
+		_player.autopilot = Vector3.ZERO
+		_player.velocity = Vector3.ZERO
+		_player.head.position = _head_rest
+		_player.look_offset = Vector2.ZERO
+		_player.sway_amount = 0.0
+		if _body:
+			_body.visible = true
+		var main := get_parent()
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(24.0)), CORRIDOR_STOP)
+		if main and main.has_method("opening_start_transform"):
+			xf = main.call("opening_start_transform")
+		_player.global_position = xf.origin
+		_player.set_yaw(xf.basis.get_euler().y)
+		_player.set_pitch(0.0)
+		_player.reset_physics_interpolation()
+	await tree.physics_frame
+	await tree.physics_frame
+	_finish()
+	if _lids:
+		create_tween().tween_property(_lids, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_SINE)
+
+
+func was_skipped() -> bool:
+	return _skipped
 
 
 # ---------------------------------------------------------------- moving her
@@ -242,7 +383,7 @@ func _walk_to(to: Vector3, final_yaw: float, each := Callable()) -> void:
 		var dist := d.length()
 		if each.is_valid():
 			each.call(p)
-		if dist < 0.05:
+		if dist < 0.05 or _skipped:
 			break
 		var share := PACE * clampf(dist / 0.45, 0.28, 1.0)
 		_player.autopilot = d / dist * share
@@ -255,7 +396,7 @@ func _walk_to(to: Vector3, final_yaw: float, each := Callable()) -> void:
 	_player.autopilot = Vector3.ZERO
 	# let her come to rest
 	var w := 0.0
-	while _player.ground_speed() > 0.05 and w < 0.4:
+	while _player.ground_speed() > 0.05 and w < 0.4 and not _skipped:
 		await tree.physics_frame
 		w += 1.0 / Engine.physics_ticks_per_second
 		if each.is_valid():
@@ -270,7 +411,7 @@ func _look(yaw: float, pitch: float, seconds: float) -> void:
 	var y0 := _player.get_yaw()
 	var y1 := y0 + wrapf(yaw - y0, -PI, PI)
 	var p0 := _player.get_pitch()
-	var tw := create_tween()
+	var tw := _tween()
 	tw.tween_method(func(v: float):
 		_player.set_yaw(lerpf(y0, y1, v))
 		_player.set_pitch(lerpf(p0, pitch, v)), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -281,7 +422,7 @@ func _look(yaw: float, pitch: float, seconds: float) -> void:
 func _head(offset: Vector3, pitch: float, seconds: float, ease: int) -> void:
 	if _player == null:
 		return
-	var tw := create_tween().set_parallel()
+	var tw := _tween().set_parallel()
 	tw.tween_property(_player.head, "position", offset, seconds).set_trans(Tween.TRANS_SINE).set_ease(ease)
 	tw.tween_method(_player.set_pitch, _player.get_pitch(), pitch, seconds).set_trans(Tween.TRANS_SINE).set_ease(ease)
 	await tw.finished
@@ -290,7 +431,7 @@ func _head(offset: Vector3, pitch: float, seconds: float, ease: int) -> void:
 func _shake_head() -> void:
 	if _player == null:
 		return
-	var tw := create_tween()
+	var tw := _tween()
 	for k in [Vector2(0.075, 0.0), Vector2(-0.085, 0.006), Vector2(0.05, 0.0), Vector2(-0.02, 0.0), Vector2.ZERO]:
 		tw.tween_property(_player, "look_offset", k, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
@@ -298,13 +439,19 @@ func _shake_head() -> void:
 
 ## Eyelids: 0 = open, 1 = closed.
 func _lids_to(closed: float, seconds: float) -> void:
-	var tw := create_tween()
+	var tw := _tween()
 	tw.tween_property(_lids, "modulate:a", closed, seconds).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 
 
 func _fade(r: ColorRect, to: float, seconds: float) -> void:
-	create_tween().tween_property(r, "modulate:a", to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween().tween_property(r, "modulate:a", to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _tween() -> Tween:
+	var tw := create_tween()
+	_tweens.append(tw)
+	return tw
 
 
 func _wait(seconds: float) -> void:

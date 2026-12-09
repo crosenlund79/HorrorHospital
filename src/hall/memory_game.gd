@@ -13,6 +13,11 @@ extends "res://src/app/main.gd"
 ## result processed once -> memory freed -> hallway rebuilt from the state -> Claire outside
 ## the door (or at the arrival door after an ascent or a fall). Loaded scenes stay cached for
 ## the last [constant MAX_CACHED_SCENES] memories only.
+##
+## Steam Audio: every swap goes through [SteamAudioLifecycle] here (suspend the simulation,
+## release and free the outgoing environment, add the incoming one, resume), so acoustic
+## geometry is never attached or detached while the simulation worker commits the scene.
+## Memory modules take no part in it.
 
 const ELEVATION_DIR := "res://src/hall/elevations/"
 const MAX_CACHED_SCENES := 3
@@ -26,6 +31,7 @@ var module: MemoryModule
 var loader: BrainLoader
 var notes: HallNotes
 var dev: MemoryDevPanel
+var acoustics: SteamAudioLifecycle
 
 var _player: FirstPersonPlayer
 var _busy := false
@@ -39,6 +45,8 @@ var _opening: OpeningSequence
 
 
 func _ready() -> void:
+	acoustics = SteamAudioLifecycle.new(get_node_or_null("ResonanceRuntime"))
+	SteamAudioLifecycle.current = acoustics
 	registry = MemoryRegistry.new()
 	state = MemoryGameState.new(registry, _load_elevations())
 	loader = BrainLoader.new()
@@ -53,6 +61,11 @@ func _ready() -> void:
 	_build_hallway(opening)
 	if not opening:
 		_place(hallway.arrival_transform())
+		if GameSettings.intro_skipped:
+			# (the introduction was skipped during the menu's flight: fade in where she starts)
+			GameSettings.intro_skipped = false
+			loader.set_black()
+			loader.fade_in.call_deferred(0.9)
 	super._ready()
 	dev = MemoryDevPanel.new()
 	dev.name = "MemoryDevPanel"
@@ -63,6 +76,36 @@ func _ready() -> void:
 		if hallway and is_instance_valid(hallway):
 			hallway.refresh())
 	print("[UnwrittenMemories] Hall of Memories: %d memories registered, %d elevations." % [registry.size(), state.elevations.size()])
+	_start_acoustics.call_deferred()
+
+
+func _exit_tree() -> void:
+	if SteamAudioLifecycle.current == acoustics:
+		SteamAudioLifecycle.current = null
+
+
+## Leaving for the menu (or quitting): the active environment's acoustic geometry is
+## released like on any swap before the runtime shuts down.
+func _shutdown_audio() -> void:
+	_busy = true
+	if acoustics:
+		await acoustics.suspend(get_tree())
+		var env: Node3D = module if module else hallway
+		if module:
+			module.cleanup()
+		module = null
+		hallway = null
+		await acoustics.release_environment(get_tree(), env)
+	await super()
+
+
+## The first hallway's acoustic geometry, registered the same way as after every swap.
+func _start_acoustics() -> void:
+	_busy = true
+	await acoustics.suspend(get_tree())
+	await acoustics.flush(get_tree(), hallway)
+	await acoustics.resume(get_tree())
+	_busy = false
 
 
 func _load_elevations() -> Array[ElevationDefinition]:
@@ -81,6 +124,11 @@ func opening_room() -> Node3D:
 	return hallway
 
 
+## Where a skipped opening leaves Claire ([method OpeningSequence.skip]).
+func opening_start_transform() -> Transform3D:
+	return hallway.arrival_transform() if hallway else Transform3D.IDENTITY
+
+
 func _process(_delta: float) -> void:
 	if CheatMode.enabled() != _cheat_seen:
 		_cheat_seen = CheatMode.enabled()
@@ -97,6 +145,23 @@ func _build_hallway(with_bathroom := false) -> void:
 	hallway.knocked.connect(_on_knock)
 	hallway.portal_entered.connect(enter_memory)
 	hallway.map_examined.connect(_on_map_examined)
+	var mono := Monologue.of(get_tree())
+	if mono:
+		mono.context = "hall"
+
+
+## R001.1: nothing said or queued in one environment carries over into the next.
+func _hush(context: String) -> void:
+	var mono := Monologue.of(get_tree())
+	if mono:
+		mono.silence()
+		mono.context = context
+
+
+## Claire's line [param id], once; false if it was said before (or cannot be said here).
+func _say(id: String) -> bool:
+	var mono := Monologue.of(get_tree())
+	return mono != null and mono.say(id)
 
 
 func _on_map_examined() -> void:
@@ -135,6 +200,7 @@ func _on_knock(door: MemoryDoor) -> void:
 			ad.play_at("mem_lock_click", door.global_position + side + Vector3(0, 1.0, 0), {"steam": "close"})
 		state.mark_unlocked(id)
 		door.answer_knock(true)
+		_say("hall_door_answered")
 	else:
 		# usually nothing at all; sometimes something stirs, and nothing opens
 		if ad and randf() < 0.45:
@@ -143,6 +209,7 @@ func _on_knock(door: MemoryDoor) -> void:
 		await get_tree().create_timer(1.0, false).timeout
 		if is_instance_valid(door):
 			door.answer_knock(false)
+			_say("hall_door_silent")
 
 
 # ---------------------------------------------------------------- memories
@@ -167,6 +234,7 @@ func enter_memory(id: int) -> void:
 	if ad:
 		ad.play_2d(AudioDirector.resolve("mem_whoosh"))
 	await loader.fade_out(0.5)
+	_hush("memory")
 	await _unload_environment()
 	var scene := await _obtain_scene(def.scene_path)
 	var m: MemoryModule = scene.instantiate() as MemoryModule if scene else null
@@ -180,6 +248,7 @@ func enter_memory(id: int) -> void:
 		return
 	m.name = "Memory%d" % id
 	module = m
+	acoustics.prepare(m)
 	world.add_child(m)
 	m.completed.connect(_on_memory_completed, CONNECT_ONE_SHOT)
 	m.begin(state.make_context(id, CheatMode.enabled()))
@@ -201,7 +270,10 @@ func _on_memory_completed(result: MemoryResult) -> void:
 	else:
 		await loader.fade_out(0.5)
 	var msgs := state.apply_result(result)
+	_hush("hall")
 	await _unload_environment()
+	if state.lost or beyond_top:
+		await acoustics.resume(get_tree())
 	if state.lost:
 		await _ending("It is too much.\nThe hall folds in around her, and she lets go.", "Stress overwhelmed Claire — provisional losing state.")
 		return
@@ -217,12 +289,18 @@ func _on_memory_completed(result: MemoryResult) -> void:
 	if falling:
 		_landing()
 	await loader.fade_in(0.9 if falling else 0.7)
+	# Claire says it the first time; afterwards the hall's notes do
 	if state.elevation > old_elev:
-		notes.note("Higher. The doors here are not the same.", 5.0)
+		if not _say("hall_higher"):
+			notes.note("Higher. The doors here are not the same.", 5.0)
 	elif state.elevation < old_elev:
-		notes.note("She has fallen back to where she was before.", 5.0)
+		if not _say("hall_fell"):
+			notes.note("She has fallen back to where she was before.", 5.0)
 	elif falling:
-		notes.note("The floor gave way — and she is back where she started.", 5.0)
+		if not _say("hall_fell"):
+			notes.note("The floor gave way — and she is back where she started.", 5.0)
+	else:
+		_say("hall_returned")
 	for i in msgs.size():
 		notes.note(msgs[i], 5.0, 0.8 + i * 1.4)
 	if _pending_enter != 0:
@@ -231,20 +309,16 @@ func _on_memory_completed(result: MemoryResult) -> void:
 		enter_memory(next)
 
 
-## Frees the current environment (hallway or memory) and its sound sources.
+## Frees the current environment (hallway or memory) and its sound sources, with the Steam
+## Audio simulation suspended; [method _settle] resumes it once the next one is in place.
 func _unload_environment() -> void:
+	await acoustics.suspend(get_tree())
 	var env: Node3D = module if module else hallway
 	if module:
 		module.cleanup()
 	module = null
 	hallway = null
-	if env and is_instance_valid(env):
-		SpatialEmitter.release_all_steam(env)
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-		world.remove_child(env)
-		env.queue_free()
-	await get_tree().process_frame
+	await acoustics.release_environment(get_tree(), env)
 
 
 func _request_load(path: String) -> void:
@@ -313,6 +387,8 @@ func _freeze(on: bool) -> void:
 
 
 func _settle() -> void:
+	await acoustics.flush(get_tree(), module if module else hallway)
+	await acoustics.resume(get_tree())
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().process_frame

@@ -23,6 +23,9 @@ const DEFAULTS := {
 ## Set at the start of a new game from the menu: the opening sequence plays only then
 ## (running the ward scene directly - tests, the editor - starts with full control).
 static var new_game := false
+## R001.1: the player held Space during the menu's lake flight (no opening; the game fades
+## in at Claire's starting position).
+static var intro_skipped := false
 
 
 static func get_value(section: String, key: String) -> Variant:

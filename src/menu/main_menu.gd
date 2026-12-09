@@ -215,8 +215,29 @@ func new_game() -> void:
 	var glow := create_tween()
 	glow.tween_interval(FLIGHT_SECONDS - 1.7)
 	glow.tween_property(_glow, "modulate:a", 1.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	await lake.fly_into_cabin(FLIGHT_SECONDS)
-	if _glow.modulate.a < 1.0:
+	# R001.1: holding Space skips the whole introduction (this flight and the opening)
+	var prompt := SkipPrompt.new()
+	add_child(prompt)
+	var state := {"flying": true, "skip": false}
+	prompt.skipped.connect(func(): state["skip"] = true)
+	(func():
+		await lake.fly_into_cabin(FLIGHT_SECONDS)
+		state["flying"] = false).call()
+	while state["flying"] and not state["skip"]:
+		await get_tree().process_frame
+	if state["skip"]:
+		GameSettings.new_game = false
+		GameSettings.intro_skipped = true
+		var cut := CanvasLayer.new()
+		cut.layer = 120
+		add_child(cut)
+		var black := ColorRect.new()
+		black.color = Color.BLACK
+		black.set_anchors_preset(Control.PRESET_FULL_RECT)
+		black.modulate.a = 0.0
+		cut.add_child(black)
+		await create_tween().tween_property(black, "modulate:a", 1.0, 0.35).finished
+	elif _glow.modulate.a < 1.0:
 		await glow.finished
 	var scene: PackedScene = ResourceLoader.load_threaded_get(GAME_SCENE) as PackedScene if loading else null
 	if scene:

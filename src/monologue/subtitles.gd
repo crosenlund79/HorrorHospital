@@ -50,5 +50,13 @@ func show_line(text: String, seconds: float) -> void:
 	_tween.tween_property(label, "modulate:a", 0.0, 0.45)
 
 
+## R001.1: hides the current line at once.
+func hide_now() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	if label:
+		label.modulate.a = 0.0
+
+
 func is_showing() -> bool:
 	return label != null and label.modulate.a > 0.01

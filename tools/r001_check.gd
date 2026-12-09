@@ -5,6 +5,9 @@ extends SceneTree
 ## and access, threaded loading, entering and leaving memories, result processing (once),
 ## item rewards, access grants, a Wrong Turn clue, pass and fail, ascent (staircase, ladder),
 ## descent through a Wrong Turn room, persistence across transitions, reshuffling, losing.
+## R001.1: Steam Audio stays active and its geometry belongs only to the environment in
+## use after every swap; repeated hall <-> memory round trips; hallway doorways and the
+## middle of the hallway unobstructed; skipping the introduction.
 
 var game: MemoryGame
 var failures := 0
@@ -71,8 +74,79 @@ func walk_into_exit() -> void:
 	await wait(0.2)
 
 
+## Steam Audio after a swap: active, nothing queued, geometry registered for the current
+## environment only, none left anywhere else.
+func acoustics_ok(where: String) -> void:
+	var a := game.acoustics
+	var env: Node = game.module if game.module else game.hallway
+	var stray := 0
+	var inside := 0
+	for n in root.find_children("*", "", true, false):
+		if SteamAudioLifecycle.is_geometry(n):
+			if env and env.is_ancestor_of(n):
+				inside += 1
+			else:
+				stray += 1
+	# (memories built only from MemoryKit boxes carry no acoustic geometry: 0 is fine there)
+	ok(a.active() and not a.suspended and a.pending() == 0 and a.registered(env) == inside
+		and stray == 0 and a._owned.size() <= 1,
+		"Steam Audio %s: active, %d geometry nodes for this environment only (stray %d, queued %d)" % [where, inside, stray, a.pending()])
+
+
+## Rays across every doorway and along the middle of the hallway meet nothing.
+func passages_clear() -> void:
+	var space := game.hallway.get_world_3d().direct_space_state
+	var blocked: Array = []
+	for id in game.hallway.doors:
+		var o: Transform3D = game.hallway.outside_transform(id)
+		var d: MemoryDoor = game.hallway.door_of(id)
+		var into := (d.portal.global_position - o.origin)
+		into.y = 0
+		for h in [0.3, 1.0, 1.7]:
+			var q := PhysicsRayQueryParameters3D.create(o.origin + Vector3(0, h, 0), d.portal.global_position + Vector3(0, h, 0) - into.normalized() * 0.3)
+			q.exclude = [game._player.get_rid()]
+			q.collide_with_areas = false
+			var hit := space.intersect_ray(q)
+			# (the open leaf stands at the alcove's side; anything else is in the way)
+			if not hit.is_empty() and not (hit["collider"] as Node).get_parent() is Door and not d.is_ancestor_of(hit["collider"]):
+				blocked.append("%d@%.1f:%s" % [id, h, hit["collider"].get_path()])
+	for z in [-0.4, 0.0, 0.4]:
+		for h in [0.2, 1.0]:
+			var q := PhysicsRayQueryParameters3D.create(Vector3(1.0, h, z), Vector3(game.hallway.x_west + 1.1, h, z))
+			q.exclude = [game._player.get_rid()]
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty():
+				blocked.append("mid z%.1f h%.1f:%s" % [z, h, hit["collider"].get_path()])
+	ok(blocked.is_empty(), "doorways and the hallway's middle unobstructed %s" % [blocked])
+
+
+func skip_intro() -> void:
+	GameSettings.new_game = true
+	game = (load("res://src/hall/hall_game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	current_scene = game
+	var opening = game.get_node("OpeningSequence")
+	await until(func(): return opening.running, 10.0)
+	await wait(4.0)
+	ok(opening.running, "the introduction is running")
+	opening.skip()
+	await until(func(): return not opening.running, 10.0)
+	await wait(1.5)
+	var arrival: Transform3D = game.hallway.arrival_transform()
+	ok(not opening.running and opening.was_skipped(), "the introduction was skipped")
+	ok(game._player.global_position.distance_to(arrival.origin) < 0.4, "Claire stands at the hall's starting point after the skip (%s)" % game._player.global_position)
+	var mono := Monologue.of(self)
+	ok(mono.speaking == "" and mono._queue.is_empty(), "no introduction dialogue left after the skip")
+	ok(game._player.movement_enabled and game._player.look_enabled, "Claire can move and look")
+	await game._shutdown_audio()
+	game.queue_free()
+	await wait(0.5)
+
+
 func _run() -> void:
 	print("R001 functional checks")
+	await skip_intro()
+	GameSettings.new_game = false
 	CheatMode.set_enabled(false)
 	var packed: PackedScene = load("res://src/hall/hall_game.tscn")
 	game = packed.instantiate()
@@ -83,6 +157,11 @@ func _run() -> void:
 	ok(game.registry.size() == 12, "12 memories registered (got %d)" % game.registry.size())
 	ok(game.state.elevations.size() == 3, "3 elevations")
 	ok(game.world.get_child_count() == 1, "one environment under World")
+	await until(func(): return game.acoustics.registered(game.hallway) > 0 and not game.acoustics.suspended, 10.0)
+	acoustics_ok("in the first hallway")
+	passages_clear()
+	var mono := Monologue.of(self)
+	ok(not mono.say("obs_ward") and not mono.say("bsm_lighter_first"), "old hospital lines are not said in the Hall of Memories")
 	var loaded_any := false
 	for id in game.registry.ids():
 		loaded_any = loaded_any or scene_loaded(id)
@@ -123,6 +202,7 @@ func _run() -> void:
 	ok(game.state.outcomes.get(4712) == "pass", "#4712 passed")
 	var by_door := game._player.global_position.distance_to(game.hallway.outside_transform(4712).origin) < 0.5
 	ok(by_door, "Claire placed outside #4712's door")
+	acoustics_ok("back in the hallway")
 	ok(not game.state.can_access(4712), "a passed memory stays shut")
 
 	# a failed memory: the nine o'clock clock entered directly (developer path), wrong bell
@@ -154,6 +234,7 @@ func _run() -> void:
 	game.enter_memory(4711)
 	await until(in_memory.bind(4711), 30.0)
 	ok(in_memory(4711), "entered the multi-room memory #4711 (the old ward)")
+	acoustics_ok("in #4711")
 	for u in game.module.find_children("*", "MemoryInteractable", true, false):
 		(u as MemoryInteractable).interact(game._player)
 	await wait(0.3)
@@ -189,6 +270,8 @@ func _run() -> void:
 	Input.action_release("move_forward")
 	ok(game.state.elevation == 2, "ascended to elevation 2 by the staircase")
 	ok(game.hallway.doors.size() == 4, "elevation 2 hallway built (4 doors)")
+	acoustics_ok("after the ascent")
+	passages_clear()
 	ok(game.state.items.has("brass_key") and game.state.clues.size() == 1, "items and clues persist across elevations")
 
 	# elevation 2: 5203 forced pass (developer action) -> grants 5211; ladder
@@ -213,6 +296,17 @@ func _run() -> void:
 	await until(func(): return game.state.elevation == 2 and in_hallway(), 15.0)
 	ok(game.state.elevation == 2, "Wrong Turn on elevation 3 dropped Claire to elevation 2")
 	ok(game.state.passed.has(4712) and game.state.items.has("brass_key"), "progression kept after the fall")
+	acoustics_ok("after the fall")
+
+	# repeated round trips: the old ward (the heaviest geometry) and a small memory, hall in between
+	for round in 3:
+		for id in [4711, 4712]:
+			game.enter_memory(id)
+			await until(in_memory.bind(id), 30.0)
+			acoustics_ok("round %d in #%d" % [round + 1, id])
+			game.module.force_outcome(MemoryResult.Outcome.ABANDONED)
+			await until(in_hallway, 15.0)
+			acoustics_ok("round %d back in the hallway" % [round + 1])
 
 	# reshuffle policy on revisiting
 	var e1: PackedInt32Array = game.state.doors(1).duplicate()

@@ -1,5 +1,5 @@
 {
- "_comment": "Claire's inner monologue (Operations 004-005). Text is the subtitle; 'tags' are the ElevenLabs performance tags (sent with the text when generating, never shown). 'sound' is the logical recording name: any variation of it (OGG/WAV/MP3) in custom/audio/, assets/audio/_inbox/ or assets/audio/ is played; without one the subtitle alone is shown. 'cue' says what starts a line (see src/monologue/monologue.gd); 'enter:<zone>' lines need the player to stay in the zone for 'dwell' seconds.",
+ "_comment": "Claire's inner monologue (Operations 004-005). Text is the subtitle; 'tags' are the ElevenLabs performance tags (sent with the text when generating, never shown). 'sound' is the logical recording name: any variation of it (OGG/WAV/MP3) in custom/audio/, assets/audio/_inbox/ or assets/audio/ is played; without one the subtitle alone is shown. 'cue' says what starts a line (see src/monologue/monologue.gd); 'enter:<zone>' lines need the player to stay in the zone for 'dwell' seconds. R001.1: 'hall': true marks the lines that may be said in the Hall of Memories; every other line is kept for reuse inside memory modules.",
  "voice_id": "zwXJekcXXhKWo2NhxDc5",
  "min_gap_seconds": 25.0,
  "lines": [
@@ -26,7 +26,8 @@
    "recording_pending": true,
    "priority": 2,
    "tags": "[exhausted, quietly talking to herself]",
-   "text": "Claire... you've been stressed for far too long. You look like a zombie."
+   "text": "Claire... you've been stressed for far too long. You look like a zombie.",
+   "hall": true
   },
   {
    "id": "map_who_is_claire",
@@ -35,7 +36,8 @@
    "recording_pending": true,
    "priority": 2,
    "tags": "[casually puzzled]",
-   "text": "Claire? Who's Claire?"
+   "text": "Claire? Who's Claire?",
+   "hall": true
   },
   {
    "id": "opening_not_cabin",
@@ -44,7 +46,63 @@
    "recording_pending": true,
    "priority": 2,
    "tags": "[quietly confused, struggling to understand]",
-   "text": "Wait... this isn't my cabin."
+   "text": "Wait... this isn't my cabin.",
+   "hall": true
+  },
+  {
+   "id": "hall_door_answered",
+   "cue": "hall:door_answered",
+   "sound": "vo_claire_hall_door_answered",
+   "recording_pending": true,
+   "priority": 2,
+   "hall": true,
+   "delay": 0.6,
+   "tags": "[startled, then a hushed, uneasy whisper]",
+   "text": "Someone knocked back..."
+  },
+  {
+   "id": "hall_door_silent",
+   "cue": "hall:door_silent",
+   "sound": "vo_claire_hall_door_silent",
+   "recording_pending": true,
+   "priority": 2,
+   "hall": true,
+   "delay": 0.6,
+   "tags": "[quietly, listening, a little relieved]",
+   "text": "Nothing. Not this one... not yet."
+  },
+  {
+   "id": "hall_returned",
+   "cue": "hall:returned",
+   "sound": "vo_claire_hall_returned",
+   "recording_pending": true,
+   "priority": 2,
+   "hall": true,
+   "delay": 0.6,
+   "tags": "[a slow, unsteady breath, quietly]",
+   "text": "Back in the hallway. Was that... mine?"
+  },
+  {
+   "id": "hall_fell",
+   "cue": "hall:fell",
+   "sound": "vo_claire_hall_fell",
+   "recording_pending": true,
+   "priority": 2,
+   "hall": true,
+   "delay": 0.6,
+   "tags": "[winded, wincing as she gets up]",
+   "text": "Ow... The floor just... I'm back down here again."
+  },
+  {
+   "id": "hall_higher",
+   "cue": "hall:higher",
+   "sound": "vo_claire_hall_higher",
+   "recording_pending": true,
+   "priority": 2,
+   "hall": true,
+   "delay": 0.6,
+   "tags": "[hushed, wary]",
+   "text": "Higher up. These doors aren't the same."
   },
   {
    "id": "first_mannequin",

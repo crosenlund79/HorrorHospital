@@ -89,6 +89,12 @@ var _sight_t := 0.0
 var _thing_cues := {}        # "elevator" / "mirrors" -> [line ids]
 var _zone_cues := {}         # zone -> [line ids]
 var _zone_time := {}
+var _gen := 0                # R001.1: bumped by [method silence]
+## R001.1: where Claire is. In "hall" (the Hall of Memories) only lines marked
+## [code]"hall": true[/code] in the dialogue file may be said - the old hospital's
+## observations stay out of the hallways; elsewhere ("" or "memory") every line may be said
+## (memory modules choose theirs).
+var context := ""
 
 
 static func of(tree: SceneTree) -> Monologue:
@@ -135,6 +141,8 @@ func say(id: String, opts := {}) -> bool:
 	if not lines.has(id) or spoken.has(id) or _queue.any(func(q): return q["id"] == id):
 		return false
 	var l: Dictionary = lines[id]
+	if context == "hall" and not bool(l.get("hall", false)):
+		return false
 	var now := _now()
 	var entry := {"id": id, "at": now + float(opts.get("delay", l.get("delay", 0.0))), "queued": now}
 	if opts.has("valid"):
@@ -172,6 +180,23 @@ func withdraw(id: String) -> void:
 	for i in range(_queue.size() - 1, -1, -1):
 		if _queue[i]["id"] == id:
 			_queue.remove_at(i)
+
+
+## R001.1: drops every waiting line and cuts the one being said (voice and subtitle), e.g.
+## when the introduction is skipped or Claire leaves an environment.
+func silence() -> void:
+	_queue.clear()
+	_gen += 1
+	if _player:
+		_player.stop()
+	if subtitles:
+		subtitles.hide_now()
+	if speaking != "":
+		line_finished.emit(speaking)
+	speaking = ""
+	var music := MusicDirector.of(get_tree())
+	if music:
+		music.duck(0.0, 2.5)
 
 
 func is_speaking() -> bool:
@@ -216,6 +241,7 @@ func _process(delta: float) -> void:
 
 func _speak(id: String) -> void:
 	var l: Dictionary = lines[id]
+	var gen := _gen
 	speaking = id
 	spoken[id] = true
 	var text := String(l.get("text", ""))
@@ -234,6 +260,8 @@ func _speak(id: String) -> void:
 		music.duck(-5.0, 0.6)
 	line_started.emit(id)
 	await get_tree().create_timer(seconds + 0.2, false).timeout
+	if gen != _gen:
+		return       # (cut short by silence())
 	if music and is_instance_valid(music):
 		music.duck(0.0, 2.5)
 	speaking = ""

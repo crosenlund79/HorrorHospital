@@ -183,6 +183,37 @@ Operation 004 (`backup/op004-20261205`) are preserved.
   elevation (ascend, fall), the reshuffle policy, stress, items, and an inspection of the
   state and results.
 
+### R001.1 — Foundation Refinement
+
+- **Steam Audio crash fixed at its cause.** Adding or removing a Steam Audio geometry node
+  makes the plugin's worker thread rebuild the acoustic scene (an Embree BVH) at once, even
+  with the simulation tick paused. The old ward registers well over a hundred such nodes in a
+  single frame (and frees them all in one), so the main thread changed the scene while the
+  worker was still building it: Windows' phonon.dll asserted in Embree's `range.h`, and Linux
+  crashed on the same threads (reproduced here). `src/audio/steam_audio_lifecycle.gd` now owns
+  every swap: the hub pauses the simulation and waits for the worker, removes the outgoing
+  environment's geometry one node at a time (each change committed before the next), frees it,
+  then registers the incoming environment's geometry the same way, merged into one mesh per
+  acoustic material, and only then resumes. Memory modules do nothing for this; leaving for the
+  menu releases the geometry the same way.
+- **Hold Space to skip** the introduction (menu flight, bathroom, frost and the walk out): a
+  small "Hold Space to skip" prompt with a progress line, bottom right. Claire starts at the
+  Hall's starting point with the game initialised, every cinematic tween and line cancelled.
+- **Doorways:** the dado rail and skirting ran unbroken across every doorway (a bar Claire
+  walked through); they now stop at each door casing.
+- **Clutter:** the hallways now hold beds, a wheelchair, cabinets, racks, filing cabinets,
+  benches, trolleys, chairs, IV stands, mattresses, bins, boxes, suitcases, shoes, folders and
+  papers, reused from the ward, in arrangements seeded per elevation (the same each visit),
+  against the walls only: a clear passage of at least 0.9 m down the middle, nothing in front of
+  a door, the map or the arrival door; static, one box collider per larger piece.
+- **Dialogue:** in the Hall only lines marked `"hall": true` in `claire_monologue.json` can be
+  said; the hospital's observations are kept for memory modules to reuse. Every swap silences
+  the voice, subtitles and queue, so nothing carries over. Five new Hall lines (a knock
+  answered, a silent door, the first return, the first fall, the first ascent) take the place
+  of the hall notes on those first occasions. The bathroom line (she knows her name) and the
+  map line ("Claire? Who's Claire?") are unchanged. All eight Hall lines are subtitles until
+  recorded (see `docs/BACKLOG.md`).
+
 ## Controls
 
 | Key | Action |
@@ -197,6 +228,7 @@ Operation 004 (`backup/op004-20261205`) are preserved.
 | F3 / F4 | Music quieter / louder (3 dB steps; remembered) |
 | F5 | Music off / on (remembered) |
 | F | Lighter on / off |
+| Space (hold) | Skip the introduction |
 | Esc | Pause: Resume, Settings, Return to Menu, Exit |
 | F9 | Performance overlay on / off (FPS, average, 1% low, frame, CPU and GPU time, renderer, preset) |
 | F10 | Developer tools (the game keeps running): Other Presence (state, position, target, fear, voice lines, profile, levels, signal processing); Locked Room (answers, knocking, reset); Candles (stages 1-3); Temptation (spawn lying or rolling objects, force a scare, settings); Sanity (value, freeze, settings) |
