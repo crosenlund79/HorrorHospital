@@ -95,7 +95,7 @@ func _on_begin() -> void:
 # ---------------------------------------------------------------- building
 
 func _build() -> void:
-	var conc := "bsm_wall"
+	var conc: Material = MemoryKit.concrete()
 	# the service passage in
 	var hall := MemoryKit.room(self, Vector3(-0.7, 0, 2.82), Vector3(0.7, 2.6, 5.2), {"wall": conc, "floor": "bsm_floor", "ceiling": "bsm_ceiling"},
 		[{"wall": "n", "from": -0.5, "to": 0.5}])
@@ -202,7 +202,7 @@ func _door_leaf() -> void:
 
 ## Under the floor: a flooded culvert, a narrow side passage, a ramp up into a dry chamber.
 func _culvert() -> void:
-	var conc := "bsm_wall"
+	var conc: Material = MemoryKit.concrete()
 	var root := Node3D.new()
 	root.name = "Culvert"
 	add_child(root)

@@ -33,6 +33,23 @@ static func flat(c: Color, rough := 0.85, metal := 0.0, emission := Color.BLACK,
 	return m
 
 
+## R002: plain, dry concrete with the basement's textures in a standard material (the
+## basement's own material is wet, and reads almost black in rooms without reflections).
+static func concrete(tint := Color(0.8, 0.78, 0.74), rough := 0.9) -> StandardMaterial3D:
+	var src := mat("bsm_wall") as ShaderMaterial
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = rough
+	if src:
+		m.albedo_texture = src.get_shader_parameter("albedo_tex")
+		var n: Texture2D = src.get_shader_parameter("normal_tex")
+		if n:
+			m.normal_enabled = true
+			m.normal_texture = n
+		m.uv1_scale = Vector3.ONE * float(src.get_shader_parameter("uv_scale"))
+	return m
+
+
 ## A box mesh whose UVs are world metres on every face (centre given in parent space,
 ## which is assumed to be near world-aligned).
 static func box_mesh(center: Vector3, size: Vector3) -> ArrayMesh:
@@ -54,7 +71,10 @@ static func box_mesh(center: Vector3, size: Vector3) -> ArrayMesh:
 		var hv := (v * h).abs().length()
 		var corners := [c - u * hu - v * hv, c + u * hu - v * hv, c + u * hu + v * hv, c - u * hu + v * hv]
 		var tangent := Plane(u, 1.0)
-		for idx in [0, 1, 2, 0, 2, 3]:
+		# front faces wind clockwise seen from outside (R002: the side faces were wound the
+		# other way, so materials that cull back faces showed walls only from inside them)
+		var order := [0, 2, 1, 0, 3, 2] if u.cross(v).dot(n) > 0.0 else [0, 1, 2, 0, 2, 3]
+		for idx in order:
 			var p: Vector3 = corners[idx]
 			var w := p + center
 			st.set_normal(n)

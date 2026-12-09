@@ -46,6 +46,7 @@ var _exit_light: OmniLight3D
 var _lighter_t := 0.0
 var _lighter_said := false
 var _player_connected := false
+var _eyes: OmniLight3D            # the dark she can just see into: a step ahead, no further
 
 
 func _on_begin() -> void:
@@ -65,6 +66,9 @@ func _on_begin() -> void:
 	env.environment.ssil_enabled = false
 	_build()
 	_place_signals()
+	_eyes = MemoryKit.omni(self, Vector3(0, 1.5, 0), Color(0.62, 0.68, 0.8), float(context.setting("sight", 1.5)), 3.6, false)
+	_eyes.omni_attenuation = 2.0
+	_eyes.light_specular = 0.0
 	_tone = loop_2d("amb_room_tone", -9.0, 3.0)
 	_drone = loop_2d("amb_drone_low", -16.0, 6.0)
 	get_tree().create_timer(2.0).timeout.connect(func():
@@ -165,7 +169,7 @@ func _distances(from: Vector2i) -> Dictionary:
 
 func _build() -> void:
 	var t := MemoryKit.WALL_T
-	var conc := "bsm_wall"
+	var conc: Material = MemoryKit.concrete()
 	var maze := Node3D.new()
 	maze.name = "Maze"
 	add_child(maze)
@@ -312,6 +316,8 @@ func _process(delta: float) -> void:
 		_player_connected = true
 		p.footstep.connect(_on_footstep)
 	_time += delta
+	if _eyes:
+		_eyes.global_position = p.head.global_position + Vector3(0, 0.1, 0)
 	_keep_dark(p, delta)
 	_crumb(p)
 	_tick_signals(delta)
