@@ -59,7 +59,8 @@ func _on_begin() -> void:
 	entry.name = "Entry"
 	entry.position = Vector3(0, 0, cell * 0.5 + 1.3)
 	add_child(entry)
-	var env := MemoryKit.environment(self, Color(0.3, 0.34, 0.42), 0.035, 0.0)
+	# near pitch-black: only the shapes of the walls a step ahead, nothing further
+	var env := MemoryKit.environment(self, Color(0.3, 0.34, 0.42), float(context.setting("ambient", 0.12)), 0.0)
 	env.environment.sdfgi_enabled = false
 	env.environment.ssil_enabled = false
 	_build()
